@@ -113,9 +113,22 @@ def render_html(
     *,
     embedded: bool = False,
     source_name: str | None = None,
+    shared_profile: bool = False,
 ) -> str:
     """Embed graph data in the viewer template."""
-    payload = json.dumps({**data, "sourceName": source_name}, ensure_ascii=False)
+    graph_data = {**data, "sourceName": source_name}
+    if shared_profile:
+        graph_data["sharedProfile"] = True
+        graph_data["people"] = [
+            {key: person[key] for key in ("id", "note", "source", "source_ids") if key in person}
+            for person in data["people"]
+        ]
+        graph_data["families"] = [
+            {key: family[key] for key in ("id", "generation", "note") if key in family}
+            | {"hasFather": bool(family["father_id"]), "hasMother": bool(family["mother_id"])}
+            for family in data["families"]
+        ]
+    payload = json.dumps(graph_data, ensure_ascii=False)
     payload = payload.replace("<", "\\u003c")
     help_link = "" if embedded else f' <a href="{HELP_OUTPUT.name}">Help and guide</a>'
     return (

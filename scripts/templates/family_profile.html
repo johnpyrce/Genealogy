@@ -152,15 +152,38 @@ html:not(.gedcom) #lens3 { max-height: none; }
  .segment-table td, .segment-table th { padding: 5px 3px; }
  .segment-table th:last-child { width: 24%; }
 }
+#focusbar:not([hidden]) { display:flex; flex-wrap:wrap; }
+.linked-page-title { margin-top:24px; }
+.linked-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.linked-chart-card { margin:0; }
+.linked-chart-card .sub { margin-top:6px; }
+.linked-chart-card h3 { font-size:16px; }
+.linked-plot, #genbars, #matrix, #hist, #lens3, #lens4 { user-select:none; }
+.linked-mark { width:100%; min-height:30px; display:grid; grid-template-columns:minmax(5.5em,1.15fr) minmax(3em,2fr) 3.6em; gap:8px; align-items:center; color:inherit; text-align:left; background:none; border:1px solid transparent; border-radius:4px; padding:4px; cursor:pointer; font-size:13px; }
+.linked-mark:hover { border-color:#9eb6a9; }
+.linked-mark[aria-pressed="true"] { background:#e8f0ed; }
+.linked-track { position:relative; display:block; height:10px; background:#f0f3ee; border-radius:3px; overflow:hidden; }
+.linked-track > span { position:absolute; inset:0 auto 0 0; }
+.linked-total { background:#92a99b; }
+.linked-selected { background:#176b62; }
+.linked-value { text-align:right; font-variant-numeric:tabular-nums; }
+.linked-no-match .linked-total { opacity:.42; }
+.linked-brush { position:fixed; pointer-events:none; z-index:12; border:1px solid #176b62; background:#176b6220; }
+.brush-preview { outline:2px solid #176b62; outline-offset:-2px; }
+.linked-names-table { min-width:620px; }
+@media(max-width:760px) { .linked-chart-grid { grid-template-columns:minmax(0,1fr); } }
 </style></head><body><main>
 <p class="eyebrow">Standalone family profile</p>
 <h1>The shape of this family</h1>
 <p id="source" class="muted" hidden></p>
 <div class="view-tabs" role="tablist" aria-label="Family views">
 <button id="profile-tab" type="button" role="tab" aria-selected="true" aria-controls="profile-panel">Family Profile</button>
+<button id="analytics-tab" type="button" role="tab" aria-selected="false" aria-controls="analytics-panel" tabindex="-1">Analytics</button>
+<button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">Names</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
 <button id="layers-tab" type="button" role="tab" aria-selected="false" aria-controls="layers-panel" tabindex="-1">Generation layers</button>
 </div>
+<div id="focusbar" hidden><span id="focuslabel" role="status"></span><button id="clearfocus" type="button">Clear selection</button></div>
 <div id="profile-panel" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
 <p class="intro" id="intro">A characterization of the recorded family collection along two dimensions — <strong>time</strong>, primarily by generation (many people carry no recorded dates, with recorded birth years overlaid), and <strong>lineage</strong>, the succession of main-line surnames, the branches that leave them, and the ancestry brought in by marriage — across four linked lenses. Click any segment, surname, or generation to highlight it across every lens. Nothing here estimates missing facts.</p>
 <div class="stats" id="stats"></div>
@@ -186,7 +209,6 @@ html:not(.gedcom) #lens3 { max-height: none; }
  <p class="scope" id="coverage-breakdown-count" role="status"></p>
  <ol id="coverage-breakdown-records"></ol>
 </dialog>
-<div id="focusbar"><span>Highlighting across all lenses:</span><strong id="focuslabel"></strong><button id="clearfocus" type="button">Clear</button></div>
 
 <section class="panel" aria-label="The shape of the family">
 <div class="panelhead"><h2>Lens 1 · Shape</h2></div>
@@ -229,11 +251,27 @@ html:not(.gedcom) #lens3 { max-height: none; }
 <p data-registry-only><strong>Lineage segments</strong> are computed from the main-line families recorded in families.csv. Each segment begins at a main-line father who is not recorded as the child of a main-line family, and then follows main-line links: the partners of that segment’s main-line families and their children join the segment. The Lineage table shows the number of members in each generation of a segment.</p>
 <p data-registry-only><strong>Lens 4</strong> lists every recorded surname group with its generation span, the segments its people belong to, recorded spelling variants, and its role: a segment’s founding surname is its <em>bearer</em>; surnames whose people otherwise sit in main-line segments are partner surnames that joined the main line; the rest belong to branches and traced spouse ancestry.</p>
 <p><strong>Matrix cells</strong> count people per surname group and generation. <strong>Birth-year decades</strong> count only recorded birth years; unknown dates contribute nothing and are never estimated.</p>
-<p data-registry-only><strong>Focus</strong>: clicking a generation column, heat-map cell or row, or a Lineage or Surnames row highlights that segment, surname, or generation across all lenses and dims the rest; the decade histogram recomputes for surname and segment focus. Click the same item again, press the Clear button, or press Escape to clear.</p>
+<p><strong>Linked selection</strong> shows matches across the charts. Click a mark or drag across several to select their people. Choose Clear selection or press Escape to restore the full view.</p>
 <p data-registry-only><strong>Gaps</strong> are first-class here: people without recorded birth years, unaligned people, and main-line fathers whose recorded parentage forms contradictory links. Contradictions are reported, not resolved.</p>
 <p data-registry-only>Source: data/registries/people.csv and families.csv.</p>
 </details>
 <div class="footer">Counts reflect the recorded family collection. Missing information remains unknown.</div>
+</div>
+<div id="analytics-panel" role="tabpanel" aria-labelledby="analytics-tab" tabindex="0" hidden>
+ <h2 class="linked-page-title">Analytics</h2>
+ <p class="sub">Hover over a bar for details. Click a bar or drag across several to select their people. Teal shows the matching observations in each chart.</p>
+ <div id="analytics-charts" class="linked-chart-grid"></div>
+</div>
+<div id="names-panel" role="tabpanel" aria-labelledby="names-tab" tabindex="0" hidden>
+ <section class="panel">
+  <h2>Names</h2>
+  <div class="controls"><label>Search names<input id="linked-names-search" type="search" autocomplete="off"></label></div>
+  <p class="scope" id="linked-names-count" role="status"></p>
+  <p id="linked-names-empty" class="muted" hidden>No people match this selection.</p>
+  <div class="chart"><table class="ltab linked-names-table"><thead><tr>
+   <th scope="col">Name</th><th scope="col">Family-name group</th><th scope="col">Born</th><th scope="col">Died</th><th scope="col">Generation</th><th scope="col">Record</th>
+  </tr></thead><tbody id="linked-names-body"></tbody></table></div>
+ </section>
 </div>
 <div id="graph-panel" role="tabpanel" aria-labelledby="graph-tab" hidden>
 <iframe id="relationship-graph" class="graph-frame" title="Relationship Graph" sandbox="allow-scripts allow-downloads"></iframe>
@@ -241,7 +279,7 @@ html:not(.gedcom) #lens3 { max-height: none; }
 <div id="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden>
  <section class="panel">
   <h2>Generation layers</h2>
-  <p class="sub" id="layers-instructions">Dots are colored by surname, and lines connect recorded families. Click a generation label to hide or show its plane. Drag or use the arrow keys to rotate, and scroll to zoom. Select a person to highlight their family connections.</p>
+  <p class="sub" id="layers-instructions">Dots are colored by surname, and lines connect recorded families. Click a generation label to hide or show its plane. Drag to rotate or Shift-drag to select people. Scroll to zoom.</p>
   <div class="layers-toolbar">
    <label id="layers-tree-control" hidden>Tree<select id="layers-tree"></select></label>
    <label>Find a person<select id="layers-person"></select></label>
@@ -297,9 +335,11 @@ const data=__PROFILE_DATA__;
 const el=id=>document.getElementById(id);
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
+__PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
 let layersReady=false;
+let updateGenerationSelection=null;
 function selectTab(index){
  viewTabs.forEach((tab,i)=>{
   tab.setAttribute('aria-selected',String(i===index));
@@ -311,7 +351,8 @@ function selectTab(index){
   graph.srcdoc=JSON.parse(el('graph-document').textContent);
  }
  if(viewTabs[index].id==='layers-tab'&&!layersReady){
-  initGenerationLayers(data);
+  updateGenerationSelection=initGenerationLayers(data,pickPeople);
+  updateGenerationSelection?.(focusSet());
   layersReady=true;
  }
 }
@@ -356,14 +397,14 @@ function hideChartLabel(){
  chartTooltip.hidden=true;
 }
 for(const type of ['pointerover','focusin','click']){
- el('profile-panel').addEventListener(type,event=>{
+ document.querySelector('main').addEventListener(type,event=>{
   const bar=chartBar(event.target);
   if(bar)showChartLabel(bar);
   else if(type==='click')hideChartLabel();
  });
 }
 for(const type of ['pointerout','focusout']){
- el('profile-panel').addEventListener(type,event=>{
+ document.querySelector('main').addEventListener(type,event=>{
   const bar=chartBar(event.target);
   if(bar&&event.pointerType!=='touch'&&bar!==chartBar(event.relatedTarget))hideChartLabel();
  });
@@ -417,7 +458,7 @@ for(const p of data.people){
   const h=s.total/maxT*(base-top),hd=s.dated/maxT*(base-top);
   const generation=s.g===0?'Unaligned':`Generation ${s.g}`;
   const label=`${generation} · ${s.total} total · ${s.dated} with a recorded birth year`;
-  parts.push(`<g data-gen="${s.g}" data-chart-label="${label}" role="button" tabindex="0" aria-label="${label}" aria-pressed="false">`);
+  parts.push(`<g data-gen="${s.g}" ${s.total?`data-brush-ids="${[...genMembers[s.g]].join(' ')}"`:''} data-chart-label="${label}" role="button" tabindex="0" aria-label="${label}" aria-pressed="false">`);
   parts.push(`<rect x="${x}" y="${base-h}" width="${bw}" height="${h-hd}" fill="#d9e5da"/>`);
   if(hd>0)parts.push(`<rect x="${x}" y="${base-hd}" width="${bw}" height="${hd}" fill="#2e5238"/>`);
   parts.push(`<rect class="bar-hit" x="${x}" y="${top}" width="${bw}" height="${base-top}" fill="transparent"/>`);
@@ -491,11 +532,11 @@ function renderMatrix(){
    const {background,color}=heatScale.find(level=>count<=level.last);
    const label=`${esc(g)}, ${gi===0?'no established generation':'generation '+gi}, ${count} ${count===1?'person':'people'}`;
    return `<td><button type="button" class="cell" style="background:${background};color:${color}"
-    data-ids="${cell.ids.join(' ')}" data-gen="${gi}" aria-label="${label}" title="${label}">${count}</button></td>`;
+    data-ids="${cell.ids.join(' ')}" data-brush-ids="${cell.ids.join(' ')}" data-gen="${gi}" aria-label="${label}" data-chart-label="${label}">${count}</button></td>`;
   }).join('')}<td>${c.total}</td></tr>`;
  }).join('')}</tbody></table>`;
  el('matrix').querySelectorAll('button[data-gen]').forEach(button=>{
-  button.addEventListener('click',()=>setFocus('generation',Number(button.dataset.gen)));
+  button.addEventListener('click',()=>pickPeople(markIds(button), button.dataset.chartLabel, true));
  });
  el('matrix').querySelectorAll('.surname').forEach(b=>b.addEventListener('click',()=>setFocus('surname',b.dataset.group)));
 }
@@ -503,43 +544,61 @@ for(const [control,event] of [['search','input'],['limit','change']]){
  el(control).addEventListener(event,()=>{renderMatrix();applyFocus();});
 }
 renderMatrix();
-/* Lens 2b: birth decades (recomputes under surname/segment focus) */
+/* Lens 2b: birth decades */
 const hist=el('hist');
-let decadeCounts=new Map();
-function renderHist(people){
- decadeCounts=new Map();
- for(const {birth} of people){
-  if(birth===null)continue;
-  const decade=Math.floor(birth/10)*10;
-  decadeCounts.set(decade,(decadeCounts.get(decade)||0)+1);
- }
- drawHistogram();
+const decadeMembers=new Map();
+for(const {birth,id} of data.people){
+ if(birth===null)continue;
+ const decade=Math.floor(birth/10)*10;
+ if(!decadeMembers.has(decade))decadeMembers.set(decade,[]);
+ decadeMembers.get(decade).push(id);
 }
 function drawHistogram(){
- if(!decadeCounts.size){
-  hist.innerHTML='<p class="muted">No recorded birth years in this focus.</p>';
+ if(!decadeMembers.size){
+  hist.innerHTML='<p class="muted">No recorded birth years.</p>';
   return;
  }
  const width=hist.clientWidth;
  if(width<=48)return;
- const first=Math.min(...decadeCounts.keys()), last=Math.max(...decadeCounts.keys());
- const bins=(last-first)/10+1, peak=Math.max(...decadeCounts.values());
+ const first=Math.min(...decadeMembers.keys()), last=Math.max(...decadeMembers.keys());
+ const bins=(last-first)/10+1, peak=Math.max(...[...decadeMembers.values()].map(ids=>ids.length));
  const inset=24, height=150, top=24, base=height-30;
  const step=(width-inset*2)/bins, barWidth=Math.min(40,step*0.8);
  const labelEvery=Math.max(1,Math.ceil(52/step));
- const parts=[`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Recorded birth years by decade">`];
+ const parts=[`<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Recorded birth years by decade">`];
  parts.push(`<line x1="${inset}" y1="${base}" x2="${width-inset}" y2="${base}" stroke="#c4cdc6"/>`);
  for(let i=0;i<bins;i++){
-  const decade=first+i*10, count=decadeCounts.get(decade)||0, x=inset+(i+0.5)*step;
+  const decade=first+i*10, ids=decadeMembers.get(decade), count=ids?.length??0, x=inset+(i+0.5)*step;
   if(count){
    const h=count/peak*(base-top);
-   parts.push(`<rect x="${x-barWidth/2}" y="${base-h}" width="${barWidth}" height="${h}" fill="#c18431" opacity="0.85"><title>${decade}s: ${count}</title></rect>`);
+   const label=`${decade}s · ${count} recorded births`;
+   parts.push(`<g data-brush-ids="${ids.join(' ')}" data-chart-label="${label}" role="button" tabindex="0" aria-label="${label}" aria-pressed="false">
+    <rect x="${x-barWidth/2}" y="${base-h}" width="${barWidth}" height="${h}" fill="#92a99b"/>
+    <rect class="hist-selection" x="${x-barWidth/2}" y="${base}" width="${barWidth}" height="0"
+     data-base="${base}" data-height="${h}" fill="#176b62"/>`);
+   parts.push(`<rect class="bar-hit" x="${x-step/2}" y="${top}" width="${step}" height="${base-top}" fill="transparent"/>`);
    if(step>=24)parts.push(`<text class="hval" x="${x}" y="${base-h-4}">${count}</text>`);
+   parts.push('</g>');
   }
   if(i%labelEvery===0)parts.push(`<text class="hdec" x="${x}" y="${base+20}">${decade}s</text>`);
  }
  parts.push('</svg>');
  hist.innerHTML=parts.join('');
+ updateHistogramSelection(focusSet());
+}
+function updateHistogramSelection(ids){
+ hist.querySelectorAll('[data-brush-ids]').forEach(mark=>{
+  const members=markIds(mark);
+  const count=ids?[...members].filter(id=>ids.has(id)).length:0;
+  const label=(mark.dataset.baseLabel??=mark.dataset.chartLabel);
+  mark.dataset.chartLabel=ids?`${label} · ${count} selected`:label;
+  mark.setAttribute('aria-label',mark.dataset.chartLabel);
+  mark.setAttribute('aria-pressed',String(count===members.size));
+  const overlay=mark.querySelector('.hist-selection');
+  const height=Number(overlay.dataset.height)*count/members.size;
+  overlay.setAttribute('height',height);
+  overlay.setAttribute('y',Number(overlay.dataset.base)-height);
+ });
 }
 let histogramWidth=0;
 new ResizeObserver(([entry])=>{
@@ -556,10 +615,15 @@ new ResizeObserver(([entry])=>{
    const p=byId.get(id);
    return esc(`${p.first} ${p.surname}`.trim()||'Name unknown');
   }).join(', ')||'—';
-  const rows=data.families.map(f=>`<tr data-members="${[...f.parents,...f.children].join(' ')}">
-   <th scope="row">${esc(f.reference)}</th><td>${names(f.parents)}</td><td>${names(f.children)}</td></tr>`).join('');
+  const rows=data.families.map(f=>{
+   const members=[...f.parents,...f.children].join(' ');
+   return `<tr data-members="${members}" ${members?`data-brush-ids="${members}"`:''}>
+    <th scope="row"><button type="button" class="surname" data-chart-label="Family ${esc(f.reference)}">${esc(f.reference)}</button></th><td>${names(f.parents)}</td><td>${names(f.children)}</td></tr>`;
+  }).join('');
   el('lens3').innerHTML=rows?`<table class="ltab"><thead><tr><th>Record</th><th>Parents or partners</th><th>Children</th></tr></thead><tbody>${rows}</tbody></table>`:
    '<p class="muted">No family records in this GEDCOM.</p>';
+  el('lens3').querySelectorAll('tr[data-brush-ids]').forEach(row=>row.addEventListener('click',()=>
+   pickPeople(markIds(row),row.querySelector('button').dataset.chartLabel,true)));
   return;
  }
  const rows=data.segments.map(s=>{
@@ -581,7 +645,8 @@ new ResizeObserver(([entry])=>{
    if(!count)return '';
    const h=count/peak*(height-4);
    const label=`Generation ${i+1} · ${count} ${count===1?'person':'people'}`;
-   return `<g data-chart-label="${label}" role="img" aria-label="${label}" tabindex="0">
+   const ids=[...segMembers[r.index]].filter(id=>byId.get(id).generation===i+1);
+   return `<g data-chart-label="${label}" data-brush-ids="${ids.join(' ')}" role="button" aria-label="${label}" tabindex="0">
     <rect x="${i*15+1}" y="${height-2-h}" width="12" height="${h}" fill="${segColor(r.index)}"/>
     <rect class="bar-hit" x="${i*15}" y="0" width="15" height="${height}" fill="transparent"/>
    </g>`;
@@ -591,14 +656,16 @@ new ResizeObserver(([entry])=>{
  }
  el('lens3').innerHTML=`<table class="ltab segment-table"><thead><tr><th scope="col">Segment</th><th scope="col">People</th><th scope="col">Top surnames in segment</th><th scope="col">Profile by generation</th></tr></thead><tbody>${rows.map(r=>`
  <tr class="focusable segltr" data-seg="${r.index}">
-  <th scope="row"><button type="button" class="surname"><span class="swatch" style="background:${segColor(r.index)}"></span>${esc(r.group)}
+  <th scope="row"><button type="button" class="surname" data-brush-ids="${[...segMembers[r.index]].join(' ')}"><span class="swatch" style="background:${segColor(r.index)}"></span>${esc(r.group)}
    <span class="segment-start">${esc(r.label)}</span></button></th>
   <td>${r.members}<div class="muted">${r.dated} dated</div></td>
   <td>${r.topSur}</td>
   <td>${spark(r)}</td>
  </tr>`).join('')}</tbody></table>`;
  el('lens3').querySelectorAll('tr[data-seg]').forEach(tr=>tr.addEventListener('click',event=>{
-  if(!chartBar(event.target))setFocus('segment',Number(tr.dataset.seg));
+  const mark=chartBar(event.target);
+  if(mark)pickPeople(markIds(mark),mark.dataset.chartLabel,true);
+  else setFocus('segment',Number(tr.dataset.seg));
  }));
 })();
 /* Lens 4: surnames table */
@@ -620,7 +687,7 @@ new ResizeObserver(([entry])=>{
   const bearer=data.segments.find(s=>s.group===g);
   const role=bearer?`Main-line bearer · ${esc(bearer.label)} segment`:
    segmentCounts.length?'Joins the main line as a partner':'Branches &amp; spouse ancestry';
-  return{g, total:c.total, html:`<tr class="focusable" data-group="${esc(g)}" title="Click to focus this surname">
+  return{g, total:c.total, html:`<tr class="focusable" data-group="${esc(g)}" data-brush-ids="${[...c.ids].join(' ')}" title="Click to focus this surname">
    <th scope="row"><button class="surname" type="button">${esc(g)}</button></th>
    <td>${c.total}</td>
    <td>${span}</td>
@@ -634,19 +701,25 @@ new ResizeObserver(([entry])=>{
 })();
 /* Cross-lens focus */
 let focus=null;
-function focusSet(){
- if(!focus)return null;
- const match=p=>focus.kind==='segment'?p.segment===focus.value:
-  focus.kind==='surname'?p.group===focus.value:
-  p.generation===focus.value;
- const set=new Set(data.people.filter(match).map(p=>p.id));
- return set.size?set:null;
+const updateAnalyticsSelection=mountProfileAnalytics(data,pickPeople);
+function focusSet(){return focus?.ids??null;}
+function publishGraphSelection(ids){
+ const graph=el('relationship-graph');
+ if(graph.hasAttribute('srcdoc'))graph.contentWindow.postMessage({type:'profile-selection',ids:ids?[...ids]:null},'*');
 }
-function focusLabel(f){
- if(f.kind==='segment'){const s=data.segments[f.value];return`${s.group} main-line segment (${s.members} people)`;}
- if(f.kind==='surname')return`${f.value} (${groups[f.value]?groups[f.value].total:0} people)`;
- return`Generation ${f.value===0?'— (unaligned)':f.value} (${[...genMembers[f.value]].length} people)`;
-}
+el('relationship-graph').addEventListener('load',()=>{
+ const graph=el('relationship-graph');
+ if(!graph.hasAttribute('srcdoc'))return;
+ graph.contentWindow.postMessage({type:'profile-data',people:data.people,families:data.families},'*');
+ publishGraphSelection(focusSet());
+});
+const validProfileIds=new Set(data.people.map(p=>p.id));
+window.addEventListener('message',event=>{
+ if(event.source!==el('relationship-graph').contentWindow||event.data?.type!=='graph-selection')return;
+ if(!Array.isArray(event.data.ids))return;
+ pickPeople(new Set(event.data.ids.map(Number).filter(id=>validProfileIds.has(id))),'Relationship Graph');
+});
+function markIds(mark){return new Set(mark.dataset.brushIds.split(' ').map(Number));}
 function hasFocusedMember(memberSet,set){
  if(!set)return true;
  for(const id of memberSet)if(set.has(id))return true;
@@ -655,12 +728,12 @@ function hasFocusedMember(memberSet,set){
 function applyFocus(){
  const set=focusSet();
  const bar=el('focusbar');
- if(focus){bar.style.display='flex';el('focuslabel').textContent=focusLabel(focus);}
- else bar.style.display='none';
+ bar.hidden=!focus;
+ if(focus)el('focuslabel').textContent=`${set.size} of ${S.people} people selected · ${focus.label}`;
  el('genbars').querySelectorAll('g[data-gen]').forEach(g=>{
   const gm=genMembers[Number(g.dataset.gen)];
   const hit=hasFocusedMember(gm,set);
-  g.setAttribute('aria-pressed',String(focus?.kind==='generation'&&focus.value===Number(g.dataset.gen)));
+  g.setAttribute('aria-pressed',String(Boolean(set&&gm.size&&[...gm].every(id=>set.has(id)))));
   g.classList.toggle('dim',!!focus&&!hit);
   const fv=g.querySelector('.focusval');
   if(set&&hit){let n=0;for(const id of gm)if(set.has(id))n++;fv.textContent=`${n} in focus`;}
@@ -673,7 +746,7 @@ function applyFocus(){
   c.classList.toggle('dim',!!set&&!c.dataset.ids.split(' ').some(id=>set.has(Number(id))));
  });
  el('lens3').querySelectorAll('tr[data-seg]').forEach(tr=>{
-  tr.querySelector('button').setAttribute('aria-pressed',String(focus?.kind==='segment'&&focus.value===Number(tr.dataset.seg)));
+  tr.querySelector('button').setAttribute('aria-pressed',String(Boolean(set&&[...segMembers[Number(tr.dataset.seg)]].every(id=>set.has(id)))));
   tr.classList.toggle('dim',!!focus&&!hasFocusedMember(segMembers[Number(tr.dataset.seg)],set));
  });
  el('lens3').querySelectorAll('tr[data-members]').forEach(tr=>{
@@ -683,15 +756,42 @@ function applyFocus(){
   const c=groups[tr.dataset.group];
   tr.classList.toggle('dim',!!set&&![...c.ids].some(id=>set.has(id)));
  });
- if(focus&&(focus.kind==='segment'||focus.kind==='surname'))renderHist(data.people.filter(p=>focusSet().has(p.id)));
- else renderHist(data.people);
+ el('lens3').querySelectorAll('g[data-brush-ids]').forEach(mark=>mark.classList.toggle('dim',!hasFocusedMember(markIds(mark),set)));
+ updateHistogramSelection(set);
+ updateAnalyticsSelection(set);
+ updateGenerationSelection?.(set);
+ publishGraphSelection(set);
+ if(activeChartBar?.isConnected&&!activeChartBar.closest('[hidden]'))showChartLabel(activeChartBar);
 }
 function setFocus(kind,value){
- if(focus&&focus.kind===kind&&focus.value===value)focus=null;
- else focus={kind,value};
+ const ids=kind==='segment'?segMembers[value]:kind==='surname'?groups[value].ids:genMembers[value];
+ const label=kind==='segment'?data.segments[value].label:kind==='surname'?value:value===0?'Unaligned':`Generation ${value}`;
+ pickPeople(ids,label,true);
+}
+function pickPeople(ids,label,toggle=false){
+ const prior=focusSet();
+ focus=!ids.size||(toggle&&prior?.size===ids.size&&[...ids].every(id=>prior.has(id)))?null:{ids,label};
  applyFocus();
 }
+for(const [id,label] of [['genbars','Generation layers'],['matrix','Surname by generation'],
+ ['hist','Recorded births by decade'],['lens3','Lineage'],['lens4','Surnames']]){
+ const chart=el(id);
+ installProfileBrush(chart,ids=>pickPeople(ids,label));
+ if(id==='hist')chart.addEventListener('click',event=>{
+  const mark=event.target.closest('[data-brush-ids]');
+  if(mark)pickPeople(markIds(mark),mark.dataset.baseLabel??mark.dataset.chartLabel,true);
+ });
+ if(id==='hist'||id==='lens3')chart.addEventListener('keydown',event=>{
+  const mark=event.target.closest('g[data-brush-ids]');
+  if(!mark||!['Enter',' '].includes(event.key))return;
+  event.preventDefault();
+  pickPeople(markIds(mark),mark.dataset.baseLabel??mark.dataset.chartLabel,true);
+ });
+}
 el('clearfocus').addEventListener('click',()=>{focus=null;applyFocus();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){hideChartLabel();focus=null;applyFocus();}});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!document.querySelector('dialog[open]')){hideChartLabel();focus=null;applyFocus();}
+});
+drawHistogram();
 applyFocus();
 </script></body></html>

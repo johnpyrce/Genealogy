@@ -144,6 +144,7 @@
   <div id="tooltip"></div>
   <script>
   const DATA = __GRAPH_DATA__;
+  function startGraph(DATA){
   const fromGedcom=DATA.sourceName!==null;
   const people = new Map(DATA.people.map(p => [p.id,p])); const families = DATA.families.map(f => ({...f,children:f.children_ids ? f.children_ids.split(';').filter(Boolean) : []})); const sources = new Map(DATA.sources.map(s => [s.source_id,s]));
   const sourcePalette=['#60a5fa','#d97706','#8b5cf6','#fb7185','#4ade80','#22d3ee','#64748b'];
@@ -526,8 +527,48 @@
     return familiesMode()?cy.nodes('.household').filter(node=>node.data('memberIds').includes(focused)):
       cy.getElementById(`p:${focused}`);
   }
+  let linkedPeople=null;
+  const personIdsFor=node=>{
+    if(node.data('personId'))return [String(node.data('personId'))];
+    const family=families.find(f=>f.id===node.data('familyId'));
+    return node.data('memberIds')||(family?[family.father_id,family.mother_id,...family.children].filter(Boolean):[]);
+  };
+  function shareSelection(ids){
+    if(window.parent!==window&&document.body.classList.contains('embedded-graph')){
+      window.parent.postMessage({type:'graph-selection',ids},'*');
+    }
+  }
+  if(document.body.classList.contains('embedded-graph')){
+    const boxedPeople=new Set();
+    let boxScheduled=false;
+    cy.on('box','node',event=>{
+      for(const id of personIdsFor(event.target))boxedPeople.add(id);
+      if(boxScheduled)return;
+      boxScheduled=true;
+      requestAnimationFrame(()=>{
+        if(boxedPeople.size)shareSelection([...boxedPeople]);
+        boxedPeople.clear();
+        boxScheduled=false;
+      });
+    });
+  }
+  window.addEventListener('message',event=>{
+    if(window.parent===window||event.source!==window.parent||event.data?.type!=='profile-selection')return;
+    const {ids}=event.data;
+    if(ids!==null&&!Array.isArray(ids))return;
+    linkedPeople=ids===null?null:new Set(ids.map(String));
+    applySelectionHighlight();
+    updateLabels();
+  });
   function applySelectionHighlight(){
     cy.elements().removeClass('dimmed neighbor highlight');
+    if(linkedPeople){
+      const matches=cy.nodes().filter(node=>personIdsFor(node).some(id=>linkedPeople.has(id)));
+      cy.elements().addClass('dimmed');
+      matches.removeClass('dimmed').addClass('highlight');
+      matches.edgesWith(matches).removeClass('dimmed');
+      return;
+    }
     const selected=highlightedElementId?cy.getElementById(highlightedElementId):searchNodes();
     if(!selected.length)return;
     if(showingAncestors&&!spotlightInAncestors){selected.addClass('highlight');return;}
@@ -675,11 +716,14 @@
     if(highlightedElementId===node.id()){
       focused=null;highlightedElementId=null;selectedPersonId=null;spotlightInAncestors=false;
       updateAncestorButton();applySelectionHighlight();updateLabels();
+      shareSelection([]);
       return;
     }
     focused=null;highlightedElementId=node.id();selectedPersonId=isPerson?node.data('personId'):null;
     spotlightInAncestors=showingAncestors;
     updateAncestorButton();showDetails(node.data());applySelectionHighlight();updateLabels();
+    const ids=personIdsFor(node);
+    if(ids.length)shareSelection(ids);
   });cy.on('mouseover','node, edge.family-link',event=>{tooltip.textContent=event.target.data('heading')||event.target.data('label');tooltip.style.display='block';const point=event.renderedPosition;const box=document.getElementById('cy').getBoundingClientRect();tooltip.style.left=`${box.left+point.x+12}px`;tooltip.style.top=`${box.top+point.y+12}px`;});cy.on('mouseout','node, edge.family-link',()=>tooltip.style.display='none');
   function populateSources(){
     const select=document.getElementById('source');
@@ -821,6 +865,32 @@
   }
   if(familiesMode())showGraphInstructions();
   populateSources();updateAncestorButton();updateGraphView();updateSourceStatus();render();
+  }
+  if(DATA.sharedProfile){
+    function receiveProfile(event){
+      if(event.source!==window.parent||event.data?.type!=='profile-data')return;
+      window.removeEventListener('message',receiveProfile);
+      const personExtras=new Map(DATA.people.map(person=>[person.id,person]));
+      const familyExtras=new Map(DATA.families.map(family=>[family.id,family]));
+      const {people,families}=event.data;
+      startGraph({...DATA,
+        people:people.map(person=>({
+          ...personExtras.get(String(person.id)),
+          id:String(person.id), first_name:person.first, surname:person.surname,
+          birth_year:String(person.birth??''), death_year:String(person.death??''), reference:person.reference,
+        })),
+        families:families.map(family=>{
+          const {hasFather,hasMother,...extra}=familyExtras.get(String(family.id));
+          return {...extra, father_id:hasFather?String(family.parents[0]):'',
+            mother_id:hasMother?String(family.parents[hasFather?1:0]):'',
+            children_ids:family.children.join(';'), branch_role:family.role??'', reference:family.reference};
+        }),
+      });
+    }
+    window.addEventListener('message',receiveProfile);
+  }else{
+    startGraph(DATA);
+  }
   </script>
 </body>
 </html>

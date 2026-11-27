@@ -166,10 +166,11 @@ class ProfileDataTests(unittest.TestCase):
                                     .split("</script>", 1)[0])
             graph = json.loads(graph_html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
             self.assertEqual(graph["sourceName"], "tree.ged")
-            self.assertEqual([person["reference"] for person in graph["people"]], ["@P1@", "@P2@", "@P3@"])
+            self.assertTrue(graph["sharedProfile"])
+            self.assertEqual(graph["people"], [{"id": "1"}, {"id": "2"}, {"id": "3"}])
+            self.assertEqual([person["reference"] for person in data["people"]], ["@P1@", "@P2@", "@P3@"])
             self.assertEqual(graph["families"], [
-                {"id": "1", "father_id": "", "mother_id": "1", "children_ids": "2",
-                 "branch_role": "", "reference": "@F9@", "generation": "1"},
+                {"id": "1", "hasFather": False, "hasMother": True, "generation": "1"},
             ])
             self.assertEqual(gedcom.read_text(encoding="utf-8"), GEDCOM)
 
@@ -231,9 +232,9 @@ class ProfileDataTests(unittest.TestCase):
                                     .split("</script>", 1)[0])
             graph = json.loads(graph_html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
             self.assertEqual(len(graph["people"]), 4)
-            self.assertEqual(graph["people"][0]["reference"], "first.ged @P1@; second.ged @OTHER@")
+            self.assertEqual(jan["reference"], "first.ged @P1@; second.ged @OTHER@")
             self.assertEqual(graph["people"][0]["note"], jan["merge_note"])
-            self.assertEqual(graph["families"][1]["children_ids"], "2")
+            self.assertEqual(graph["families"][1]["hasMother"], True)
 
             result = subprocess.run([*command, "--output", str(second_path)],
                                     capture_output=True, text=True)
@@ -273,6 +274,7 @@ class ProfileDataTests(unittest.TestCase):
         self.assertNotIn("__PROFILE_GRAPH__", html)
         self.assertNotIn("__GENERATION_LAYERS_JS__", html)
         self.assertNotIn("__PROFILE_COVERAGE_JS__", html)
+        self.assertNotIn("__PROFILE_ANALYTICS_JS__", html)
         self.assertIn('aria-controls="graph-panel"', html)
         self.assertIn('aria-controls="layers-panel"', html)
         self.assertEqual(html.count("</script>"), 2)
@@ -286,7 +288,8 @@ class ProfileDataTests(unittest.TestCase):
         for marker in ('id="genbars"', 'id="gaps"', 'id="matrix"',
                        'id="hist"', 'id="heat-key"', 'main-line segments',
                        'id="lens3"', 'id="lens4"', 'id="focusbar"',
-                       'function applyFocus()', 'function renderHist('):
+                       'function applyFocus()', 'function drawHistogram(',
+                       'id="analytics-panel"', 'id="names-panel"'):
             self.assertIn(marker, template)
 
     def test_family_with_only_children_still_connects_siblings(self):

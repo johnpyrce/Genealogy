@@ -262,6 +262,14 @@ a surname-by-generation heat map shaded by the number of people, per-segment
 detail, and per-surname detail; clicking a segment, surname, or generation
 highlights it across all lenses.
 
+The **Analytics** tab shows nine distributions and rankings from the same
+people and family records. Hover over a bar for its label. Click a bar or drag
+a rectangle across several marks to select their people. A family observation
+matches when any of its linked people are selected. The **Names** tab lists
+the selected people and supports a text search within that list. Clear the
+selection from any tab to restore all names. In **Generation layers**, use
+Shift-drag to select people while keeping ordinary drag for rotation.
+
 The top of Family Profile shows people, families, people without a recorded
 parent, and the range of recorded years. Expand **Data coverage** below those
 counts and select a row to inspect recorded or unrecorded fields. GEDCOM profiles count

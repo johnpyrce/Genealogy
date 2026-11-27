@@ -212,7 +212,7 @@ function traceGenerations(start, adjacent) {
  return {distance, reverse};
 }
 
-function initGenerationLayers(data) {
+function initGenerationLayers(data, onPick) {
  const canvas = document.getElementById('layers-canvas');
  const ctx = canvas.getContext('2d');
  const summary = document.getElementById('layers-summary');
@@ -317,6 +317,7 @@ function initGenerationLayers(data) {
  const maxZoom = 2.5;
  let yaw = defaultYaw, pitch = defaultPitch, zoom = 1;
  let scene, selected = null, hovered = null, drag = null;
+ let linkedSelection = null, brush = null;
  let displayed = [];
  let generationLabels = [];
  let scheduled = false;
@@ -682,10 +683,12 @@ function initGenerationLayers(data) {
   }
   for (const point of displayed) {
    const highlighted = point.id === active;
+   const matches = linkedSelection?.has(point.id);
    ctx.beginPath();
    ctx.arc(point.x, point.y, highlighted ? dotRadius + 1.5 : dotRadius, 0, Math.PI * 2);
    const color = surnameColor(byId.get(point.id).group);
-   ctx.fillStyle = selected === null || emphasized.has(point.id) ? color : color + '55';
+   ctx.fillStyle = linkedSelection ? (matches ? '#176b62' : color + '38')
+    : selected === null || emphasized.has(point.id) ? color : color + '55';
    ctx.fill();
    ctx.strokeStyle = highlighted ? '#24353a' : emphasized.has(point.id) ? '#a24b29' : '#fff';
    ctx.lineWidth = highlighted ? 2 : 1;
@@ -727,6 +730,13 @@ function initGenerationLayers(data) {
    ctx.fillStyle = hidden ? '#526366' : '#314e48';
    ctx.fillText(label, x, y);
   }
+  if (brush) {
+   ctx.fillStyle = '#176b6220';
+   ctx.strokeStyle = '#176b62';
+   ctx.lineWidth = 1;
+   ctx.fillRect(brush.x, brush.y, brush.width, brush.height);
+   ctx.strokeRect(brush.x, brush.y, brush.width, brush.height);
+  }
  }
  function hitTarget(event) {
   const bounds = canvas.getBoundingClientRect();
@@ -753,13 +763,21 @@ function initGenerationLayers(data) {
  }
  canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0 || drag) return;
-  drag = {id:event.pointerId, x:event.clientX, y:event.clientY, moved:false};
+  drag = {id:event.pointerId, x:event.clientX, y:event.clientY, moved:false, selecting:event.shiftKey};
   canvas.setPointerCapture(event.pointerId);
  });
  canvas.addEventListener('pointermove', event => {
   if (drag?.id === event.pointerId) {
    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+   if (drag.selecting) {
+    const bounds = canvas.getBoundingClientRect();
+    brush = {x:Math.min(drag.x,event.clientX)-bounds.left-canvas.clientLeft,
+     y:Math.min(drag.y,event.clientY)-bounds.top-canvas.clientTop, width:Math.abs(dx), height:Math.abs(dy)};
+    drag.moved = true;
+    requestDraw();
+    return;
+   }
    drag = {...drag, x:event.clientX, y:event.clientY, moved:true};
    hovered = null;
    canvas.classList.remove('layer-label-hover');
@@ -775,17 +793,24 @@ function initGenerationLayers(data) {
  });
  canvas.addEventListener('pointerup', event => {
   if (drag?.id !== event.pointerId) return;
-  if (!drag.moved) {
+  if (brush) {
+   const {x,y,width,height} = brush;
+   const ids = displayed.filter(p => p.x >= x && p.x <= x+width && p.y >= y && p.y <= y+height).map(p=>p.id);
+   brush = null;
+   if (ids.length) onPick?.(new Set(ids), 'Generation layers');
+   requestDraw();
+  } else if (!drag.moved) {
    const target = hitTarget(event);
    if (target.generation !== undefined) {
     setGenerationVisible(target.generation, hiddenGenerations.has(target.generation));
    } else {
     selectPerson(target.personId);
+    if (target.personId !== null) onPick?.(new Set([target.personId]), name(byId.get(target.personId)), true);
    }
   }
   drag = null;
  });
- canvas.addEventListener('lostpointercapture', () => { drag = null; });
+ canvas.addEventListener('lostpointercapture', () => { drag = null; brush = null; requestDraw(); });
  canvas.addEventListener('pointerleave', () => {
   hovered = null;
   canvas.classList.remove('layer-label-hover');
@@ -812,10 +837,15 @@ function initGenerationLayers(data) {
   selectPerson(history.pop(), {remember: false});
   if (back.disabled) detail.focus({preventScroll: true});
  });
- person.addEventListener('change', () => selectPerson(person.value ? Number(person.value) : null));
+ person.addEventListener('change', () => {
+  const id = person.value ? Number(person.value) : null;
+  selectPerson(id);
+  onPick?.(id === null ? new Set() : new Set([id]), id === null ? '' : name(byId.get(id)));
+ });
  zoomOut.addEventListener('click', () => scaleZoom(1 / 1.2));
  zoomIn.addEventListener('click', () => scaleZoom(1.2));
  reset.addEventListener('click', resetView);
  new ResizeObserver(requestDraw).observe(canvas);
  loadTree();
+ return ids => {linkedSelection = ids; requestDraw();};
 }

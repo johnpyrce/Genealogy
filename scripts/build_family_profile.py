@@ -27,6 +27,7 @@ from scripts.lib.genealogy_data import FAMILY_REGISTRY, ROOT, load_people, load_
 TEMPLATE = ROOT / "scripts/templates/family_profile.html"
 LAYERS_SCRIPT = TEMPLATE.with_name("generation_layers.js")
 COVERAGE_SCRIPT = TEMPLATE.with_name("family_profile_coverage.js")
+ANALYTICS_SCRIPT = TEMPLATE.with_name("family_profile_analytics.js")
 
 
 def load_families_with_roles() -> list[tuple[int | None, int | None, list[int], str]]:
@@ -288,8 +289,8 @@ def profile_data(
             "death": person["death"],
             "segment": assignment.get(person["id"]),
             "alignment": placements[person["id"]]["alignment"],
-            **({"merge_note": person["merge_note"], "reference": person["reference"]}
-               if "merge_note" in person else {}),
+            **({"reference": person["reference"]} if "reference" in person else {}),
+            **({"merge_note": person["merge_note"]} if "merge_note" in person else {}),
         }
         for person in people
     ]
@@ -384,6 +385,7 @@ def render_html(payload: str, graph_html: str) -> str:
     before, after = template.split("__PROFILE_DATA__", 1)
     after = after.replace("__GENERATION_LAYERS_JS__", LAYERS_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_COVERAGE_JS__", COVERAGE_SCRIPT.read_text(encoding="utf-8"), 1)
+    after = after.replace("__PROFILE_ANALYTICS_JS__", ANALYTICS_SCRIPT.read_text(encoding="utf-8"), 1)
     return before.replace("__PROFILE_GRAPH__", graph_payload, 1) + payload + after
 
 
@@ -405,7 +407,7 @@ def main() -> None:
             parser.error("--output must differ from every input GEDCOM")
         if not inputs:
             profile = build_data()
-            graph = render_graph_html(registry_graph_data(), embedded=True)
+            graph = render_graph_html(registry_graph_data(), embedded=True, shared_profile=True)
         else:
             source_name = ", ".join(path.name for path in inputs)
             if len(inputs) == 1:
@@ -415,7 +417,8 @@ def main() -> None:
                 people, families, references, sources = merge_gedcom_profiles(inputs)
             profile = profile_data(people, families, references, source_name, sources)
             graph = render_graph_html(
-                gedcom_graph_data(people, families, references), embedded=True, source_name=source_name
+                gedcom_graph_data(people, families, references), embedded=True, source_name=source_name,
+                shared_profile=True,
             )
         payload = json.dumps(profile, ensure_ascii=False).replace("<", "\\u003c")
         output.parent.mkdir(parents=True, exist_ok=True)
