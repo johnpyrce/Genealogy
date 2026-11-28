@@ -157,7 +157,7 @@ for(const match of ged.matchAll(/^1 (?:HUSB|WIFE|CHIL) (@I\d+@)$/gm))assert.ok(i
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed to execute graph filtering")
     def test_lineage_selection_traverses_both_directions_and_handles_cycles(self):
         html = render_html({"people": [], "families": [], "evidence": [], "sources": []})
-        code = html[html.index("  function lineagePeople("):html.index("  function activeData()")]
+        code = html[html.index("  function lineageDistances("):html.index("  function activeData()")]
         harness = """
 const assert=require('node:assert/strict');
 const families=[
@@ -167,9 +167,9 @@ const families=[
  {id:'4',father_id:'4',children:['7'],branch_role:'main_line'},
 ];
 families.push({id:'5',father_id:'7',children:['1']});
-assert.deepEqual([...lineagePeople(['3'],families,'up')].sort(),['1','2','3','4','5','6','7']);
-assert.deepEqual([...lineagePeople(['3'],families,'down')].sort(),['3']);
-assert.deepEqual([...lineagePeople(['1'],families,'down')].sort(),['1','3','4','7']);
+assert.deepEqual([...lineageDistances(['3'],families,'up')].sort(),[['1',1],['2',1],['3',0],['4',3],['5',2],['6',2],['7',2]]);
+assert.deepEqual([...lineageDistances(['3'],families,'down')],[['3',0]]);
+assert.deepEqual([...lineageDistances(['1'],families,'down')].sort(),[['1',0],['3',1],['4',1],['7',2]]);
 """
         result = subprocess.run([shutil.which("node"), "-e", code + harness], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)

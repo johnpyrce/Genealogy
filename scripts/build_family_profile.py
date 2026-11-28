@@ -15,6 +15,7 @@ from pathlib import Path
 import webbrowser
 
 from scripts.build_cytoscape_genealogy_graph import (
+    FAMILY_SIDE_PANEL_STYLE,
     add_family_generations,
     dataset as registry_graph_data,
     render_html as render_graph_html,
@@ -384,6 +385,7 @@ def render_html(payload: str, graph_html: str) -> str:
     graph_payload = json.dumps(graph_html, ensure_ascii=False).replace("<", "\\u003c")
     template = TEMPLATE.read_text(encoding="utf-8")
     before, after = template.split("__PROFILE_DATA__", 1)
+    before = before.replace("__FAMILY_SIDE_PANEL_CSS__", FAMILY_SIDE_PANEL_STYLE.read_text(encoding="utf-8"), 1)
     after = after.replace("__GENERATION_LAYERS_JS__", LAYERS_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_COVERAGE_JS__", COVERAGE_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_ANALYTICS_JS__", ANALYTICS_SCRIPT.read_text(encoding="utf-8"), 1)

@@ -179,7 +179,6 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   birth: p => p.birth,
   death: p => p.death,
   generation: p => p.generation || null,
-  reference: p => p.reference ?? String(p.id),
  };
  let selection = null, namesFilter, sortKey = 'name', sortDirection = 1;
  function comparePeople(a, b) {
@@ -309,12 +308,12 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
  }
  return (ids, fromNames) => {
   selection = ids;
+  chartRoot.classList.toggle('has-selection', Boolean(ids));
   for (const {mark, ids:members, label, selected, value, max, observations, unit} of marks) {
    const count = ids ? observations.filter(observation => observation.some(id => ids.has(id))).length : 0;
    mark.dataset.chartLabel = ids ? `${label} · ${count} matching ${unit}` : label;
    mark.setAttribute('aria-label', mark.dataset.chartLabel);
    mark.setAttribute('aria-pressed', String(Boolean(ids && [...members].every(id => ids.has(id)))));
-   mark.classList.toggle('linked-no-match', Boolean(ids && !count));
    selected.style.setProperty('--bar-size', `${count * 100 / max}%`);
    value.textContent = ids ? `${count}/${observations.length}` : format.format(observations.length);
   }

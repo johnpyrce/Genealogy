@@ -540,10 +540,11 @@ function initGenerationLayers(data, onPick) {
   if (p) {
    const rank = generationLabel(p, 'Generation');
    const entry = surnameKey(p.group, name(p));
+   entry.classList.add('family-side-person');
    const metadata = document.createElement('small');
    const dates = [p.birth === null ? '' : `Born ${p.birth}`, p.death === null ? '' : `Died ${p.death}`].filter(Boolean);
    metadata.textContent = [rank, ...dates].join(' · ');
-   entry.append(document.createElement('br'), metadata);
+   entry.append(metadata);
    detail.append(entry);
    if (ancestorToggle.checked) {
     renderAncestors(id);
@@ -562,6 +563,7 @@ function initGenerationLayers(data, onPick) {
     for (const member of members) {
      const button = document.createElement('button');
      button.type = 'button';
+     button.className = 'family-relative';
      button.textContent = name(member);
      button.addEventListener('click', () => {
       selectPerson(member.id);
