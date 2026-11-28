@@ -268,9 +268,11 @@ a rectangle across several marks to select their people. A family observation
 matches when any of its linked people are selected. The **Names** tab lets you
 search and sort the roster. Click a row to select one person, or Ctrl-click or
 Command-click to select several. While focused on a name, Ctrl+A or Command+A
-selects all displayed rows. A chart selection filters the roster. Clear the
-selection from any tab to restore all names. In **Generation layers**, use
-Shift-drag to select people while keeping ordinary drag for rotation.
+selects all displayed rows. Use the pinned selection bar to replace, add to,
+intersect with, or subtract from the current selection. In Replace mode, chart
+selections filter the Names roster. The other modes let you pick from the full
+roster. Clear the selection from any tab to restore all names. In **Generation
+layers**, use Shift-drag to select people while keeping ordinary drag for rotation.
 
 The top of Family Profile shows people, families, people without a recorded
 parent, and the range of recorded years. Expand **Data coverage** below those

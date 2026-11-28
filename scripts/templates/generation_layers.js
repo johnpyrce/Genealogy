@@ -807,7 +807,7 @@ function initGenerationLayers(data, onPick) {
     setGenerationVisible(target.generation, hiddenGenerations.has(target.generation));
    } else {
     selectPerson(target.personId);
-    if (target.personId !== null) onPick?.(new Set([target.personId]), name(byId.get(target.personId)), true);
+    if (target.personId !== null) onPick?.(new Set([target.personId]), name(byId.get(target.personId)));
    }
   }
   drag = null;
@@ -842,7 +842,7 @@ function initGenerationLayers(data, onPick) {
  person.addEventListener('change', () => {
   const id = person.value ? Number(person.value) : null;
   selectPerson(id);
-  onPick?.(id === null ? new Set() : new Set([id]), id === null ? '' : name(byId.get(id)));
+  onPick?.(id === null ? null : new Set([id]), id === null ? '' : name(byId.get(id)));
  });
  zoomOut.addEventListener('click', () => scaleZoom(1 / 1.2));
  zoomIn.addEventListener('click', () => scaleZoom(1.2));

@@ -76,7 +76,7 @@ function renderProfileCoverage(data, onPick) {
      .flatMap(i => group.records[i].person_ids));
     label.disabled = !ids.size;
     label.title = ids.size ? `Select people with ${row.label.toLowerCase()}` : 'No recorded people to select';
-    label.addEventListener('click', () => onPick(ids, `Data coverage · ${row.label}`, true));
+    label.addEventListener('click', () => onPick(ids, `Data coverage · ${row.label}`));
    }
    label.append(make('span', row.label), bar, amount);
    card.append(label);

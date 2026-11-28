@@ -65,7 +65,7 @@ $('generation').value=gen;
 function visible(group){return group!==other||$('show-other').checked;}
 function prepare(){const n=$('limit').value==='all'?ranked.length:Number($('limit').value);series=ranked.slice(0,n);if(n<ranked.length)series.push(other);$('show-other').disabled=!series.includes(other);if(selected&&(!series.includes(selected)||!visible(selected)))selected=null;matrix=series.map(group=>generations.map(g=>aligned.filter(p=>p.generation===g&&(group===other?!series.includes(p.surname_group):p.surname_group===group)).length));}
 function pick(group){
- selected=selected===group?null:group;
+ selected=initial&&selected===group?null:group;
  draw();details();legend();
  if(!initial)window.parent.postMessage({type:'stream-selection',ids:selected?members().map(p=>p.id):[]},'*');
 }

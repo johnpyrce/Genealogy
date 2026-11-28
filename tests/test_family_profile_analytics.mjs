@@ -5,6 +5,24 @@ import {runInNewContext} from 'node:vm';
 
 const source = readFileSync(new URL('../scripts/templates/family_profile_analytics.js', import.meta.url), 'utf8');
 const analytics = runInNewContext(source + '\nprofileAnalytics');
+const combineSelection = runInNewContext(source + '\ncombineProfileSelection');
+
+test('selection operations distinguish an empty result from a cleared selection', () => {
+ const prior = new Set([1, 2]);
+ const matches = new Set([2, 3]);
+ assert.deepEqual([...combineSelection(prior, matches, 'replace')], [2, 3]);
+ assert.deepEqual([...combineSelection(prior, matches, 'add')], [1, 2, 3]);
+ assert.deepEqual([...combineSelection(prior, matches, 'intersect')], [2]);
+ assert.deepEqual([...combineSelection(prior, matches, 'subtract')], [1]);
+ for (const mode of ['replace', 'add', 'intersect', 'subtract']) {
+  assert.deepEqual([...combineSelection(null, matches, mode)], [2, 3]);
+ }
+ const empty = combineSelection(prior, prior, 'subtract');
+ assert.equal(empty.size, 0);
+ assert.equal(combineSelection(empty, matches, 'intersect').size, 0);
+ assert.deepEqual([...combineSelection(empty, matches, 'add')], [2, 3]);
+ assert.deepEqual([...prior], [1, 2]);
+});
 
 test('analytic observations link the people at the grain of each measure', () => {
  const people = [

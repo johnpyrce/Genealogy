@@ -159,6 +159,13 @@ function installProfileBrush(container, onPick) {
  }, {capture:true});
 }
 
+function combineProfileSelection(prior, ids, mode) {
+ if (prior === null || mode === 'replace') return ids;
+ if (mode === 'add') return new Set([...prior, ...ids]);
+ const keepMatches = mode === 'intersect';
+ return new Set([...prior].filter(id => ids.has(id) === keepMatches));
+}
+
 function mountProfileAnalytics(data, onPick, onNamePick) {
  const chartRoot = document.getElementById('analytics-charts');
  const marks = [];
@@ -180,7 +187,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   death: p => p.death,
   generation: p => p.generation || null,
  };
- let selection = null, namesFilter, sortKey = 'name', sortDirection = 1;
+ let selection = null, namesFilter, showAllNames = false, sortKey = 'name', sortDirection = 1;
  function comparePeople(a, b) {
   if (sortKey === 'name') return sortDirection * compareNames(a, b) || a.id - b.id;
   const left = valueOf[sortKey](a), right = valueOf[sortKey](b);
@@ -197,7 +204,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
  }
  function renderNames() {
   const search = normalize(namesSearch.value.trim());
-  const filtered = data.people.filter(p => (!namesFilter || namesFilter.has(p.id)) &&
+  const filtered = data.people.filter(p => (showAllNames || !namesFilter || namesFilter.has(p.id)) &&
    normalize(`${p.first} ${p.surname} ${p.group}`).includes(search)).sort(comparePeople);
   document.getElementById('linked-names-count').textContent = `${format.format(filtered.length)} of ${format.format(data.people.length)} people`;
   const rows = document.createDocumentFragment();
@@ -237,19 +244,15 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   if (!row) return;
   const id = Number(row.dataset.nameId);
   if (event.ctrlKey || event.metaKey) {
-   const next = new Set(selection);
-   if (!next.delete(id)) next.add(id);
-   onNamePick(next);
+   onNamePick(new Set([id]), selection?.has(id) ? 'subtract' : 'add');
   } else {
-   onNamePick(new Set([id]), true);
+   onNamePick(new Set([id]));
   }
  });
  namesBody.addEventListener('keydown', event => {
   if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'a') return;
   event.preventDefault();
-  const next = new Set(selection);
-  for (const row of namesBody.rows) next.add(Number(row.dataset.nameId));
-  onNamePick(next);
+  onNamePick(new Set([...namesBody.rows].map(row => Number(row.dataset.nameId))), 'add');
  });
  const charts = profileAnalytics(data);
  const topics = [['generations', 'Generations and lifespans'], ['families', 'Families and parenthood'], ['names', 'Names and surnames']];
@@ -294,7 +297,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
    if (ids.size) {
     mark.type = 'button';
     mark.dataset.brushIds = [...ids].join(' ');
-    mark.addEventListener('click', () => onPick(ids, `${chart.title} · ${bin.label}`, true));
+    mark.addEventListener('click', () => onPick(ids, `${chart.title} · ${bin.label}`));
     marks.push({mark, ids, label, selected, value, max, observations:bin.observations, unit:chart.unit});
    } else {
     mark.classList.add('linked-mark--empty');
@@ -306,7 +309,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   panel.append(plot);
   return panel;
  }
- return (ids, fromNames) => {
+ return (ids, fromNames, mode) => {
   selection = ids;
   chartRoot.classList.toggle('has-selection', Boolean(ids));
   for (const {mark, ids:members, label, selected, value, max, observations, unit} of marks) {
@@ -317,8 +320,11 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
    selected.style.setProperty('--bar-size', `${count * 100 / max}%`);
    value.textContent = ids ? `${count}/${observations.length}` : format.format(observations.length);
   }
-  if (!fromNames && namesFilter !== ids) {
-   namesFilter = ids;
+  const nextFilter = fromNames ? namesFilter : ids;
+  const nextShowAll = mode !== 'replace';
+  if (namesFilter !== nextFilter || showAllNames !== nextShowAll) {
+   namesFilter = nextFilter;
+   showAllNames = nextShowAll;
    renderNames();
   } else {
    updateNameRows();
