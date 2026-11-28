@@ -4,16 +4,17 @@ function profileAnalytics(data) {
  const name = person => [person.first, person.surname].filter(Boolean).join(' ') || 'Name unknown';
  const yearBand = (value, width) => Math.floor(value / width) * width;
  const range = (start, width) => `${start}–${start + width - 1}`;
- const chart = (title, unit, note) => ({title, unit, note, bins: new Map()});
- const sizes = chart('Distribution of recorded family sizes', 'families', 'Family records with at least one recorded child.');
- const spans = chart('Child birth-year span within a family', 'families', 'Earliest to latest recorded child birth year in families with at least two dated children.');
- const gaps = chart('Recorded partner age gaps', 'pairs', 'Absolute difference between recorded birth years, counted once per partner pair.');
- const parentAges = chart('Parent age at child’s recorded birth', 'links', 'One observation per dated parent–child link. Age is the difference in recorded years.');
- const founders = chart('Founders with the most documented descendants', 'descendants', 'Up to 15 people without a recorded parent link. Select a bar to include the founder and their descendants.');
- const deaths = chart('Distribution of recorded ages at death', 'people', 'Death year minus birth year for people with both years recorded and in chronological order.');
- const births = chart('Recorded births by decade', 'people', 'People with a recorded birth year.');
- const surnames = chart('Largest family-name groups', 'people', 'Up to 15 recorded family-name groups.');
- const firstNames = chart('Top recorded first names', 'people', 'Up to 10 first names, using recorded spelling.');
+ const chart = (title, unit, note, topic, orientation = 'horizontal') =>
+  ({title, unit, note, topic, orientation, bins: new Map()});
+ const sizes = chart('Distribution of recorded family sizes', 'families', 'Family records with at least one recorded child.', 'families', 'vertical');
+ const spans = chart('Child birth-year span within a family', 'families', 'Earliest to latest recorded child birth year in families with at least two dated children.', 'families');
+ const gaps = chart('Recorded partner age gaps', 'pairs', 'Absolute difference between recorded birth years, counted once per partner pair.', 'families');
+ const parentAges = chart('Parent age at child’s recorded birth', 'links', 'One observation per dated parent–child link. Age is the difference in recorded years.', 'families', 'vertical');
+ const founders = chart('Founders with the most documented descendants', 'descendants', 'Up to 15 people without a recorded parent link. Select a bar to include the founder and their descendants.', 'names');
+ const deaths = chart('Distribution of recorded ages at death', 'people', 'Death year minus birth year for people with both years recorded and in chronological order.', 'generations', 'vertical');
+ const births = chart('Recorded births by decade', 'people', 'People with a recorded birth year.', 'generations', 'timeline');
+ const surnames = chart('Largest family-name groups', 'people', 'Up to 15 recorded family-name groups.', 'names');
+ const firstNames = chart('Top recorded first names', 'people', 'Up to 10 first names, using recorded spelling.', 'names');
  function add(target, key, label, ids) {
   if (!target.bins.has(key)) target.bins.set(key, {label, observations: []});
   target.bins.get(key).observations.push(ids);
@@ -81,6 +82,13 @@ function profileAnalytics(data) {
  }
 
  function binsFor(target, limit) {
+  if (target === births && target.bins.size) {
+   const decades = [...target.bins.keys()];
+   const last = Math.max(...decades);
+   for (let decade = Math.min(...decades); decade <= last; decade += 10) {
+    if (!target.bins.has(decade)) target.bins.set(decade, {label:`${decade}s`, observations:[]});
+   }
+  }
   const bins = [...target.bins.entries()];
   bins.sort(limit
    ? ([, a], [, b]) => b.observations.length - a.observations.length || byName(a.label, b.label)
@@ -151,7 +159,7 @@ function installProfileBrush(container, onPick) {
  }, {capture:true});
 }
 
-function mountProfileAnalytics(data, onPick) {
+function mountProfileAnalytics(data, onPick, onNamePick) {
  const chartRoot = document.getElementById('analytics-charts');
  const marks = [];
  const format = new Intl.NumberFormat();
@@ -163,61 +171,143 @@ function mountProfileAnalytics(data, onPick) {
  };
  const namesBody = document.getElementById('linked-names-body');
  const namesSearch = document.getElementById('linked-names-search');
- const orderedPeople = [...data.people].sort((a, b) =>
-  a.surname.localeCompare(b.surname, 'pl') || a.first.localeCompare(b.first, 'pl') || a.id - b.id);
- let selection = null;
+ const compareText = new Intl.Collator('pl', {numeric: true}).compare;
+ const compareNames = (a, b) => compareText(a.surname, b.surname) || compareText(a.first, b.first);
+ const nameOf = p => [p.first, p.surname].filter(Boolean).join(' ') || 'Name unknown';
+ const valueOf = {
+  group: p => p.surname ? p.group : null,
+  birth: p => p.birth,
+  death: p => p.death,
+  generation: p => p.generation || null,
+  reference: p => p.reference ?? String(p.id),
+ };
+ let selection = null, namesFilter, sortKey = 'name', sortDirection = 1;
+ function comparePeople(a, b) {
+  if (sortKey === 'name') return sortDirection * compareNames(a, b) || a.id - b.id;
+  const left = valueOf[sortKey](a), right = valueOf[sortKey](b);
+  if (left === null || right === null) return Number(left === null) - Number(right === null) || compareNames(a, b) || a.id - b.id;
+  const order = typeof left === 'number' ? left - right : compareText(left, right);
+  return sortDirection * order || compareNames(a, b) || a.id - b.id;
+ }
+ function updateNameRows() {
+  for (const row of namesBody.rows) {
+   const selected = Boolean(selection?.has(Number(row.dataset.nameId)));
+   row.classList.toggle('is-selected', selected);
+   row.querySelector('.linked-name-person').setAttribute('aria-pressed', String(selected));
+  }
+ }
  function renderNames() {
   const search = normalize(namesSearch.value.trim());
-  const filtered = orderedPeople.filter(p => (!selection || selection.has(p.id)) &&
-   normalize(`${p.first} ${p.surname} ${p.group}`).includes(search));
+  const filtered = data.people.filter(p => (!namesFilter || namesFilter.has(p.id)) &&
+   normalize(`${p.first} ${p.surname} ${p.group}`).includes(search)).sort(comparePeople);
   document.getElementById('linked-names-count').textContent = `${format.format(filtered.length)} of ${format.format(data.people.length)} people`;
   const rows = document.createDocumentFragment();
+  const previousFocus = document.activeElement.closest('tr[data-name-id]')?.dataset.nameId;
   for (const p of filtered) {
    const row = make('tr');
-   row.append(make('th', [p.first, p.surname].filter(Boolean).join(' ') || 'Name unknown'));
-   row.firstChild.scope = 'row';
-   for (const value of [p.surname ? p.group : '—', p.birth ?? '—', p.death ?? '—',
-    p.generation || 'Unaligned', p.reference ?? String(p.id)]) row.append(make('td', String(value)));
+   row.dataset.nameId = p.id;
+   const button = make('button', nameOf(p), 'linked-name-person');
+   button.type = 'button';
+   const nameCell = make('th');
+   nameCell.scope = 'row';
+   nameCell.append(button);
+   row.append(nameCell);
+   for (const [key, read] of Object.entries(valueOf)) {
+    row.append(make('td', String(read(p) ?? (key === 'generation' ? 'Unaligned' : '—'))));
+   }
    rows.append(row);
   }
   namesBody.replaceChildren(rows);
   document.getElementById('linked-names-empty').hidden = filtered.length !== 0;
+  updateNameRows();
+  if (previousFocus) namesBody.querySelector(`tr[data-name-id="${previousFocus}"] button`)?.focus({preventScroll:true});
  }
  namesSearch.addEventListener('input', renderNames);
- for (const chart of profileAnalytics(data)) {
+ for (const button of document.querySelectorAll('[data-name-sort]')) {
+  button.addEventListener('click', () => {
+   const key = button.dataset.nameSort;
+   sortDirection = key === sortKey ? -sortDirection : 1;
+   sortKey = key;
+   button.closest('tr').querySelector('[aria-sort]')?.removeAttribute('aria-sort');
+   button.closest('th').setAttribute('aria-sort', sortDirection === 1 ? 'ascending' : 'descending');
+   renderNames();
+  });
+ }
+ namesBody.addEventListener('click', event => {
+  const row = event.target.closest('tr[data-name-id]');
+  if (!row) return;
+  const id = Number(row.dataset.nameId);
+  if (event.ctrlKey || event.metaKey) {
+   const next = new Set(selection);
+   if (!next.delete(id)) next.add(id);
+   onNamePick(next);
+  } else {
+   onNamePick(new Set([id]), true);
+  }
+ });
+ namesBody.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'a') return;
+  event.preventDefault();
+  const next = new Set(selection);
+  for (const row of namesBody.rows) next.add(Number(row.dataset.nameId));
+  onNamePick(next);
+ });
+ const charts = profileAnalytics(data);
+ const topics = [['generations', 'Generations and lifespans'], ['families', 'Families and parenthood'], ['names', 'Names and surnames']];
+ for (const [topic, title] of topics) {
+  const section = make('section', null, `linked-topic linked-topic--${topic}`);
+  const heading = make('h2', title);
+  heading.id = `analytics-topic-${topic}`;
+  section.setAttribute('aria-labelledby', heading.id);
+  const grid = make('div', null, 'linked-chart-grid');
+  const topicCharts = charts.filter(chart => chart.topic === topic);
+  // Lead with the time series and give its decade labels the full chart width.
+  for (const chart of topicCharts.filter(chart => chart.orientation === 'timeline')) grid.append(renderChart(chart));
+  for (const chart of topicCharts.filter(chart => chart.orientation !== 'timeline')) grid.append(renderChart(chart));
+  section.append(heading, grid);
+  chartRoot.append(section);
+ }
+ function renderChart(chart) {
   const panel = make('section', null, 'panel linked-chart-card');
+  const vertical = chart.orientation !== 'horizontal';
+  if (chart.orientation === 'timeline') panel.classList.add('linked-chart-card--wide');
   panel.append(make('h3', chart.title), make('p', chart.note, 'sub'));
   if (!chart.bins.length) {
    panel.append(make('p', 'No eligible records.', 'muted'));
-   chartRoot.append(panel);
-   continue;
+   return panel;
   }
   const plot = make('div', null, 'linked-plot');
+  if (vertical) plot.classList.add('linked-plot--vertical');
   plot.setAttribute('role', 'group');
   plot.setAttribute('aria-label', chart.title);
   const max = Math.max(...chart.bins.map(bin => bin.observations.length));
   for (const bin of chart.bins) {
    const label = `${bin.label} · ${format.format(bin.observations.length)} ${chart.unit}`;
    const ids = new Set(bin.observations.flat());
-   const mark = make('button', null, 'linked-mark');
-   mark.type = 'button';
-   mark.dataset.brushIds = [...ids].join(' ');
+   const mark = make(ids.size ? 'button' : 'div', null, 'linked-mark');
    const bar = make('span', null, 'linked-track');
    const total = make('span', null, 'linked-total');
    const selected = make('span', null, 'linked-selected');
-   total.style.width = `${bin.observations.length * 100 / max}%`;
+   total.style.setProperty('--bar-size', `${bin.observations.length * 100 / max}%`);
    bar.append(total, selected);
    const value = make('span', format.format(bin.observations.length), 'linked-value');
-   mark.append(make('span', bin.label), bar, value);
-   mark.addEventListener('click', () => onPick(ids, `${chart.title} · ${bin.label}`, true));
-   marks.push({mark, ids, label, selected, value, max, observations:bin.observations, unit:chart.unit});
+   mark.append(make('span', bin.label, 'linked-label'), bar, value);
+   if (ids.size) {
+    mark.type = 'button';
+    mark.dataset.brushIds = [...ids].join(' ');
+    mark.addEventListener('click', () => onPick(ids, `${chart.title} · ${bin.label}`, true));
+    marks.push({mark, ids, label, selected, value, max, observations:bin.observations, unit:chart.unit});
+   } else {
+    mark.classList.add('linked-mark--empty');
+    mark.dataset.chartLabel = label;
+   }
    plot.append(mark);
   }
   installProfileBrush(plot, (ids, picked) => onPick(ids, `${chart.title} · ${picked.length} ${picked.length === 1 ? 'bar' : 'bars'}`));
   panel.append(plot);
-  chartRoot.append(panel);
+  return panel;
  }
- return ids => {
+ return (ids, fromNames) => {
   selection = ids;
   for (const {mark, ids:members, label, selected, value, max, observations, unit} of marks) {
    const count = ids ? observations.filter(observation => observation.some(id => ids.has(id))).length : 0;
@@ -225,9 +315,14 @@ function mountProfileAnalytics(data, onPick) {
    mark.setAttribute('aria-label', mark.dataset.chartLabel);
    mark.setAttribute('aria-pressed', String(Boolean(ids && [...members].every(id => ids.has(id)))));
    mark.classList.toggle('linked-no-match', Boolean(ids && !count));
-   selected.style.width = `${count * 100 / max}%`;
+   selected.style.setProperty('--bar-size', `${count * 100 / max}%`);
    value.textContent = ids ? `${count}/${observations.length}` : format.format(observations.length);
   }
-  renderNames();
+  if (!fromNames && namesFilter !== ids) {
+   namesFilter = ids;
+   renderNames();
+  } else {
+   updateNameRows();
+  }
  };
 }

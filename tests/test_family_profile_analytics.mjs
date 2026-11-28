@@ -32,6 +32,7 @@ test('analytic observations link the people at the grain of each measure', () =>
  assert.deepEqual(observations(3, '20–24'), [[1,3],[2,4]]);
  assert.deepEqual(observations(4, 'Wawrzyniec Gościński (1800)'), [[1,3],[1,4],[1,5]]);
  assert.deepEqual(observations(5, '0–9 years'), [[3]]);
+ assert.deepEqual(observations(6, '1810s'), []);
  assert.deepEqual(observations(6, '1820s'), [[3],[4]]);
  assert.deepEqual(observations(7, 'Gościński'), [[1],[3],[4],[5]]);
  assert.deepEqual(observations(8, 'Jan'), [[3],[5]]);

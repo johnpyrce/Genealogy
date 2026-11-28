@@ -28,6 +28,7 @@ TEMPLATE = ROOT / "scripts/templates/family_profile.html"
 LAYERS_SCRIPT = TEMPLATE.with_name("generation_layers.js")
 COVERAGE_SCRIPT = TEMPLATE.with_name("family_profile_coverage.js")
 ANALYTICS_SCRIPT = TEMPLATE.with_name("family_profile_analytics.js")
+STREAM_TEMPLATE = TEMPLATE.with_name("surname_stream.html")
 
 
 def load_families_with_roles() -> list[tuple[int | None, int | None, list[int], str]]:
@@ -386,7 +387,10 @@ def render_html(payload: str, graph_html: str) -> str:
     after = after.replace("__GENERATION_LAYERS_JS__", LAYERS_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_COVERAGE_JS__", COVERAGE_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_ANALYTICS_JS__", ANALYTICS_SCRIPT.read_text(encoding="utf-8"), 1)
-    return before.replace("__PROFILE_GRAPH__", graph_payload, 1) + payload + after
+    stream = STREAM_TEMPLATE.read_text(encoding="utf-8").replace("__STREAM_DATA__", "null")
+    stream_payload = json.dumps(stream, ensure_ascii=False).replace("<", "\\u003c")
+    return (before.replace("__PROFILE_GRAPH__", graph_payload, 1)
+            .replace("__PROFILE_STREAM__", stream_payload, 1) + payload + after)
 
 
 def main() -> None:

@@ -265,21 +265,26 @@ highlights it across all lenses.
 The **Analytics** tab shows nine distributions and rankings from the same
 people and family records. Hover over a bar for its label. Click a bar or drag
 a rectangle across several marks to select their people. A family observation
-matches when any of its linked people are selected. The **Names** tab lists
-the selected people and supports a text search within that list. Clear the
+matches when any of its linked people are selected. The **Names** tab lets you
+search and sort the roster. Click a row to select one person, or Ctrl-click or
+Command-click to select several. While focused on a name, Ctrl+A or Command+A
+selects all displayed rows. A chart selection filters the roster. Clear the
 selection from any tab to restore all names. In **Generation layers**, use
 Shift-drag to select people while keeping ordinary drag for rotation.
 
 The top of Family Profile shows people, families, people without a recorded
 parent, and the range of recorded years. Expand **Data coverage** below those
-counts and select a row to inspect recorded or unrecorded fields. GEDCOM profiles count
+counts and select a row to select the people represented by its recorded values. GEDCOM profiles count
 event dates, places, and evidence directly from the export. For merged profiles,
 the basic counts describe the combined tree, and the source selector shows each
 input file's coverage. The year range uses written Gregorian years, including
 written endpoints of date ranges.
 
 The **Relationship Graph** tab uses the same source and offers both People and
-Families views. The graph loads Cytoscape.js from a CDN when you open the tab.
+Families views. Hover over a person to highlight their family. Select a person
+to navigate through their relatives, or select their ancestors or descendants
+without changing the graph layout. The graph loads Cytoscape.js from a CDN when
+you open the tab. **Surname stream** shows surname groups across generations.
 The **Generation layers** tab shows a rotatable 3D tree, with older generations
 above younger ones, siblings side by side, and spouses paired front to back.
 Choose a person to highlight their recorded family connections. The Tree

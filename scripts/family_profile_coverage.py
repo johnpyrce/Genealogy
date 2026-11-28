@@ -74,12 +74,14 @@ def field(records: list[dict], key: str) -> dict[int, str]:
 def record_labels(people: list[dict], families: list[tuple], references: list[str]) -> tuple[list, list]:
     names = {person["id"]: person_name(person) for person in people}
     individuals = [
-        {"name": names[p["id"]], "reference": p.get("reference", f"Person {p['id']}")}
+        {"name": names[p["id"]], "reference": p.get("reference", f"Person {p['id']}"),
+         "person_ids": [p["id"]]}
         for p in people
     ]
     households = [
         {"name": " / ".join(names[x] for x in (father, mother) if x is not None) or "Family with no named partners",
-         "reference": references[i] if references else f"Family {i + 1}"}
+         "reference": references[i] if references else f"Family {i + 1}",
+         "person_ids": [x for x in (father, mother, *families[i][2]) if x is not None]}
         for i, (father, mother, _, _) in enumerate(families)
     ]
     return individuals, households
@@ -150,17 +152,20 @@ def add_evidence(group: dict, records: list[Node]) -> None:
                               if documented(record, *tags)})
 
 
-def gedcom_coverage(label: str, records: list[Node]) -> tuple[dict, list[int]]:
+def gedcom_coverage(label: str, records: list[Node], people_ids: dict[str, int]) -> tuple[dict, list[int]]:
     people = [record for record in records if record.tag == "INDI"]
     families = [record for record in records if record.tag == "FAM"]
     names = {}
     for person in people:
         facts = incoming_person(person)
         names[person.xref] = person_name({"first": facts["first_name"], "surname": facts["surname"]})
-    people_labels = [{"name": names[p.xref], "reference": p.xref} for p in people]
+    people_labels = [{"name": names[p.xref], "reference": p.xref,
+                      "person_ids": [people_ids[p.xref]] if p.xref in people_ids else []} for p in people]
     family_labels = [{
         "name": " / ".join(names[record.get(tag)] for tag in ("HUSB", "WIFE") if record.get(tag))
         or "Family with no named partners", "reference": record.xref,
+        "person_ids": list(dict.fromkeys(people_ids[entry.value] for entry in record.children
+                                        if entry.tag in {"HUSB", "WIFE", "CHIL"} and entry.value in people_ids)),
     } for record in families]
     groups = []
     evidence_groups = []
@@ -262,7 +267,20 @@ def gedcom_coverage(label: str, records: list[Node]) -> tuple[dict, list[int]]:
 def build_coverage(people: list[dict], families: list[tuple],
                    sources: list[tuple[str, list[Node]]] | None) -> dict:
     if sources:
-        reports = [gedcom_coverage(label, records) for label, records in sources]
+        reports = []
+        for label, records in sources:
+            references = {}
+            for person in people:
+                for reference in person.get("reference", "").split("; "):
+                    references[reference] = person["id"]
+            ids = {}
+            for record in records:
+                if record.tag != "INDI":
+                    continue
+                reference = record.xref if len(sources) == 1 else f"{label} {record.xref}"
+                if reference in references:
+                    ids[record.xref] = references[reference]
+            reports.append(gedcom_coverage(label, records, ids))
     else:
         reports = [registry_coverage(people, families)]
     years = [year for _, found in reports for year in found]

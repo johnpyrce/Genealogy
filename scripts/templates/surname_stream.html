@@ -32,7 +32,16 @@
 <script>
 (() => {
 'use strict';
-const data=JSON.parse(document.getElementById('stream-data').textContent);
+const initial=JSON.parse(document.getElementById('stream-data').textContent);
+if(initial) start(initial);
+else window.addEventListener('message',function receive(event){
+ if(event.source!==window.parent||event.data?.type!=='stream-data')return;
+ window.removeEventListener('message',receive);
+ const people=event.data.people.map(person=>({...person,surname_group:person.group}));
+ const groups=[...new Set(people.map(person=>person.group))];
+ start({people,groups,generations:event.data.generations});
+});
+function start(data){
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
 const palette=['#41776e','#b57b47','#7c8e53','#789bb1','#a77486','#b9a24d','#5e719b','#b66e59','#89a99a','#8e7caa','#8c976e','#bd9680'];
 const aligned=data.people.filter(p=>p.alignment==='aligned');
@@ -41,7 +50,7 @@ const groupTotals=new Map(data.groups.map(g=>[g,aligned.filter(p=>p.surname_grou
 const ranked=data.groups.filter(g=>groupTotals.get(g)>0).sort((a,b)=>groupTotals.get(b)-groupTotals.get(a)||a.localeCompare(b,'pl'));
 const generations=Array.from({length:data.generations},(_,i)=>i+1);
 const totals=generations.map(g=>aligned.filter(p=>p.generation===g).length);
-let selected=null, measure='counts', series=[], matrix=[], gen=totals.indexOf(Math.max(...totals))+1;
+let selected=null, measure='counts', series=[], matrix=[], gen=totals.indexOf(Math.max(...totals))+1, linkedPeople=null;
 const colors=new Map(ranked.map((g,i)=>[g, i<12?palette[i]:`hsl(${(i*137.508)%360} 28% ${42+(i%3)*9}%)`]));
 const other='__other__';colors.set(other,'#c9cec0');
 const name=g=>g===other?'Other surnames':g;
@@ -55,7 +64,11 @@ if(unaligned.length){const option=document.createElement('option');option.value=
 $('generation').value=gen;
 function visible(group){return group!==other||$('show-other').checked;}
 function prepare(){const n=$('limit').value==='all'?ranked.length:Number($('limit').value);series=ranked.slice(0,n);if(n<ranked.length)series.push(other);$('show-other').disabled=!series.includes(other);if(selected&&(!series.includes(selected)||!visible(selected)))selected=null;matrix=series.map(group=>generations.map(g=>aligned.filter(p=>p.generation===g&&(group===other?!series.includes(p.surname_group):p.surname_group===group)).length));}
-function pick(group){selected=selected===group?null:group;draw();details();legend();}
+function pick(group){
+ selected=selected===group?null:group;
+ draw();details();legend();
+ if(!initial)window.parent.postMessage({type:'stream-selection',ids:selected?members().map(p=>p.id):[]},'*');
+}
 function legend(){$('legend').replaceChildren();series.forEach((group,i)=>{if(!visible(group))return;const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(selected===group));b.innerHTML=`<span class="swatch" style="background:${colors.get(group)}"></span>${escape(name(group))} <span class="count">${matrix[i].reduce((a,b)=>a+b,0)}</span>`;b.onclick=()=>pick(group);$('legend').append(b);});}
 // Shared smoothstep boundaries keep ribbons nonnegative, including where a group disappears.
 function line(points,reverse=false){const p=reverse?[...points].reverse():points;return p.slice(1).reduce((s,b,i)=>{const a=p[i],mid=(a[0]+b[0])/2;return s+` C ${mid},${a[1]} ${mid},${b[1]} ${b[0]},${b[1]}`;},`${p[0][0]},${p[0][1]}`);}
@@ -72,9 +85,12 @@ function draw(){
  series.forEach((group,j)=>{
   if(!visible(group))return;
   const lower=boundaries[j].map((v,i)=>[x(i),y(v)]),upper=boundaries[j+1].map((v,i)=>[x(i),y(v)]);
-  const path=element('path',{d:`M ${line(lower)} L ${line(upper,true)} Z`,fill:colors.get(group),opacity:selected&&selected!==group?'.16':'.94',class:'stream','data-group':group});
+  const matches=linkedPeople&&aligned.some(p=>linkedPeople.has(p.id)&&(group===other?!series.includes(p.surname_group):p.surname_group===group));
+  const dim=linkedPeople?!matches:selected&&selected!==group;
+  const path=element('path',{d:`M ${line(lower)} L ${line(upper,true)} Z`,fill:colors.get(group),opacity:dim?'.16':'.94',class:'stream','data-group':group,role:'button',tabindex:'0','aria-label':name(group)});
   path.append(element('title',{},`${name(group)}: ${matrix[j].join(', ')} people across generations`));
   path.onclick=()=>pick(group);
+  path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(group);}};
   path.onpointermove=e=>{const rect=svg.getBoundingClientRect(),i=Math.max(0,Math.min(data.generations-1,Math.round((e.clientX-rect.left-left)/(right-left)*(data.generations-1))));const tip=$('tooltip');tip.textContent=`${name(group)} · Gen ${i+1}: ${matrix[j][i]} people (${shownTotals[i]?(100*matrix[j][i]/shownTotals[i]).toFixed(1):'0'}% of shown surnames)`;tip.hidden=false;tip.style.left=Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,e.clientX+14))+'px';tip.style.top=Math.max(8,Math.min(window.innerHeight-tip.offsetHeight-8,e.clientY+14))+'px';};
   path.onpointerleave=()=>{$('tooltip').hidden=true;};svg.append(path);
  });
@@ -96,10 +112,19 @@ function details(){
 $('limit').onchange=()=>{prepare();draw();legend();details();};
 $('show-other').onchange=()=>{$('tooltip').hidden=true;prepare();draw();legend();details();};
 for(const mode of ['counts','shares'])$(mode).onclick=()=>{measure=mode;for(const id of ['counts','shares'])$(id).setAttribute('aria-pressed',String(mode===id));draw();};
-$('clear').onclick=()=>{selected=null;draw();legend();details();};
+$('clear').onclick=()=>{selected=null;draw();legend();details();if(!initial)window.parent.postMessage({type:'stream-selection',ids:[]},'*');};
 $('generation').onchange=()=>{gen=Number($('generation').value);details();};
 new ResizeObserver(draw).observe($('chart'));
+if(!initial){
+ window.addEventListener('message',event=>{
+  if(event.source!==window.parent||event.data?.type!=='profile-selection')return;
+  linkedPeople=event.data.ids===null?null:new Set(event.data.ids);
+  draw();
+ });
+ window.parent.postMessage({type:'stream-ready'},'*');
+}
 prepare();draw();legend();details();
+}
 })();
 </script>
 </body>

@@ -154,6 +154,26 @@ for(const match of ged.matchAll(/^1 (?:HUSB|WIFE|CHIL) (@I\d+@)$/gm))assert.ok(i
         result = subprocess.run([shutil.which("node"), "-e", "const fixture=" + json.dumps(fixture) + ";\n" + code + harness], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed to execute graph filtering")
+    def test_lineage_selection_traverses_both_directions_and_handles_cycles(self):
+        html = render_html({"people": [], "families": [], "evidence": [], "sources": []})
+        code = html[html.index("  function lineagePeople("):html.index("  function activeData()")]
+        harness = """
+const assert=require('node:assert/strict');
+const families=[
+ {id:'1',father_id:'1',mother_id:'2',children:['3','4'],branch_role:'main_line'},
+ {id:'2',father_id:'5',children:['1'],branch_role:'main_line'},
+ {id:'3',father_id:'6',children:['2'],branch_role:'spouse_ancestry'},
+ {id:'4',father_id:'4',children:['7'],branch_role:'main_line'},
+];
+families.push({id:'5',father_id:'7',children:['1']});
+assert.deepEqual([...lineagePeople(['3'],families,'up')].sort(),['1','2','3','4','5','6','7']);
+assert.deepEqual([...lineagePeople(['3'],families,'down')].sort(),['3']);
+assert.deepEqual([...lineagePeople(['1'],families,'down')].sort(),['1','3','4','7']);
+"""
+        result = subprocess.run([shutil.which("node"), "-e", code + harness], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_viewer_and_help_page_link_to_each_other(self):
         html = render_html({"people": [], "families": [], "evidence": [], "sources": []})
         help_page = render_help()

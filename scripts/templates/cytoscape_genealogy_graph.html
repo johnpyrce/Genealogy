@@ -64,7 +64,6 @@
     .detail-label { margin-top:15px; color:#547176; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; } .detail-value { margin-top:3px; line-height:1.4; word-break:break-word; }
     .legend-toggle { min-height:0; padding:2px 5px; border:1px solid transparent; border-radius:4px; background:transparent; color:inherit; font:inherit; font-weight:400; } .legend-toggle.is-off { opacity:.45; text-decoration:line-through; } .legend-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .source-legend:not([hidden]) { display:contents; } .source-legend>span { display:inline-block; margin-right:10px; }
-    .evidence-card { margin-top:14px; } .evidence-summary { margin:6px 0; white-space:pre-line; } .source-record { margin-top:8px; } .source-record summary { min-height:0; font-size:12px; } .source-record pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; }
     #tooltip { display:none; position:fixed; z-index:10; pointer-events:none; max-width:230px; padding:7px 9px; border-radius:6px; background:#173b3f; color:#fff; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.2); }
     .legend { display:flex; gap:14px; flex-wrap:wrap; padding:8px 28px; border-bottom:1px solid #d9ddd7; background:#fbfaf6; color:var(--muted); font-size:12px; }
     .swatch { display:inline-block; width:11px; height:11px; margin-right:4px; vertical-align:-1px; border-radius:50%; }
@@ -99,6 +98,7 @@
       </div>
       <label class="search-control">Find a person<input id="search" placeholder="Name or record ID" aria-describedby="search-status" autocomplete="off"></label>
       <button id="ancestors" class="toolbar-control" type="button" hidden>Direct ancestors</button>
+      <button id="descendants" class="toolbar-control" type="button" hidden>Direct descendants</button>
         <details class="control-menu" id="graph-filters"><summary class="toolbar-control">Filters</summary><div class="menu-panel">
           <label class="control">Source chart<select id="source"><option value="all">All source charts</option></select></label>
           <div class="control">Branches<div class="checks"><label><input class="role" type="checkbox" value="main_line" checked> Main line</label><label><input class="role" type="checkbox" value="spouse_ancestry" checked> Spouse ancestry</label><label><input class="role" type="checkbox" value="collateral" checked> Collateral</label></div></div>
@@ -182,9 +182,30 @@
     return {...family,father_id:adult(family.father_id),mother_id:adult(family.mother_id),children:family.children.filter(id=>childIds.has(id))};
   }
   function selectedRoles() { return new Set([...document.querySelectorAll('.role:checked')].map(input=>input.value)); }
-  function ancestorSets(anchor='81') { const byChild=new Map(); families.forEach(f=>f.children.forEach(child=>{const rows=byChild.get(child)||[];rows.push(f);byChild.set(child,rows)})); const p=new Set([anchor]), f=new Set(), queue=[anchor]; while(queue.length){const child=queue.shift();(byChild.get(child)||[]).forEach(family=>{f.add(family.id);[family.father_id,family.mother_id].filter(Boolean).forEach(parent=>{if(!p.has(parent)){p.add(parent);queue.push(parent)}})})} return {people:p,families:f}; }
-  function activeData() { const explicitMembers=familiesMode(), source=document.getElementById('source').value, roles=selectedRoles(), anchor=showingAncestors?ancestorAnchorId:null, ancestors=anchor?ancestorSets(anchor):null; const activeFamilies=families.filter(f=>(!f.branch_role||roles.has(f.branch_role))&&(!ancestors||ancestors.families.has(f.id))).map(f=>familyForSource(f,source,explicitMembers)).filter(f=>f&&(!explicitMembers||f.father_id||f.mother_id||f.children.length)); const activePeople=new Set(); activeFamilies.forEach(f=>[f.father_id,f.mother_id,...f.children].filter(Boolean).forEach(id=>activePeople.add(id))); if(anchor&&!explicitMembers)activePeople.add(anchor);
-    if(fromGedcom&&!anchor&&!explicitMembers)people.forEach(person=>activePeople.add(person.id)); return {activeFamilies,activePeople}; }
+  function lineagePeople(seeds, familyRecords, direction) {
+    const result=new Set(seeds), pending=[...seeds];
+    for(const id of pending){
+      for(const family of familyRecords){
+        const parents=[family.father_id,family.mother_id].filter(Boolean);
+        const next=direction==='up'?(family.children.includes(id)?parents:[])
+          :(parents.includes(id)?family.children:[]);
+        for(const person of next){
+          if(result.has(person))continue;
+          result.add(person);pending.push(person);
+        }
+      }
+    }
+    return result;
+  }
+  function activeData() {
+    const familyView=familiesMode(), source=document.getElementById('source').value, roles=selectedRoles();
+    const activeFamilies=families.filter(f=>!f.branch_role||roles.has(f.branch_role))
+      .map(f=>familyForSource(f,source,familyView))
+      .filter(f=>f&&(!familyView||f.father_id||f.mother_id||f.children.length));
+    const activePeople=new Set(activeFamilies.flatMap(f=>[f.father_id,f.mother_id,...f.children].filter(Boolean)));
+    if(fromGedcom&&!familyView)people.forEach(person=>activePeople.add(person.id));
+    return {activeFamilies,activePeople};
+  }
   const graphContainer=document.getElementById('cy'), wheelSensitivity=.2;
   const generationLabels=document.getElementById('generation-labels');
   const generationGutter=58;
@@ -223,6 +244,8 @@
     {selector:'edge.spouse_ancestry',style:{'line-style':'dashed'}},{selector:'edge.collateral',style:{'line-style':'dotted'}},
     {selector:':selected',style:{'border-color':'#0f766e','border-width':4}},
     {selector:'.dimmed',style:{'opacity':.16}},
+    {selector:'node.family-preview',style:{'opacity':1,'border-color':'#a66c20','border-width':3}},
+    {selector:'edge.family-preview',style:{'opacity':1,'line-color':'#597b6d','target-arrow-color':'#597b6d'}},
     {selector:'.legend-hidden',style:{'display':'none'}}
   ],wheelSensitivity});
   function overlaps(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
@@ -528,6 +551,7 @@
       cy.getElementById(`p:${focused}`);
   }
   let linkedPeople=null;
+  let previewPersonId=null, previewFrame=null, previewElements=cy.collection();
   const personIdsFor=node=>{
     if(node.data('personId'))return [String(node.data('personId'))];
     const family=families.find(f=>f.id===node.data('familyId'));
@@ -553,30 +577,67 @@
     });
   }
   window.addEventListener('message',event=>{
-    if(window.parent===window||event.source!==window.parent||event.data?.type!=='profile-selection')return;
+    if(window.parent===window||event.source!==window.parent)return;
+    if(event.data?.type==='profile-graph-exit'){
+      setFamilyPreview(null);
+      tooltip.style.display='none';
+      return;
+    }
+    if(event.data?.type!=='profile-selection')return;
     const {ids}=event.data;
     if(ids!==null&&!Array.isArray(ids))return;
     linkedPeople=ids===null?null:new Set(ids.map(String));
+    if(ids===null){
+      clearSelectedNode();
+      cy.elements(':selected').unselect();
+      showGraphInstructions();
+    }
+    updateAncestorButton();
     applySelectionHighlight();
     updateLabels();
   });
-  function applySelectionHighlight(){
-    cy.elements().removeClass('dimmed neighbor highlight');
-    if(linkedPeople){
-      const matches=cy.nodes().filter(node=>personIdsFor(node).some(id=>linkedPeople.has(id)));
-      cy.elements().addClass('dimmed');
-      matches.removeClass('dimmed').addClass('highlight');
-      matches.edgesWith(matches).removeClass('dimmed');
-      return;
+  function setFamilyPreview(personId){
+    if(previewPersonId===personId)return;
+    if(previewPersonId===null&&personId!==null&&document.body.classList.contains('embedded-graph')){
+      window.parent.postMessage({type:'graph-preview'},'*');
     }
-    const selected=highlightedElementId?cy.getElementById(highlightedElementId):searchNodes();
-    if(!selected.length)return;
-    if(showingAncestors&&!spotlightInAncestors){selected.addClass('highlight');return;}
-    cy.elements().addClass('dimmed');
-    const links=selected.connectedEdges().union(selected.edges());
-    links.removeClass('dimmed');
-    links.connectedNodes().removeClass('dimmed').addClass('neighbor');
-    selected.removeClass('dimmed neighbor').addClass('highlight');
+    previewPersonId=personId;
+    if(previewFrame===null)previewFrame=requestAnimationFrame(updateFamilyPreview);
+  }
+  function updateFamilyPreview(){
+    previewFrame=null;
+    const ids=previewPersonId===null?null:familyPeople(previewPersonId);
+    const nodes=ids?cy.nodes().filter(node=>personIdsFor(node).some(id=>ids.has(id))):cy.collection();
+    const next=nodes.union(nodes.edgesWith(nodes));
+    cy.batch(()=>{
+      previewElements.difference(next).removeClass('family-preview');
+      next.difference(previewElements).addClass('family-preview');
+    });
+    previewElements=next;
+  }
+  function applySelectionHighlight(){
+    if(previewFrame!==null)cancelAnimationFrame(previewFrame);
+    previewFrame=null;
+    previewPersonId=null;
+    cy.batch(()=>{
+      previewElements.removeClass('family-preview');
+      cy.elements().removeClass('dimmed neighbor highlight');
+      if(linkedPeople){
+        const matches=cy.nodes().filter(node=>personIdsFor(node).some(id=>linkedPeople.has(id)));
+        cy.elements().addClass('dimmed');
+        matches.union(matches.edgesWith(matches)).removeClass('dimmed');
+        return;
+      }
+      const selected=highlightedElementId?cy.getElementById(highlightedElementId):searchNodes();
+      if(!selected.length)return;
+      if(showingAncestors&&!spotlightInAncestors){selected.addClass('highlight');return;}
+      cy.elements().addClass('dimmed');
+      const links=selected.connectedEdges().union(selected.edges());
+      links.removeClass('dimmed');
+      links.connectedNodes().removeClass('dimmed').addClass('neighbor');
+      selected.removeClass('dimmed neighbor').addClass('highlight');
+    });
+    previewElements=cy.collection();
   }
   function updateViewStatus(){
     const status=document.getElementById('view-status'), anchor=people.get(ancestorAnchorId);
@@ -623,32 +684,15 @@
   function compactLayout(){return window.matchMedia('(max-width:900px)').matches;}
   function resizeDetails(size){const available=compactLayout()?workspace.clientHeight:workspace.clientWidth, minimum=compactLayout()?160:220, maximum=Math.max(minimum,Math.floor(available*.6)), next=Math.min(Math.max(size,minimum),maximum);workspace.style.setProperty('--details-size',`${next}px`);cy.resize();updateLabels();}
   function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
-  function evidenceHtml(rows) {
-    const seen=new Set();
-    return rows.length ? rows.map(row=>{
-      // Imported partner and parent-child assertions can cite the same complete
-      // family record. Show it once, keeping different accounts and confidence.
-      if(row.summary){
-        const key=JSON.stringify([row.family_id,row.source_id,row.location,row.confidence,row.transcription,row.note]);
-        if(seen.has(key))return '';
-        seen.add(key);
-      }
-      const source=sources.get(row.source_id), location=row.summary?row.location.replace(/^GEDCOM @([^@]+)@$/,'Family record $1'):row.location;
-      const note=(row.note||'').replace('GEDCOM assertion; source family membership does not establish biological parentage.','').trim();
-      const citation=`<b>${escapeHtml(row.source_id)}</b> — ${escapeHtml(source?source.display_name:'unknown chart')}<br><span>${escapeHtml(location||'location not recorded')} · ${escapeHtml(row.confidence)}</span>`;
-      const content=row.summary?`<div class="evidence-summary">${escapeHtml(row.summary)}</div>${note?`<p>${escapeHtml(note)}</p>`:''}<details class="source-record"><summary>Original GEDCOM record</summary><pre>${escapeHtml(row.transcription)}</pre></details>`:`<br>${escapeHtml(row.transcription)}`;
-      return `<div class="detail-value evidence-card">${citation}${content}</div>`;
-    }).join('') : 'No source evidence is assigned.';
-  }
   function personDisplayNote(person){return (person.note||'').replace(/Imported from [^,;\n]+, @[^@]+@; full source record in person_source_evidence\.csv\./g,'').trim();}
   function showDetails(data) {
     const {activeFamilies}=activeData();
     const findFamily=id=>activeFamilies.find(family=>family.id===id);
-    const names=ids=>ids.filter(Boolean).map(id=>escapeHtml(fullName(people.get(id)))).join(', ')||'—';
+    const names=ids=>ids.filter(Boolean).map(id=>{
+      const person=people.get(id);
+      return `<button type="button" data-person-nav="${escapeHtml(id)}">${escapeHtml(fullName(person))}${person.birth_year?' · '+escapeHtml(person.birth_year):''}</button>`;
+    }).join(' ')||'—';
     const heading=family=>`${escapeHtml(familyHeading(family))} · Family ${escapeHtml(family.reference||family.id)}`;
-    const familyEvidence=family=>fromGedcom
-      ? `GEDCOM record ${escapeHtml(family.reference)} in ${escapeHtml(DATA.sourceName)}`
-      : evidenceHtml(evidenceForCurrentSource(family));
     const person=people.get(data.personId);
     if(data.type){
       const first=findFamily(data.sourceFamilyId), second=findFamily(data.targetFamilyId);
@@ -656,30 +700,41 @@
         ? 'Recorded as a partner or parent in both families.'
         : 'Recorded as a child in the first family and as a partner or parent in the second.';
       details.innerHTML=`<h2>${escapeHtml(fullName(person))}</h2><p>${connection}</p>
-        ${[first,second].map(family=>`<div class="detail-label">${heading(family)}</div>
-          ${familyEvidence(family)}`).join('')}`;
+        ${[first,second].map(family=>`<div class="detail-value">${heading(family)}</div>`).join('')}`;
     }else if(data.kind==='person'){
       const note=personDisplayNote(person);
       const related=activeFamilies.filter(f=>f.father_id===data.personId||f.mother_id===data.personId||f.children.includes(data.personId));
+      const groups={Parents:new Set(), Partners:new Set(), Children:new Set(), Siblings:new Set()};
+      for(const f of related){
+        if(f.children.includes(data.personId)){
+          [f.father_id,f.mother_id].filter(Boolean).forEach(id=>groups.Parents.add(id));
+          f.children.filter(id=>id!==data.personId).forEach(id=>groups.Siblings.add(id));
+        }
+        if(f.father_id===data.personId||f.mother_id===data.personId){
+          [f.father_id,f.mother_id].filter(id=>id&&id!==data.personId).forEach(id=>groups.Partners.add(id));
+          f.children.forEach(id=>groups.Children.add(id));
+        }
+      }
+      const familyButtons=Object.entries(groups).map(([role,ids])=>
+        `<div class="detail-label">${role}</div><div class="detail-value">${ids.size
+          ? names([...ids])
+          : 'None recorded'}</div>`).join('');
       details.innerHTML=`<h2>${escapeHtml(fullName(person))}</h2><div class="detail-label">Registry</div>
         <div class="detail-value">${person.reference?'GEDCOM record ':'Person ID '}${escapeHtml(person.reference||person.id)}${person.birth_year||person.death_year?`<br>${escapeHtml(person.birth_year||'?')}–${escapeHtml(person.death_year)}`:''}${note?`<br>${escapeHtml(note)}`:''}</div>
-        <div class="detail-label">Recorded families</div>
-        ${related.length?related.map(f=>`<div class="detail-value">${heading(f)}</div>`).join(''):'<div class="detail-value">No family record</div>'}
-        <div class="detail-label">Evidence</div>${fromGedcom?escapeHtml(DATA.sourceName):evidenceHtml(related.flatMap(evidenceForCurrentSource))}`;
+        ${familyButtons}`;
     }else{
       const family=findFamily(data.familyId);
       details.innerHTML=`<h2>${escapeHtml(familyHeading(family))}</h2><div class="detail-label">Family record</div>
         <div class="detail-value">Family ${escapeHtml(family.reference||family.id)}${familiesMode()?` · ${escapeHtml(generationLabel(family))}`:''}</div>
         <div class="detail-label">Recorded parents or partners</div><div class="detail-value">${names([family.father_id,family.mother_id])}</div>
-        <div class="detail-label">Recorded children · ${new Set(family.children).size}</div><div class="detail-value">${names(family.children)}</div>
-        <div class="detail-label">Evidence</div>${familyEvidence(family)}`;
+        <div class="detail-label">Recorded children · ${new Set(family.children).size}</div><div class="detail-value">${names(family.children)}</div>`;
     }
     details.scrollTop=0;
   }
   function showGraphInstructions(){
     details.innerHTML=familiesMode()
       ? '<h2>Explore families</h2><p>Each row is one generation. Each node shows a family record and its number of recorded children. Select a family for its roster, or a connection to see who links the two records.</p>'
-      : '<h2>Explore the graph</h2><p>Click a person or family hub to inspect the registry information and evidence.</p>';
+      : '<h2>Explore the graph</h2><p>Select a person or family hub to explore their recorded relationships.</p>';
     details.scrollTop=0;
   }
   function updateGraphView(){
@@ -693,8 +748,8 @@
   }
   function updateAncestorButton(){
     const button=document.getElementById('ancestors');
-    button.textContent=showingAncestors?'Full graph':'Direct ancestors';
-    button.hidden=!showingAncestors&&!selectedPersonId;
+    button.hidden=!selectedPersonId&&!linkedPeople?.size;
+    document.getElementById('descendants').hidden=!selectedPersonId&&!linkedPeople?.size;
   }
   function updateSourceStatus(){
     const status=document.getElementById('graph-scope');
@@ -707,24 +762,48 @@
     status.textContent=`${source?.display_name||'All source charts'} · ${scope}`;
   }
   function clearSelectedNode(){focused=null;highlightedElementId=null;selectedPersonId=null;spotlightInAncestors=false;updateAncestorButton();}
-  function clearSearchSelection(){ancestorAnchorId=null;showingAncestors=false;clearSelectedNode();}
+  function clearSearchSelection(){
+    if(showingAncestors){linkedPeople=null;shareSelection([]);}
+    ancestorAnchorId=null;showingAncestors=false;clearSelectedNode();
+  }
   function refreshSearchMatches(){const query=matchText(document.getElementById('search').value.trim()), status=document.getElementById('search-status');searchMatches=[];searchIndex=-1;if(!query){status.textContent='';return;}const {activePeople}=activeData();searchMatches=[...people.values()].filter(person=>activePeople.has(person.id)&&(familiesMode()||personCategoryVisible(person.id))&&(person.id===query||person.reference?.toLowerCase().split('; ').some(reference=>reference===query||reference.endsWith(' '+query))||matchText(fullName(person)).includes(query)));status.textContent=searchMatches.length?`${searchMatches.length} match${searchMatches.length===1?'':'es'} · Press Return to cycle`:'No matches';}
-  function showSearchMatch(index){const person=searchMatches[index];if(!person)return;searchIndex=index;focused=person.id;highlightedElementId=familiesMode()?null:`p:${person.id}`;selectedPersonId=person.id;spotlightInAncestors=showingAncestors;showDetails({kind:'person',personId:person.id});updateAncestorButton();document.getElementById('search-status').textContent=`${searchIndex+1} of ${searchMatches.length} matches · Return for next` ;render();}
+  function showSearchMatch(index){const person=searchMatches[index];if(!person)return;searchIndex=index;choosePerson(person.id);document.getElementById('search-status').textContent=`${searchIndex+1} of ${searchMatches.length} matches · Return for next` ;render();}
+  function familyPeople(id){
+    const result=new Set([id]);
+    for(const family of activeData().activeFamilies){
+      const members=[family.father_id,family.mother_id,...family.children].filter(Boolean);
+      if(members.includes(id))members.forEach(person=>result.add(person));
+    }
+    return result;
+  }
+  function choosePerson(id){
+    focused=id;highlightedElementId=`p:${id}`;selectedPersonId=id;
+    linkedPeople=familyPeople(id);
+    updateAncestorButton();showDetails({kind:'person',personId:id});applySelectionHighlight();updateLabels();
+    shareSelection([...linkedPeople]);
+  }
+  details.addEventListener('click',event=>{
+    const button=event.target.closest('[data-person-nav]');
+    if(button)choosePerson(button.dataset.personNav);
+  });
   cy.on('tap','node, edge.family-link',event=>{
     const node=event.target,isPerson=node.data('kind')==='person';
     node.unselect();
-    if(highlightedElementId===node.id()){
-      focused=null;highlightedElementId=null;selectedPersonId=null;spotlightInAncestors=false;
-      updateAncestorButton();applySelectionHighlight();updateLabels();
-      shareSelection([]);
-      return;
-    }
+    linkedPeople=null;
     focused=null;highlightedElementId=node.id();selectedPersonId=isPerson?node.data('personId'):null;
+    if(isPerson){choosePerson(selectedPersonId);return;}
     spotlightInAncestors=showingAncestors;
     updateAncestorButton();showDetails(node.data());applySelectionHighlight();updateLabels();
     const ids=personIdsFor(node);
     if(ids.length)shareSelection(ids);
   });cy.on('mouseover','node, edge.family-link',event=>{tooltip.textContent=event.target.data('heading')||event.target.data('label');tooltip.style.display='block';const point=event.renderedPosition;const box=document.getElementById('cy').getBoundingClientRect();tooltip.style.left=`${box.left+point.x+12}px`;tooltip.style.top=`${box.top+point.y+12}px`;});cy.on('mouseout','node, edge.family-link',()=>tooltip.style.display='none');
+  cy.on('tap',event=>{
+    if(event.target!==cy)return;
+    linkedPeople=null;clearSelectedNode();showGraphInstructions();applySelectionHighlight();updateLabels();shareSelection([]);
+  });
+  cy.on('mouseover','node.person',event=>setFamilyPreview(event.target.data('personId')));
+  cy.on('mouseout','node.person',()=>setFamilyPreview(null));
+  graphContainer.addEventListener('pointerleave',()=>setFamilyPreview(null));
   function populateSources(){
     const select=document.getElementById('source');
     [...sources.values()].sort((a,b)=>a.source_id.localeCompare(b.source_id))
@@ -758,7 +837,15 @@
   function changeSource(value){document.getElementById('source').value=value;clearSelectedNode();showGraphInstructions();updateSourceStatus();refreshSearchMatches();render();}
   document.getElementById('source').addEventListener('change',event=>changeSource(event.target.value));
   document.querySelectorAll('.role').forEach(input=>input.addEventListener('change',()=>{clearSelectedNode();showGraphInstructions();updateSourceStatus();refreshSearchMatches();render();}));
-  document.getElementById('ancestors').addEventListener('click',()=>{if(showingAncestors){showingAncestors=false;ancestorAnchorId=null;spotlightInAncestors=false;}else{if(!selectedPersonId)return;ancestorAnchorId=selectedPersonId;showingAncestors=true;spotlightInAncestors=false;}updateAncestorButton();refreshSearchMatches();render();});
+  function selectLineage(direction){
+    const seeds=direction==='up'&&selectedPersonId?new Set([selectedPersonId])
+      :linkedPeople?.size?linkedPeople:new Set(selectedPersonId?[selectedPersonId]:[]);
+    if(!seeds.size)return;
+    const result=lineagePeople(seeds,activeData().activeFamilies,direction);
+    linkedPeople=result;applySelectionHighlight();updateLabels();shareSelection([...result]);
+  }
+  document.getElementById('ancestors').addEventListener('click',()=>selectLineage('up'));
+  document.getElementById('descendants').addEventListener('click',()=>selectLineage('down'));
   document.getElementById('reset').addEventListener('click',()=>{disabledColorCategories.clear();clearSearchSelection();document.getElementById('search').value='';document.getElementById('match-string').value='';document.getElementById('match-color').value='#7c3aed';graphView='people';document.getElementById('layout').value='pedigree';document.getElementById('labels').value='auto';document.getElementById('person-colors').value='uniform';document.getElementById('source').value='all';document.querySelectorAll('.role').forEach(input=>input.checked=true);controlMenus.forEach(menu=>menu.open=false);showGraphInstructions();updateGraphView();updateSourceStatus();refreshSearchMatches();render();});
   // Export only the chart/branches currently selected, retaining stable IDs and notes.
   function exportData(){

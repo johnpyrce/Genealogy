@@ -1,4 +1,4 @@
-function renderProfileCoverage(data) {
+function renderProfileCoverage(data, onPick) {
  const coverage = data.coverage;
  const element = id => document.getElementById(id);
  const sourcePicker = element('coverage-source-picker');
@@ -72,9 +72,11 @@ function renderProfileCoverage(data) {
     bar.value = count;
     bar.setAttribute('aria-hidden', 'true');
     label.type = 'button';
-    label.setAttribute('aria-haspopup', 'dialog');
-    label.addEventListener('click', () => showBreakdown(row.label,
-     indices.map(i => ({record: group.records[i], value: row.values[i]})), count ? 'recorded' : 'unrecorded'));
+    const ids = new Set(indices.filter(i => row.values[i] !== undefined)
+     .flatMap(i => group.records[i].person_ids));
+    label.disabled = !ids.size;
+    label.title = ids.size ? `Select people with ${row.label.toLowerCase()}` : 'No recorded people to select';
+    label.addEventListener('click', () => onPick(ids, `Data coverage · ${row.label}`, true));
    }
    label.append(make('span', row.label), bar, amount);
    card.append(label);

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family profile</title>
 <style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#24353a;background:#f5f5ef;font-size:15px}*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:40px 32px}h1{font-family:Georgia,serif;font-size:46px;font-weight:400;margin:8px 0 12px}h2{font-size:20px;margin:0 0 6px}h3{font-size:14px;margin:0 0 6px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#59706a}.intro{max-width:760px;color:#526366;line-height:1.6}.stats{display:flex;gap:40px;flex-wrap:wrap;margin:28px 0}.stat strong{display:block;font-size:28px;font-weight:500}.stat span,.muted{color:#647575;font-size:13px}.panel{background:white;border:1px solid #dde3dd;border-radius:12px;padding:24px;margin-top:24px}.panelhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-bottom:4px}.sub{font-size:13px;color:#526366;margin:0 0 12px}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 10px}label{display:grid;gap:6px;font-size:12px;color:#526366}input,select,button{font:inherit}input[type="search"]{padding:10px;border:1px solid #b8c7c1;border-radius:6px;background:white;color:#24353a;width:220px}.clear{padding:10px 14px;border:1px solid #b8c7c1;border-radius:6px;background:white;color:#24353a;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c18431;outline-offset:2px}.scope{font-size:12px;color:#647575;margin:0 0 8px}.chart{overflow:auto;border:1px solid #e3e8e2;border-radius:8px;background:#fcfdfb;padding:10px}table{width:100%;border-spacing:5px;table-layout:fixed;min-width:900px}th{font-size:12px;font-weight:500}th:first-child{width:150px;text-align:left}th:last-child{width:48px}td{text-align:center}.surname{width:100%;text-align:left;border:0;background:none;padding:6px 2px;font-weight:500;overflow-wrap:anywhere;font-size:13px;color:#24353a;cursor:pointer}.surname:hover{outline:2px solid #55786c}.gaps{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.gap{flex:1 1 240px;border:1px solid #e3d9cf;border-radius:8px;padding:12px 14px;background:#fbfaf7}.gap strong{display:block;font-size:20px}.gap span{font-size:12px;color:#647575}.gap ul{margin:8px 0 0;padding-left:16px;font-size:12px;color:#526366}.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:#526366}.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lenswrap{max-height:520px;overflow:auto}.ltab{width:100%;border-spacing:4px;min-width:760px}.ltab thead th{position:sticky;top:0;background:#fcfdfb;font-size:11px;font-weight:600;color:#526366;text-align:left;border-bottom:1px solid #dde3dd;padding:6px 6px;letter-spacing:.3px}.ltab td{padding:8px 6px;font-size:13px;text-align:left;vertical-align:middle;border-bottom:1px solid #f0f3ee}.ltab tr.focusable{cursor:pointer}.ltab tr.focusable:hover td{background:#f3f6f2}.dim{opacity:.18}.segltr td:first-child{font-weight:500}.variants{color:#647575;font-size:12px}#focusbar{display:none;margin-top:14px;padding:10px 14px;border:1px solid #c9b8a8;background:#fbf6ee;border-radius:8px;font-size:13px;color:#526366;align-items:center;gap:10px}#focusbar button{border:1px solid #c9b8a8;background:white;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;color:#24353a}details{margin-top:24px;font-size:14px;color:#42545a;line-height:1.7}summary{cursor:pointer;font-weight:500}.footer{margin-top:26px;font-size:12px;color:#82918b}
-svg text{font-family:system-ui,-apple-system,sans-serif}.barval{font-size:11px;fill:#42545a;text-anchor:middle}.focusval{font-size:10px;fill:#b5651d;font-weight:600;text-anchor:middle}.barlab{font-size:9px;fill:#82918b;text-anchor:middle}.hval{font-size:10px;fill:#42545a;text-anchor:middle}.hdec{font-size:12px;fill:#42545a;text-anchor:middle}g[data-gen]{cursor:pointer}
+svg text{font-family:system-ui,-apple-system,sans-serif}.barval{font-size:11px;fill:#42545a;text-anchor:middle}.barlab{font-size:9px;fill:#82918b;text-anchor:middle}.hval{font-size:10px;fill:#42545a;text-anchor:middle}.hdec{font-size:12px;fill:#42545a;text-anchor:middle}g[data-gen]{cursor:pointer}
 .gedcom [data-registry-only]{display:none}
 
 @media (max-width: 560px) {
@@ -154,32 +154,67 @@ html:not(.gedcom) #lens3 { max-height: none; }
 }
 #focusbar:not([hidden]) { display:flex; flex-wrap:wrap; }
 .linked-page-title { margin-top:24px; }
-.linked-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.linked-chart-card { margin:0; }
+.linked-topic { margin:26px 0 34px; --chart-color:#6088b9; --topic-color:#315978; --topic-rule:#bacfe4; }
+.linked-topic--generations { --chart-color:#af8049; --topic-color:#775429; --topic-rule:#e3cba7; }
+.linked-topic--names { --chart-color:#9175b1; --topic-color:#634c82; --topic-rule:#d8c8e4; }
+.linked-topic > h2 { font-size:19px; color:var(--topic-color); border-bottom:2px solid var(--topic-rule); padding-bottom:8px; margin-bottom:13px; }
+.linked-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; }
+.linked-chart-card { margin:0; min-width:0; }
+.linked-chart-card--wide { grid-column:1 / -1; }
 .linked-chart-card .sub { margin-top:6px; }
 .linked-chart-card h3 { font-size:16px; }
+.linked-chart-card--wide h3 { font-size:20px; }
 .linked-plot, #genbars, #matrix, #hist, #lens3, #lens4 { user-select:none; }
+#generation-counts { --dated-birth:#b35921; --unknown-birth:#397b94; }
+#generation-counts .legend { margin:6px 0 10px; }
+#generation-counts .birth-dated { fill:var(--dated-birth); background:var(--dated-birth); }
+#generation-counts .birth-unknown { fill:var(--unknown-birth); background:var(--unknown-birth); }
+#genbars.has-selection .generation-total { opacity:.26; }
+#genbars .barlab { fill:#42545a; font-size:11px; }
+#genbars .baryears { fill:#526366; font-size:10px; text-anchor:middle; }
 .linked-mark { width:100%; min-height:30px; display:grid; grid-template-columns:minmax(5.5em,1.15fr) minmax(3em,2fr) 3.6em; gap:8px; align-items:center; color:inherit; text-align:left; background:none; border:1px solid transparent; border-radius:4px; padding:4px; cursor:pointer; font-size:13px; }
-.linked-mark:hover { border-color:#9eb6a9; }
+button.linked-mark:hover { border-color:#9eb6a9; }
+.linked-mark--empty { cursor:default; color:#647575; }
 .linked-mark[aria-pressed="true"] { background:#e8f0ed; }
 .linked-track { position:relative; display:block; height:10px; background:#f0f3ee; border-radius:3px; overflow:hidden; }
-.linked-track > span { position:absolute; inset:0 auto 0 0; }
-.linked-total { background:#92a99b; }
+.linked-track > span { position:absolute; inset:0 auto 0 0; width:var(--bar-size, 0%); }
+.linked-total { background:var(--chart-color); }
 .linked-selected { background:#176b62; }
 .linked-value { text-align:right; font-variant-numeric:tabular-nums; }
+.linked-plot--vertical { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(46px,1fr); overflow-x:auto; gap:3px; padding:0 2px 5px; }
+.linked-plot--vertical .linked-mark { grid-template-columns:1fr; grid-template-rows:19px 114px minmax(32px,auto); gap:5px; align-items:start; text-align:center; font-size:12px; }
+.linked-plot--vertical .linked-mark:focus-visible { outline-offset:-3px; }
+.linked-plot--vertical .linked-value { grid-row:1; text-align:center; }
+.linked-plot--vertical .linked-track { grid-row:2; height:100%; width:min(100%,44px); justify-self:center; background:none; border-bottom:1px solid #cbd4ce; border-radius:3px 3px 0 0; }
+.linked-plot--vertical .linked-track > span { inset:auto 0 0; width:auto; height:var(--bar-size, 0%); }
+.linked-plot--vertical .linked-label { grid-row:3; line-height:1.25; overflow-wrap:anywhere; }
+.linked-chart-card--wide .linked-plot--vertical { grid-auto-columns:minmax(35px,1fr); gap:2px; }
+.linked-chart-card--wide .linked-plot--vertical .linked-mark { grid-template-rows:19px 150px minmax(24px,auto); padding-inline:1px; font-size:11px; }
+.linked-chart-card--wide .linked-label { white-space:nowrap; }
 .linked-no-match .linked-total { opacity:.42; }
 .linked-brush { position:fixed; pointer-events:none; z-index:12; border:1px solid #176b62; background:#176b6220; }
 .brush-preview { outline:2px solid #176b62; outline-offset:-2px; }
-.linked-names-table { min-width:620px; }
+.linked-names-table { min-width:620px; table-layout:auto; }
+.linked-names-table th:last-child { width:auto; }
+.linked-names-table tbody tr { cursor:pointer; }
+.linked-names-table tbody tr:hover { background:#f3f6f2; }
+.linked-names-table tbody tr.is-selected { background:#e5efea; }
+.linked-names-table tbody tr.is-selected th { box-shadow:inset 3px 0 #176b62; }
+.linked-name-person { width:100%; padding:8px 6px; text-align:left; background:none; border:0; color:inherit; cursor:pointer; }
+.linked-name-sort { background:none; border:0; color:inherit; padding:4px 0; text-align:left; font-weight:600; cursor:pointer; }
+.linked-name-sort span { margin-left:4px; }
+.linked-names-table th[aria-sort="ascending"] .linked-name-sort span::after { content:"▲"; }
+.linked-names-table th[aria-sort="descending"] .linked-name-sort span::after { content:"▼"; }
 @media(max-width:760px) { .linked-chart-grid { grid-template-columns:minmax(0,1fr); } }
 </style></head><body><main>
-<p class="eyebrow">Standalone family profile</p>
+<p class="eyebrow">Family profile</p>
 <h1>The shape of this family</h1>
 <p id="source" class="muted" hidden></p>
 <div class="view-tabs" role="tablist" aria-label="Family views">
 <button id="profile-tab" type="button" role="tab" aria-selected="true" aria-controls="profile-panel">Family Profile</button>
 <button id="analytics-tab" type="button" role="tab" aria-selected="false" aria-controls="analytics-panel" tabindex="-1">Analytics</button>
 <button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">Names</button>
+<button id="stream-tab" type="button" role="tab" aria-selected="false" aria-controls="stream-panel" tabindex="-1">Surname stream</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
 <button id="layers-tab" type="button" role="tab" aria-selected="false" aria-controls="layers-panel" tabindex="-1">Generation layers</button>
 </div>
@@ -212,7 +247,15 @@ html:not(.gedcom) #lens3 { max-height: none; }
 
 <section class="panel" aria-label="The shape of the family">
 <div class="panelhead"><h2>Lens 1 · Shape</h2></div>
-<div><h3>People per generation</h3><div class="chart" id="genbars"></div><p class="muted" style="font-size:12px">Dark: recorded birth year · light: birth year unknown. Unaligned: no established generation. Hover or tap a bar for counts. Select it to focus the generation.</p></div>
+<div id="generation-counts">
+ <h3>People per generation</h3>
+ <div class="legend">
+  <span><span class="swatch birth-dated" aria-hidden="true"></span>Recorded birth year</span>
+  <span><span class="swatch birth-unknown" aria-hidden="true"></span>Unknown birth year</span>
+ </div>
+ <div class="chart" id="genbars"></div>
+ <p class="muted" style="font-size:12px">Highlighted portions show selected people. Unaligned people have no established generation. Hover to see counts.</p>
+</div>
 <div class="gaps" id="gaps"></div>
 </section>
 
@@ -260,21 +303,30 @@ html:not(.gedcom) #lens3 { max-height: none; }
 <div id="analytics-panel" role="tabpanel" aria-labelledby="analytics-tab" tabindex="0" hidden>
  <h2 class="linked-page-title">Analytics</h2>
  <p class="sub">Hover over a bar for details. Click a bar or drag across several to select their people. Teal shows the matching observations in each chart.</p>
- <div id="analytics-charts" class="linked-chart-grid"></div>
+ <div id="analytics-charts"></div>
 </div>
 <div id="names-panel" role="tabpanel" aria-labelledby="names-tab" tabindex="0" hidden>
  <section class="panel">
   <h2>Names</h2>
   <div class="controls"><label>Search names<input id="linked-names-search" type="search" autocomplete="off"></label></div>
+  <p class="sub">Ctrl-click (⌘-click on Mac) to select several people.</p>
   <p class="scope" id="linked-names-count" role="status"></p>
   <p id="linked-names-empty" class="muted" hidden>No people match this selection.</p>
   <div class="chart"><table class="ltab linked-names-table"><thead><tr>
-   <th scope="col">Name</th><th scope="col">Family-name group</th><th scope="col">Born</th><th scope="col">Died</th><th scope="col">Generation</th><th scope="col">Record</th>
+   <th scope="col" aria-sort="ascending"><button type="button" class="linked-name-sort" data-name-sort="name">Name<span aria-hidden="true"></span></button></th>
+   <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="group">Family-name group<span aria-hidden="true"></span></button></th>
+   <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="birth">Born<span aria-hidden="true"></span></button></th>
+   <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="death">Died<span aria-hidden="true"></span></button></th>
+   <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="generation">Generation<span aria-hidden="true"></span></button></th>
+   <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="reference">Record<span aria-hidden="true"></span></button></th>
   </tr></thead><tbody id="linked-names-body"></tbody></table></div>
  </section>
 </div>
 <div id="graph-panel" role="tabpanel" aria-labelledby="graph-tab" hidden>
 <iframe id="relationship-graph" class="graph-frame" title="Relationship Graph" sandbox="allow-scripts allow-downloads"></iframe>
+</div>
+<div id="stream-panel" role="tabpanel" aria-labelledby="stream-tab" hidden>
+<iframe id="surname-stream" class="graph-frame" title="Surname stream" sandbox="allow-scripts"></iframe>
 </div>
 <div id="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden>
  <section class="panel">
@@ -330,13 +382,14 @@ html:not(.gedcom) #lens3 { max-height: none; }
 </main>
 <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden></div>
 <script id="graph-document" type="application/json">__PROFILE_GRAPH__</script>
+<script id="stream-document" type="application/json">__PROFILE_STREAM__</script>
 <script>
 const data=__PROFILE_DATA__;
 const el=id=>document.getElementById(id);
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
 __PROFILE_ANALYTICS_JS__
-renderProfileCoverage(data);
+renderProfileCoverage(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
 let layersReady=false;
 let updateGenerationSelection=null;
@@ -349,6 +402,9 @@ function selectTab(index){
  const graph=el('relationship-graph');
  if(viewTabs[index].id==='graph-tab'&&!graph.hasAttribute('srcdoc')){
   graph.srcdoc=JSON.parse(el('graph-document').textContent);
+ }
+ if(viewTabs[index].id==='stream-tab'&&!el('surname-stream').hasAttribute('srcdoc')){
+  el('surname-stream').srcdoc=JSON.parse(el('stream-document').textContent);
  }
  if(viewTabs[index].id==='layers-tab'&&!layersReady){
   updateGenerationSelection=initGenerationLayers(data,pickPeople);
@@ -441,39 +497,51 @@ for(const p of data.people){
  genMembers[p.generation].add(p.id);
 }
 /* Lens 1: people per generation */
-(function(){
+const updateGenerationBars=(()=>{
+ const chart=el('genbars');
  const gens=[...Array.from({length:S.generations},(_,i)=>i+1),0];
  const statsByGen=gens.map(g=>{
   const ps=data.people.filter(p=>p.generation===g);
-  return{g,total:ps.length,dated:ps.filter(p=>p.birth!==null).length};
+  const dated=ps.filter(p=>p.birth!==null);
+  const births=dated.map(p=>p.birth);
+  const earliest=Math.min(...births), latest=Math.max(...births);
+  const years=births.length?(earliest===latest?String(earliest):`${earliest}–${latest}`):'';
+  const bands=[{kind:'dated',members:dated},{kind:'unknown',members:ps.filter(p=>p.birth===null)}];
+  return{g,total:ps.length,dated:dated.length,years,bands};
  });
- const bw=56,gap=14,left=24,top=40;
+ const bw=56,gap=14,left=24,top=24;
  const maxT=Math.max(1,...statsByGen.map(s=>s.total));
  const H=196,W=left+statsByGen.length*(bw+gap)+10;
- const base=H-34;
- const parts=[`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="group" aria-label="People per generation">`];
+ const base=H-34, heightPerPerson=(base-top)/maxT;
+ const parts=[`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:auto;display:block" role="group" aria-label="People per generation">`];
  parts.push(`<line x1="${left-6}" y1="${base}" x2="${W-4}" y2="${base}" stroke="#c4cdc6"/>`);
  statsByGen.forEach((s,i)=>{
   const x=left+i*(bw+gap);
-  const h=s.total/maxT*(base-top),hd=s.dated/maxT*(base-top);
+  const h=s.total*heightPerPerson;
   const generation=s.g===0?'Unaligned':`Generation ${s.g}`;
-  const label=`${generation} · ${s.total} total · ${s.dated} with a recorded birth year`;
-  parts.push(`<g data-gen="${s.g}" ${s.total?`data-brush-ids="${[...genMembers[s.g]].join(' ')}"`:''} data-chart-label="${label}" role="button" tabindex="0" aria-label="${label}" aria-pressed="false">`);
-  parts.push(`<rect x="${x}" y="${base-h}" width="${bw}" height="${h-hd}" fill="#d9e5da"/>`);
-  if(hd>0)parts.push(`<rect x="${x}" y="${base-hd}" width="${bw}" height="${hd}" fill="#2e5238"/>`);
+  const label=`${generation} · ${s.total} total · ${s.dated} with a recorded birth year${s.years?` · Birth years ${s.years}`:''}`;
+  parts.push(`<g data-gen="${s.g}" ${s.total?`data-brush-ids="${[...genMembers[s.g]].join(' ')}"`:''} data-base-label="${label}" data-chart-label="${label}" role="button" tabindex="0" aria-label="${label}" aria-pressed="false">`);
+  let bottom=base;
+  for(const {kind,members} of s.bands){
+   const height=members.length*heightPerPerson;
+   parts.push(`<rect class="generation-total birth-${kind}" x="${x}" y="${bottom-height}" width="${bw}" height="${height}"/>`);
+   parts.push(`<rect class="generation-selection birth-${kind}" x="${x}" y="${bottom}" width="${bw}" height="0" data-bottom="${bottom}"/>`);
+   bottom-=height;
+  }
   parts.push(`<rect class="bar-hit" x="${x}" y="${top}" width="${bw}" height="${base-top}" fill="transparent"/>`);
-  parts.push(`<text class="focusval" x="${x+bw/2}" y="${top-8}"></text>`);
   parts.push(`<text class="barval" x="${x+bw/2}" y="${base-h-5}">${s.total}</text>`);
   parts.push(`<text class="barlab" x="${x+bw/2}" y="${base+13}">${s.g===0?'Unaligned':'Gen '+s.g}</text>`);
+  if(s.years)parts.push(`<text class="baryears" x="${x+bw/2}" y="${base+26}">${s.years}</text>`);
   parts.push('</g>');
  });
  parts.push('</svg>');
- el('genbars').innerHTML=parts.join('');
- el('genbars').addEventListener('click',e=>{
+ chart.innerHTML=parts.join('');
+ const bars=chart.querySelectorAll('g[data-gen]');
+ chart.addEventListener('click',e=>{
   const g=e.target.closest('g[data-gen]');
   if(g)setFocus('generation',Number(g.dataset.gen));
  });
- el('genbars').addEventListener('keydown',event=>{
+ chart.addEventListener('keydown',event=>{
   const bar=chartBar(event.target);
   if(bar&&(event.key==='Enter'||event.key===' ')){
    event.preventDefault();
@@ -481,6 +549,22 @@ for(const p of data.people){
    showChartLabel(bar);
   }
  });
+ return ids=>{
+  chart.classList.toggle('has-selection',Boolean(ids));
+  bars.forEach((bar,i)=>{
+   let selected=0;
+   bar.querySelectorAll('.generation-selection').forEach((overlay,j)=>{
+    const count=ids?statsByGen[i].bands[j].members.filter(person=>ids.has(person.id)).length:0;
+    const height=count*heightPerPerson;
+    overlay.setAttribute('height',height);
+    overlay.setAttribute('y',Number(overlay.dataset.bottom)-height);
+    selected+=count;
+   });
+   bar.dataset.chartLabel=ids?`${bar.dataset.baseLabel} · ${selected} selected`:bar.dataset.baseLabel;
+   bar.setAttribute('aria-label',bar.dataset.chartLabel);
+   bar.setAttribute('aria-pressed',String(selected>0&&selected===statsByGen[i].total));
+  });
+ };
 })();
 /* Gaps */
 (function(){
@@ -701,11 +785,13 @@ new ResizeObserver(([entry])=>{
 })();
 /* Cross-lens focus */
 let focus=null;
-const updateAnalyticsSelection=mountProfileAnalytics(data,pickPeople);
+const updateAnalyticsSelection=mountProfileAnalytics(data,pickPeople,(ids,toggle)=>pickPeople(ids,'Names',toggle,true));
 function focusSet(){return focus?.ids??null;}
 function publishGraphSelection(ids){
  const graph=el('relationship-graph');
  if(graph.hasAttribute('srcdoc'))graph.contentWindow.postMessage({type:'profile-selection',ids:ids?[...ids]:null},'*');
+ const stream=el('surname-stream');
+ if(stream.hasAttribute('srcdoc'))stream.contentWindow.postMessage({type:'profile-selection',ids:ids?[...ids]:null},'*');
 }
 el('relationship-graph').addEventListener('load',()=>{
  const graph=el('relationship-graph');
@@ -714,8 +800,27 @@ el('relationship-graph').addEventListener('load',()=>{
  publishGraphSelection(focusSet());
 });
 const validProfileIds=new Set(data.people.map(p=>p.id));
+function dismissGraphPreview(){
+ el('relationship-graph').contentWindow.postMessage({type:'profile-graph-exit'},'*');
+}
+el('surname-stream').addEventListener('load',()=>{
+ const stream=el('surname-stream');
+ if(!stream.hasAttribute('srcdoc'))return;
+ stream.contentWindow.postMessage({type:'stream-data',people:data.people,generations:data.stats.generations},'*');
+});
 window.addEventListener('message',event=>{
- if(event.source!==el('relationship-graph').contentWindow||event.data?.type!=='graph-selection')return;
+ if(event.source===el('surname-stream').contentWindow){
+  if(event.data?.type==='stream-ready')publishGraphSelection(focusSet());
+  else if(event.data?.type==='stream-selection'&&Array.isArray(event.data.ids))
+   pickPeople(new Set(event.data.ids.map(Number).filter(id=>validProfileIds.has(id))),'Surname stream');
+  return;
+ }
+ if(event.source!==el('relationship-graph').contentWindow)return;
+ if(event.data?.type==='graph-preview'){
+  window.addEventListener('pointermove',dismissGraphPreview,{once:true});
+  return;
+ }
+ if(event.data?.type!=='graph-selection')return;
  if(!Array.isArray(event.data.ids))return;
  pickPeople(new Set(event.data.ids.map(Number).filter(id=>validProfileIds.has(id))),'Relationship Graph');
 });
@@ -730,15 +835,7 @@ function applyFocus(){
  const bar=el('focusbar');
  bar.hidden=!focus;
  if(focus)el('focuslabel').textContent=`${set.size} of ${S.people} people selected · ${focus.label}`;
- el('genbars').querySelectorAll('g[data-gen]').forEach(g=>{
-  const gm=genMembers[Number(g.dataset.gen)];
-  const hit=hasFocusedMember(gm,set);
-  g.setAttribute('aria-pressed',String(Boolean(set&&gm.size&&[...gm].every(id=>set.has(id)))));
-  g.classList.toggle('dim',!!focus&&!hit);
-  const fv=g.querySelector('.focusval');
-  if(set&&hit){let n=0;for(const id of gm)if(set.has(id))n++;fv.textContent=`${n} in focus`;}
-  else fv.textContent='';
- });
+ updateGenerationBars(set);
  el('matrix').querySelectorAll('tr[data-row]').forEach(tr=>{
   tr.classList.toggle('dim',!!set&&![...tr.querySelectorAll('.cell[data-ids]')].some(c=>c.dataset.ids.split(' ').some(id=>set.has(Number(id)))));
  });
@@ -758,7 +855,7 @@ function applyFocus(){
  });
  el('lens3').querySelectorAll('g[data-brush-ids]').forEach(mark=>mark.classList.toggle('dim',!hasFocusedMember(markIds(mark),set)));
  updateHistogramSelection(set);
- updateAnalyticsSelection(set);
+ updateAnalyticsSelection(set,focus?.fromNames);
  updateGenerationSelection?.(set);
  publishGraphSelection(set);
  if(activeChartBar?.isConnected&&!activeChartBar.closest('[hidden]'))showChartLabel(activeChartBar);
@@ -768,9 +865,9 @@ function setFocus(kind,value){
  const label=kind==='segment'?data.segments[value].label:kind==='surname'?value:value===0?'Unaligned':`Generation ${value}`;
  pickPeople(ids,label,true);
 }
-function pickPeople(ids,label,toggle=false){
+function pickPeople(ids,label,toggle=false,fromNames=false){
  const prior=focusSet();
- focus=!ids.size||(toggle&&prior?.size===ids.size&&[...ids].every(id=>prior.has(id)))?null:{ids,label};
+ focus=!ids.size||(toggle&&prior?.size===ids.size&&[...ids].every(id=>prior.has(id)))?null:{ids,label,fromNames};
  applyFocus();
 }
 for(const [id,label] of [['genbars','Generation layers'],['matrix','Surname by generation'],

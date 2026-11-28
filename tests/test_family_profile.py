@@ -220,6 +220,11 @@ class ProfileDataTests(unittest.TestCase):
             self.assertEqual(data["coverage"]["years"], [1900, 1930])
             self.assertEqual([source["label"] for source in data["coverage"]["sources"]],
                              ["first.ged", "second.ged"])
+            for source in data["coverage"]["sources"]:
+                people = next(group for group in source["groups"] if group["title"] == "People")
+                self.assertEqual(people["records"][0]["person_ids"], [1])
+                family = next(group for group in source["groups"] if group["title"] == "Families")
+                self.assertEqual(family["records"][0]["person_ids"], [1, 2])
             jan = data["people"][0]
             self.assertIsNone(jan["birth"])
             self.assertIn("Recorded names: Jan Żak; John Żak", jan["merge_note"])
@@ -277,7 +282,7 @@ class ProfileDataTests(unittest.TestCase):
         self.assertNotIn("__PROFILE_ANALYTICS_JS__", html)
         self.assertIn('aria-controls="graph-panel"', html)
         self.assertIn('aria-controls="layers-panel"', html)
-        self.assertEqual(html.count("</script>"), 2)
+        self.assertEqual(html.count("</script>"), 3)
         embedded = html.split("\nconst data=", 1)[1].split(";\n", 1)[0]
         self.assertNotIn("<", embedded)
         self.assertEqual(len(json.loads(embedded)["people"]), len(load_people()))
