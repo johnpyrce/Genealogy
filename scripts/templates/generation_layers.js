@@ -130,17 +130,21 @@ function layoutGenerationLayers(people, families) {
   layers.push({generation, y, halfWidth, halfDepth});
  }
 
+ return {positions, layers, links:generationFamilyLinks(positions, families)};
+}
+
+function generationFamilyLinks(positions, families) {
  const links = [];
  for (const family of families) {
   const parents = family.parents.map(id => positions.get(id)).filter(Boolean);
   const children = family.children.map(id => positions.get(id)).filter(Boolean);
   if (!parents.length) continue;
   const [first, second] = parents;
-  const origin = second ? {x: (first.x + second.x) / 2, y: first.y, z: (first.z + second.z) / 2} : first;
+  const origin = second ? {x: (first.x + second.x) / 2, y: (first.y + second.y) / 2, z: (first.z + second.z) / 2} : first;
   if (second) links.push({from: first, to: second, ids: family.parents, children: family.children});
   for (const child of children) links.push({from: origin, to: child, ids: [...family.parents, child.id]});
  }
- return {positions, layers, links};
+ return links;
 }
 
 function rankedSurnames(people) {
@@ -213,6 +217,7 @@ function traceGenerations(start, adjacent) {
 }
 
 function initGenerationLayers(data, onPick) {
+ let circular = false;
  const canvas = document.getElementById('layers-canvas');
  const ctx = canvas.getContext('2d');
  const summary = document.getElementById('layers-summary');
@@ -252,6 +257,9 @@ function initGenerationLayers(data, onPick) {
    }
   }
  }
+ const {origins, founders} = circularLineages(data.people, data.segments, parentIndex);
+ const instructions = document.getElementById('layers-instructions');
+ const layerInstructions = instructions.textContent;
  let ancestry = null, branch = null, pinned = null, branchTip = null;
  const name = p => [p.first, p.surname].filter(Boolean).join(' ') || 'Name unknown';
  const palette = [
@@ -356,9 +364,9 @@ function initGenerationLayers(data, onPick) {
   const allPeople = tree.value === '';
   const members = allPeople ? data.people : components.get(Number(tree.value));
   const placed = members.filter(p => p.component_generation > 0 && !isIsolated(p));
-  scene = layoutGenerationLayers(placed, data.families);
+  scene = circular ? layoutCircularTree(placed, data.families, parentIndex) : layoutGenerationLayers(placed, data.families);
   markerLayout = null;
-  bounds = scene.layers.flatMap(corners);
+  bounds = circular ? [] : scene.layers.flatMap(corners);
   radius = bounds.reduce((max, p) => Math.max(max, Math.hypot(p.x, p.y, p.z)), 1);
   fit = cameraExtent(projector(defaultYaw, defaultPitch));
   generationInputs.clear();
@@ -380,6 +388,19 @@ function initGenerationLayers(data, onPick) {
   legend.replaceChildren(...surnames.slice(0, 6).map(group =>
    surnameKey(group, group === 'Unknown' ? 'Unknown surname' : group)));
   if (surnames.length > 6) legend.append(`+${surnames.length - 6} more surnames`);
+  if (circular) {
+   legend.replaceChildren();
+   const key = document.createElement('details');
+   const title = document.createElement('summary');
+   title.textContent = 'Lineage colors';
+   key.append(title);
+   for (const id of new Set(placed.flatMap(p => origins.get(p.id) || []))) {
+    const item = surnameKey('', name(byId.get(id)));
+    item.firstChild.style.backgroundColor = founders.get(id);
+    key.append(item);
+   }
+   if (placed.length) legend.append(key);
+  }
   person.replaceChildren(new Option('Select a person', ''));
   for (const p of [...members].sort((a, b) => name(a).localeCompare(name(b)) || a.id - b.id)) {
    person.add(new Option(`${name(p)} · ${generationLabel(p, 'Gen')}`, p.id));
@@ -540,10 +561,15 @@ function initGenerationLayers(data, onPick) {
   if (p) {
    const rank = generationLabel(p, 'Generation');
    const entry = surnameKey(p.group, name(p));
+   if (circular) {
+    const colors = (origins.get(id) || []).map(root => founders.get(root));
+    entry.firstChild.style.background = colors.length > 1 ? 'conic-gradient(' + colors.map((color,i) =>
+     color+' '+(100*i/colors.length)+'% '+(100*(i+1)/colors.length)+'%').join(',') + ')' : colors[0] || '#697574';
+   }
    entry.classList.add('family-side-person');
    const metadata = document.createElement('small');
    const dates = [p.birth === null ? '' : `Born ${p.birth}`, p.death === null ? '' : `Died ${p.death}`].filter(Boolean);
-   metadata.textContent = [rank, ...dates].join(' · ');
+   metadata.textContent = [rank, ...dates, ...(circular && founders.has(id) ? ['Lineage founder'] : [])].join(' · ');
    entry.append(metadata);
    detail.append(entry);
    if (ancestorToggle.checked) {
@@ -583,26 +609,11 @@ function initGenerationLayers(data, onPick) {
   for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
   if (close) ctx.closePath();
  }
- function draw() {
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  if (!width || !height) return;
-  const density = Math.min(window.devicePixelRatio || 1, 2);
-  const pixelsWide = Math.round(width * density), pixelsHigh = Math.round(height * density);
-  if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
-   canvas.width = pixelsWide;
-   canvas.height = pixelsHigh;
-  }
-  ctx.setTransform(density, 0, 0, density, 0, 0);
-  ctx.clearRect(0, 0, width, height);
-  displayed = [];
-  generationLabels = [];
-  if (!scene.layers.length) return;
-
+ function drawLayerPlanes(width,height,dotRadius) {
   const project = projector(yaw, pitch);
   const baseScale = Math.min(Math.max(1, width - 50) / (2 * fit.x),
    Math.max(1, height - 54) / (2 * fit.y), 2);
   const scale = zoom * baseScale;
-  const dotRadius = Math.min(3.3, Math.sqrt(width * height / (scene.positions.size * 35)));
   if (!markerLayout || markerLayout.width !== width || markerLayout.height !== height) {
    const initial = projector(defaultYaw, defaultPitch);
    const projected = [...scene.positions.values()].map(point => {
@@ -622,12 +633,10 @@ function initGenerationLayers(data, onPick) {
    });
    markerLayout = {width, height, markers};
   }
-  function screen(point) {
+  const screen = point => {
    const p = project(point);
    return {x: width / 2 + p.x * scale, y: height / 2 + p.y * scale, depth: p.depth};
   }
-  ctx.font = '600 12px system-ui, sans-serif';
-  ctx.textBaseline = 'middle';
   for (const layer of scene.layers) {
    const polygon = corners(layer).map(screen);
    if (!hiddenGenerations.has(layer.generation)) {
@@ -643,6 +652,48 @@ function initGenerationLayers(data, onPick) {
    const span = ctx.measureText(label).width;
    generationLabels.push({generation: layer.generation, label, span,
     x: Math.max(8, anchor.x - span - 6), y: anchor.y});
+  }
+  return screen;
+ }
+ function draw() {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  const density = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelsWide = Math.round(width * density), pixelsHigh = Math.round(height * density);
+  if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+   canvas.width = pixelsWide;
+   canvas.height = pixelsHigh;
+  }
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  displayed = [];
+  generationLabels = [];
+  if (!scene.layers.length) return;
+
+  ctx.font = '600 12px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  let screen;
+  const dotRadius = Math.min(3.3, Math.sqrt(width * height / (scene.positions.size * 35)));
+  if (circular) {
+   const scale = zoom * Math.max(1, Math.min(width,height)-48) / (2*scene.layers.at(-1).radius);
+   const angle = yaw - defaultYaw;
+   screen = p => ({x:width/2 + scale*(p.x*Math.cos(angle)-p.y*Math.sin(angle)),
+    y:height/2 + scale*(p.x*Math.sin(angle)+p.y*Math.cos(angle)), depth:0});
+   ctx.strokeStyle = '#b7c7bb';
+   ctx.lineWidth = 1;
+   for (const layer of scene.layers) {
+    const r = layer.radius*scale;
+    const label = String(layer.generation);
+    generationLabels.push({generation:layer.generation,label,span:ctx.measureText(label).width,
+     x:width/2+r*Math.sin(layer.labelAngle+angle),y:height/2-r*Math.cos(layer.labelAngle+angle)});
+    if (hiddenGenerations.has(layer.generation)) continue;
+    ctx.beginPath();
+    ctx.arc(width/2,height/2,r,0,Math.PI*2);
+    ctx.stroke();
+   }
+   markerLayout = {markers:[...scene.positions.values()]};
+  } else {
+   screen = drawLayerPlanes(width,height,dotRadius);
   }
   const active = selected ?? hovered;
   const emphasized = branch || marked;
@@ -685,6 +736,34 @@ function initGenerationLayers(data, onPick) {
   }
   for (const point of displayed) {
    const highlighted = point.id === active;
+   if (circular) {
+    const roots = origins.get(point.id);
+    const founder = founders.has(point.id);
+    const r = founder ? dotRadius+2 : dotRadius+0.7;
+    ctx.save();
+    ctx.translate(point.x,point.y);
+    ctx.globalAlpha = (linkedSelection && !linkedSelection.has(point.id) && !highlighted) ||
+     (selected !== null && !emphasized.has(point.id) && !highlighted) ? 0.35 : 1;
+    if (founder) {
+     ctx.rotate(Math.PI/4);
+     ctx.fillStyle = founders.get(point.id);
+     ctx.fillRect(-r,-r,2*r,2*r);
+    } else {
+     roots.forEach((root,i) => {
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.arc(0,0,r,Math.PI*2*i/roots.length,Math.PI*2*(i+1)/roots.length);
+      ctx.fillStyle = founders.get(root);
+      ctx.fill();
+     });
+    }
+    ctx.strokeStyle = highlighted || linkedSelection?.has(point.id) ? '#162e28' : founder ? '#354b42' : '#fff';
+    ctx.lineWidth = highlighted ? 2.5 : 1;
+    if (founder) ctx.strokeRect(-r,-r,2*r,2*r);
+    else {ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI); ctx.stroke();}
+    ctx.restore();
+    continue;
+   }
    const matches = linkedSelection?.has(point.id);
    ctx.beginPath();
    ctx.arc(point.x, point.y, highlighted ? dotRadius + 1.5 : dotRadius, 0, Math.PI * 2);
@@ -799,7 +878,7 @@ function initGenerationLayers(data, onPick) {
    const {x,y,width,height} = brush;
    const ids = displayed.filter(p => p.x >= x && p.x <= x+width && p.y >= y && p.y <= y+height).map(p=>p.id);
    brush = null;
-   if (ids.length) onPick?.(new Set(ids), 'Generation layers');
+   if (ids.length) onPick?.(new Set(ids), circular ? 'Circular tree' : 'Generation layers');
    requestDraw();
   } else if (!drag.moved) {
    const target = hitTarget(event);
@@ -849,5 +928,19 @@ function initGenerationLayers(data, onPick) {
  reset.addEventListener('click', resetView);
  new ResizeObserver(requestDraw).observe(canvas);
  loadTree();
- return ids => {linkedSelection = ids; requestDraw();};
+ return {
+  updateSelection(ids) { linkedSelection = ids; requestDraw(); },
+  setCircular(value) {
+   if (value === circular) {requestDraw(); return;}
+   circular = value;
+   const title = circular ? 'Circular tree' : 'Generation layers';
+   document.getElementById('layers-title').textContent = title;
+   canvas.setAttribute('aria-label', title);
+   legend.setAttribute('aria-label', circular ? 'Lineage colors' : 'Most common surnames');
+   instructions.textContent = circular ? 'Read generations from the center outward. Diamonds mark lineage founders. Colors follow recorded main-line segments or, elsewhere, recorded parentage. A divided circle belongs to several lineages. Click a person for details or a ring number to toggle that generation.' : layerInstructions;
+   const current = selected;
+   loadTree();
+   if (current !== null) selectPerson(current,{remember:false});
+  }
+ };
 }

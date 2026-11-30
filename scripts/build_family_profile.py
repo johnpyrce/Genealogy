@@ -403,6 +403,7 @@ def render_html(payload: str, graph_html: str) -> str:
     template = TEMPLATE.read_text(encoding="utf-8")
     before, after = template.split("__PROFILE_DATA__", 1)
     before = before.replace("__FAMILY_SIDE_PANEL_CSS__", FAMILY_SIDE_PANEL_STYLE.read_text(encoding="utf-8"), 1)
+    after = after.replace("__CIRCULAR_TREE_JS__", TEMPLATE.with_name("circular_tree.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__GENERATION_LAYERS_JS__", LAYERS_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_COVERAGE_JS__", COVERAGE_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_ANALYTICS_JS__", ANALYTICS_SCRIPT.read_text(encoding="utf-8"), 1)

@@ -61,3 +61,29 @@ test('ancestor tracing retains shared and unequal-length paths and terminates on
   assert.deepEqual([...path.distance.keys()], [5, 3, 1]);
   assert.equal(traceGenerations(99, parents).distance.size, 1);
 });
+
+const circularScript = readFileSync(new URL('../scripts/templates/circular_tree.js', import.meta.url), 'utf8');
+const {circularLineages, layoutCircularTree} = runInNewContext(
+  script + circularScript + '\n({circularLineages, layoutCircularTree})'
+);
+
+test('circular rings align siblings with their parent and retain multiple founder colors', () => {
+  const people = [1,2,3,4,5].map(id => ({id, component_generation:id <= 2 ? 1 : 2, segment:null}));
+  const families = [{parents:[1],children:[3,4]}, {parents:[1,2],children:[5]}];
+  const parents = new Map([[3,[1]],[4,[1]],[5,[1,2]]]);
+  const {positions,layers,links} = layoutCircularTree(people,families,parents);
+  assert.equal(links.length,4);
+  assert.equal(positions.size,5);
+  for (const p of people) {
+    const {x,y} = positions.get(p.id);
+    assert.ok(Math.abs(Math.hypot(x,y)-layers[p.component_generation-1].radius)<1e-8);
+  }
+  const angle = id => positions.get(id).angle;
+  for (const id of [3,4]) assert.ok(Math.cos(angle(id)-angle(1)) > 0.9);
+  assert.notEqual(angle(3),angle(4));
+  const {origins,founders} = circularLineages(people,[],parents);
+  assert.deepEqual([...origins.get(5)],[1,2]);
+  assert.equal(new Set(founders.values()).size,2);
+  people[4].segment=0;
+  assert.deepEqual([...circularLineages(people,[{start:2}],parents).origins.get(5)],[2]);
+});

@@ -46,6 +46,8 @@ __FAMILY_SIDE_PANEL_CSS__
 #layers-person-detail small { margin-left:16px; }
 #layers-person-detail .layers-surname-swatch { box-shadow:0 0 0 1px white; }
 #layers-surnames { display:flex; flex-wrap:wrap; gap:5px 14px; margin:0 0 8px; }
+#layers-surnames details { margin:0; }
+#layers-surnames details > span { display:inline-block; margin-right:12px; }
 #layers-surnames:empty { display:none; }
 .layers-surname-swatch {
  display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px;
@@ -232,6 +234,7 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">People</button>
 <button id="stream-tab" type="button" role="tab" aria-selected="false" aria-controls="stream-panel" tabindex="-1">Surname stream</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
+<button id="circular-tab" type="button" role="tab" aria-selected="false" aria-controls="circular-panel" tabindex="-1">Circular tree</button>
 <button id="layers-tab" type="button" role="tab" aria-selected="false" aria-controls="layers-panel" tabindex="-1">Generation layers</button>
 </div>
 <div id="focusbar">
@@ -368,9 +371,10 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <div id="stream-panel" role="tabpanel" aria-labelledby="stream-tab" hidden>
 <iframe id="surname-stream" class="graph-frame" title="Surname stream" sandbox="allow-scripts"></iframe>
 </div>
+<div id="circular-panel" role="tabpanel" aria-labelledby="circular-tab" hidden></div>
 <div id="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden>
  <section class="panel">
-  <h2>Generation layers</h2>
+  <h2 id="layers-title">Generation layers</h2>
   <p class="sub" id="layers-instructions">Dots are colored by surname, and lines connect recorded families. Click a generation label to hide or show its plane. Drag to rotate or Shift-drag to select people. Scroll to zoom.</p>
   <div class="layers-toolbar">
    <label id="layers-tree-control" hidden>Tree<select id="layers-tree"></select></label>
@@ -426,13 +430,14 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <script>
 const data=__PROFILE_DATA__;
 const el=id=>document.getElementById(id);
+__CIRCULAR_TREE_JS__
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
 __PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
-let layersReady=false;
-let updateGenerationSelection=null;
+const treeSection=el('layers-panel').firstElementChild;
+let treeViewer=null;
 function selectTab(index){
  viewTabs.forEach((tab,i)=>{
   tab.setAttribute('aria-selected',String(i===index));
@@ -446,10 +451,12 @@ function selectTab(index){
  if(viewTabs[index].id==='stream-tab'&&!el('surname-stream').hasAttribute('srcdoc')){
   el('surname-stream').srcdoc=JSON.parse(el('stream-document').textContent);
  }
- if(viewTabs[index].id==='layers-tab'&&!layersReady){
-  updateGenerationSelection=initGenerationLayers(data,pickPeople);
-  updateGenerationSelection?.(focusSet());
-  layersReady=true;
+ if(['layers-tab','circular-tab'].includes(viewTabs[index].id)){
+  const panel=el(viewTabs[index].getAttribute('aria-controls'));
+  if(treeSection.parentNode!==panel)panel.append(treeSection);
+  treeViewer??=initGenerationLayers(data,pickPeople);
+  treeViewer?.setCircular(panel.id==='circular-panel');
+  treeViewer?.updateSelection(focusSet());
  }
 }
 viewTabs.forEach((tab,index)=>{
@@ -905,7 +912,7 @@ function applyFocus(){
  el('lens3').querySelectorAll('g[data-brush-ids]').forEach(mark=>mark.classList.toggle('dim',!hasFocusedMember(markIds(mark),set)));
  updateHistogramSelection(set);
  updateAnalyticsSelection(set,focus?.fromNames,selectionMode);
- updateGenerationSelection?.(set);
+ treeViewer?.updateSelection(set);
  publishGraphSelection(set);
  if(activeChartBar?.isConnected&&!activeChartBar.closest('[hidden]'))showChartLabel(activeChartBar);
 }

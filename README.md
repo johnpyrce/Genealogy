@@ -285,7 +285,12 @@ The **Relationship Graph** tab uses the same source and offers both People and
 Families views. Hover over a person to highlight their family. Select a person
 to navigate through their relatives, or select their ancestors or descendants
 without changing the graph layout. The graph loads Cytoscape.js from a CDN when
-you open the tab. **Surname stream** shows surname groups across generations.
+you open the tab. **Circular tree** places each generation on a numbered ring, oldest at the center.
+Children cluster around the direction of their recorded parents. Diamonds identify
+lineage founders. Colors use the project's named main-line segments where available
+and follow recorded parents elsewhere. Multicolored circles show shared descent.
+Select a person to explore their family in the same detail panel as Generation layers.
+**Surname stream** shows surname groups across generations.
 The **Generation layers** tab shows a rotatable 3D tree, with older generations
 above younger ones, siblings side by side, and spouses paired front to back.
 Choose a person to highlight their recorded family connections. The Tree
