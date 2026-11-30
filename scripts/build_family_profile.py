@@ -22,8 +22,8 @@ from scripts.build_cytoscape_genealogy_graph import (
 )
 from scripts.build_generation_overview import generation_layout
 from scripts.family_profile_coverage import build_coverage
-from scripts.import_gedcom import Node, incoming_person, parse_gedcom
-from scripts.lib.genealogy_data import FAMILY_REGISTRY, ROOT, load_people, load_registry_csv
+from scripts.import_gedcom import Node, incoming_person, parse_gedcom, parse_records
+from scripts.lib.genealogy_data import FAMILY_REGISTRY, ROOT, load_people, load_person_source_evidence, load_registry_csv
 
 TEMPLATE = ROOT / "scripts/templates/family_profile.html"
 LAYERS_SCRIPT = TEMPLATE.with_name("generation_layers.js")
@@ -244,7 +244,10 @@ def merge_gedcom_profiles(
 
 def merge_gedcom_person(records: list[dict], person_id: int) -> dict:
     """Use a recorded name for display and expose alternate names and conflicting years."""
-    person = {"id": person_id}
+    person = {
+        "id": person_id,
+        "identity": set().union(*(record["identity"] for record in records)),
+    }
     names = list(dict.fromkeys((record["first"], record["surname"]) for record in records
                                if record["first"] or record["surname"]))
     person["first"], person["surname"] = names[0] if names else ("", "")
@@ -265,7 +268,19 @@ def merge_gedcom_person(records: list[dict], person_id: int) -> dict:
 def build_data(gedcom: Path | None = None) -> dict:
     """Assemble the profile from the selected source."""
     if gedcom is None:
-        return profile_data(load_people(), load_families_with_roles(), [], None)
+        people = load_people()
+        identities = defaultdict(set)
+        for row in load_person_source_evidence():
+            if row["location"].startswith("GEDCOM "):
+                for record in parse_records(row["transcription"]):
+                    if record.tag == "INDI":
+                        identities[int(row["person_id"])].update(
+                            ("familysearch", entry.value.strip().upper())
+                            for entry in record.all("_FSFTID") if entry.value.strip()
+                        )
+        for person in people:
+            person["identity"] = identities[person["id"]]
+        return profile_data(people, load_families_with_roles(), [], None)
     people, families, references, records = load_gedcom_profile(gedcom)
     return profile_data(people, families, references, gedcom.name, [(gedcom.name, records)])
 
@@ -284,6 +299,8 @@ def profile_data(
             "first": person["first"],
             "surname": person["surname"],
             "group": person["surname_group"],
+            "familysearch_ids": sorted(value for namespace, value in person.get("identity", ())
+                                       if namespace == "familysearch"),
             "generation": placements[person["id"]]["generation"],
             "component": placements[person["id"]]["component"],
             "component_generation": placements[person["id"]]["component_generation"],

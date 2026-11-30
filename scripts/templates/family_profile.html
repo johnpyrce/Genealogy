@@ -229,7 +229,7 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <div class="view-tabs" role="tablist" aria-label="Family views">
 <button id="profile-tab" type="button" role="tab" aria-selected="true" aria-controls="profile-panel">Family Profile</button>
 <button id="analytics-tab" type="button" role="tab" aria-selected="false" aria-controls="analytics-panel" tabindex="-1">Analytics</button>
-<button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">Names</button>
+<button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">People</button>
 <button id="stream-tab" type="button" role="tab" aria-selected="false" aria-controls="stream-panel" tabindex="-1">Surname stream</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
 <button id="layers-tab" type="button" role="tab" aria-selected="false" aria-controls="layers-panel" tabindex="-1">Generation layers</button>
@@ -347,8 +347,8 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 </div>
 <div id="names-panel" role="tabpanel" aria-labelledby="names-tab" tabindex="0" hidden>
  <section class="panel">
-  <h2>Names</h2>
-  <div class="controls"><label>Search names<input id="linked-names-search" type="search" autocomplete="off"></label></div>
+  <h2>People</h2>
+  <div class="controls"><label>Search names or FamilySearch ID<input id="linked-names-search" type="search" autocomplete="off"></label></div>
   <p class="sub">Ctrl-click (⌘-click on Mac) to select several people.</p>
   <p class="scope" id="linked-names-count" role="status"></p>
   <p id="linked-names-empty" class="muted" hidden>No people match this selection.</p>
@@ -358,6 +358,7 @@ button.linked-mark:hover { border-color:#9eb6a9; }
    <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="birth">Born<span aria-hidden="true"></span></button></th>
    <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="death">Died<span aria-hidden="true"></span></button></th>
    <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="generation">Generation<span aria-hidden="true"></span></button></th>
+   <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="familysearch">FamilySearch ID<span aria-hidden="true"></span></button></th>
   </tr></thead><tbody id="linked-names-body"></tbody></table></div>
  </section>
 </div>
@@ -525,9 +526,9 @@ if(fromGedcom){
 const years=data.coverage.years;
 const dateRange=!years?'Unknown':years[0]===years[1]?years[0]:years.join('–');
 el('stats').innerHTML=[
- [S.people,'people recorded'],[S.families,'families'],[data.coverage.without_parents,'people without a recorded parent'],
+ [S.people,'people recorded'],[S.families,'families'],
  [dateRange,'recorded year range'],[S.generations,'generations'],[S.groups,'surname groups'],
- ...(fromGedcom?[]:[[data.segments.length,'main-line segments']]),[S.dated,'recorded birth years']
+ ...(fromGedcom?[]:[[data.segments.length,'main-line segments']]),[S.people ? Math.round(100 * S.dated / S.people) + '%' : '—','with a recorded birth year']
 ].map(([v,l])=>`<div class="stat"><strong>${v}</strong><span>${l}</span></div>`).join('');
 const segMembers=data.segments.map(()=>new Set());
 const genMembers=new Array(S.generations+1).fill(null).map(()=>new Set());
@@ -828,7 +829,7 @@ let focus=null, selectionMode='replace';
 const focusBar=el('focusbar');
 const modeButtons=focusBar.querySelectorAll('[data-mode]');
 const updateAnalyticsSelection=mountProfileAnalytics(data,pickPeople,
- (ids,mode)=>pickPeople(ids,'Names',{mode,fromNames:true}));
+ (ids,mode)=>pickPeople(ids,'People',{mode,fromNames:true}));
 function focusSet(){return focus?.ids??null;}
 function publishGraphSelection(ids){
  const graph=el('relationship-graph');

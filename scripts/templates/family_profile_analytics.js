@@ -186,6 +186,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   birth: p => p.birth,
   death: p => p.death,
   generation: p => p.generation || null,
+  familysearch: p => p.familysearch_ids.join(', ') || null,
  };
  let selection = null, namesFilter, showAllNames = false, sortKey = 'name', sortDirection = 1;
  function comparePeople(a, b) {
@@ -205,7 +206,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
  function renderNames() {
   const search = normalize(namesSearch.value.trim());
   const filtered = data.people.filter(p => (showAllNames || !namesFilter || namesFilter.has(p.id)) &&
-   normalize(`${p.first} ${p.surname} ${p.group}`).includes(search)).sort(comparePeople);
+   normalize(`${p.first} ${p.surname} ${p.group} ${p.familysearch_ids.join(' ')}`).includes(search)).sort(comparePeople);
   document.getElementById('linked-names-count').textContent = `${format.format(filtered.length)} of ${format.format(data.people.length)} people`;
   const rows = document.createDocumentFragment();
   const previousFocus = document.activeElement.closest('tr[data-name-id]')?.dataset.nameId;
