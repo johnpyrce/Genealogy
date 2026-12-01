@@ -67,23 +67,43 @@ const {circularLineages, layoutCircularTree} = runInNewContext(
   script + circularScript + '\n({circularLineages, layoutCircularTree})'
 );
 
-test('circular rings align siblings with their parent and retain multiple founder colors', () => {
+test('circular rings align siblings with their parent and join each family at its own marker', () => {
   const people = [1,2,3,4,5].map(id => ({id, component_generation:id <= 2 ? 1 : 2, segment:null}));
-  const families = [{parents:[1],children:[3,4]}, {parents:[1,2],children:[5]}];
+  const families = [{id:1,parents:[1],children:[3,4]}, {id:2,parents:[1,2],children:[5]}];
   const parents = new Map([[3,[1]],[4,[1]],[5,[1,2]]]);
-  const {positions,layers,links} = layoutCircularTree(people,families,parents);
-  assert.equal(links.length,4);
+  const {positions,layers,links,markers} = layoutCircularTree(people,families,parents);
+  assert.equal(links.length,6);
+  assert.equal(markers.length,2);
   assert.equal(positions.size,5);
   for (const p of people) {
     const {x,y} = positions.get(p.id);
     assert.ok(Math.abs(Math.hypot(x,y)-layers[p.component_generation-1].radius)<1e-8);
   }
+  for (const marker of markers) {
+    assert.equal(links.filter(link => link.from === marker || link.to === marker).length,3);
+    assert.ok(Math.hypot(marker.x,marker.y) > layers[0].radius);
+    assert.ok(Math.hypot(marker.x,marker.y) < layers[1].radius);
+  }
   const angle = id => positions.get(id).angle;
   for (const id of [3,4]) assert.ok(Math.cos(angle(id)-angle(1)) > 0.9);
   assert.notEqual(angle(3),angle(4));
-  const {origins,founders} = circularLineages(people,[],parents);
-  assert.deepEqual([...origins.get(5)],[1,2]);
-  assert.equal(new Set(founders.values()).size,2);
-  people[4].segment=0;
-  assert.deepEqual([...circularLineages(people,[{start:2}],parents).origins.get(5)],[2]);
+});
+
+test('spouses do not create extra lineages in the registry or GEDCOM views', () => {
+  const people = [1,2,3,4,5].map(id => ({id, component_generation:id <= 2 ? 1 : 2, segment:null}));
+  const families = [
+    {id:1,parents:[1,2],children:[3]}, {id:2,parents:[3,4],children:[5]},
+  ];
+  const parents = new Map([[3,new Set([1,2])],[5,new Set([3,4])]]);
+  const gedcom = circularLineages(people,[],families,parents);
+  assert.equal(gedcom.colors.size,1);
+  assert.equal(gedcom.founders.get(1),gedcom.founders.get(2));
+  assert.equal(gedcom.founders.has(4),false);
+  assert.deepEqual([...gedcom.origins.get(5)],[-1]);
+  people[0].segment=0;
+  const registry = circularLineages(people,[{start:1}],families,parents);
+  assert.equal(registry.colors.size,1);
+  assert.deepEqual([...registry.founders.keys()],[1]);
+  assert.deepEqual([...registry.origins.get(2)],[]);
+  assert.deepEqual([...registry.origins.get(5)],[1]);
 });

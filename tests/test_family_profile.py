@@ -268,7 +268,8 @@ class ProfileDataTests(unittest.TestCase):
                          data["gaps"]["unaligned"])
         self.assertEqual(sum(p["birth"] is None for p in data["people"]),
                          data["gaps"]["undated"])
-        self.assertEqual(sum(data["birth_decades"].values()), data["stats"]["dated"])
+        self.assertEqual(sum(p["birth"] is not None for p in data["people"]),
+                         data["stats"]["dated"])
 
     def test_render_is_safe_and_complete(self):
         payload = json.dumps(build_data(), ensure_ascii=False).replace("<", "\\u003c")
@@ -290,10 +291,11 @@ class ProfileDataTests(unittest.TestCase):
     def test_template_has_all_lenses(self):
         template = TEMPLATE.read_text(encoding="utf-8")
         self.assertNotIn('id="ribbon"', template)
+        self.assertNotIn('Recorded birth years, by decade', template)
         for marker in ('id="genbars"', 'id="gaps"', 'id="matrix"',
-                       'id="hist"', 'id="heat-key"', 'main-line segments',
+                       'id="heat-key"', 'main-line segments',
                        'id="lens3"', 'id="lens4"', 'id="focusbar"',
-                       'function applyFocus()', 'function drawHistogram(',
+                       'function applyFocus()',
                        'id="analytics-panel"', 'id="names-panel"'):
             self.assertIn(marker, template)
 

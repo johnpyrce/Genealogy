@@ -315,12 +315,6 @@ def profile_data(
     ]
 
     roles = Counter(role for _, _, _, role in families)
-    decades: dict[str, int] = {}
-    for person in out_people:
-        if person["birth"] is not None:
-            decade = (person["birth"] // 10) * 10
-            key = f"{decade}s"
-            decades[key] = decades.get(key, 0) + 1
 
     return {
         "gedcom": source_name,
@@ -360,7 +354,6 @@ def profile_data(
                 for item in inconsistencies
             ],
         },
-        "birth_decades": decades,
     }
 
 

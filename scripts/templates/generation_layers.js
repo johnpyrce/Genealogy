@@ -244,6 +244,7 @@ function initGenerationLayers(data, onPick) {
  const generationList = document.getElementById('layers-generation-list');
  const generationInputs = new Map();
  const hiddenGenerations = new Set();
+ const mutedLineages = new Set();
  generationsButton.addEventListener('click', () => document.getElementById('layers-generations').showModal());
  const components = new Map();
  const byId = new Map(data.people.map(p => [p.id, p]));
@@ -257,7 +258,7 @@ function initGenerationLayers(data, onPick) {
    }
   }
  }
- const {origins, founders} = circularLineages(data.people, data.segments, parentIndex);
+ const {origins, founders, colors: lineageColors, labels: lineageLabels} = circularLineages(data.people, data.segments, data.families, parentIndex);
  const instructions = document.getElementById('layers-instructions');
  const layerInstructions = instructions.textContent;
  let ancestry = null, branch = null, pinned = null, branchTip = null;
@@ -302,9 +303,11 @@ function initGenerationLayers(data, onPick) {
   for (const p of people) {
    const button = document.createElement('button');
    button.type = 'button';
+   button.title = `Show family details for ${name(p)}`;
    button.append(surnameKey(p.group, name(p)));
    button.addEventListener('click', () => {
     selectPerson(p.id);
+    if (ancestry) publishPersonSelection(p.id);
     if (list === isolatedList) {
      issuesDialog.close();
      detail.focus();
@@ -324,9 +327,11 @@ function initGenerationLayers(data, onPick) {
  const minZoom = 0.65;
  const maxZoom = 2.5;
  let yaw = defaultYaw, pitch = defaultPitch, zoom = 1;
+ let panX = 0, panY = 0;
  let scene, selected = null, hovered = null, drag = null;
  let linkedSelection = null, brush = null;
- let displayed = [];
+ let displayed = [], displayedFamilies = [];
+ let hoveredFamily = null, selectedFamily = null;
  let generationLabels = [];
  let scheduled = false;
  function requestDraw() {
@@ -366,6 +371,7 @@ function initGenerationLayers(data, onPick) {
   const placed = members.filter(p => p.component_generation > 0 && !isIsolated(p));
   scene = circular ? layoutCircularTree(placed, data.families, parentIndex) : layoutGenerationLayers(placed, data.families);
   markerLayout = null;
+  selectedFamily = null;
   bounds = circular ? [] : scene.layers.flatMap(corners);
   radius = bounds.reduce((max, p) => Math.max(max, Math.hypot(p.x, p.y, p.z)), 1);
   fit = cameraExtent(projector(defaultYaw, defaultPitch));
@@ -380,9 +386,9 @@ function initGenerationLayers(data, onPick) {
    generationList.append(label);
    generationInputs.set(generation, input);
   }
-  generationsButton.hidden = !scene.layers.length;
+  generationsButton.hidden = circular || !scene.layers.length;
   canvas.hidden = !placed.length;
-  issuesButton.hidden = !allPeople || !isolated.length;
+  issuesButton.hidden = circular || !allPeople || !isolated.length;
   document.getElementById('layers-unplaced').hidden = !allPeople || !unplaced.length;
   const surnames = rankedSurnames(placed);
   legend.replaceChildren(...surnames.slice(0, 6).map(group =>
@@ -393,11 +399,28 @@ function initGenerationLayers(data, onPick) {
    const key = document.createElement('details');
    const title = document.createElement('summary');
    title.textContent = 'Lineage colors';
+   title.title = 'Expand the legend to dim or restore individual lineages';
    key.append(title);
    for (const id of new Set(placed.flatMap(p => origins.get(p.id) || []))) {
-    const item = surnameKey('', name(byId.get(id)));
-    item.firstChild.style.backgroundColor = founders.get(id);
-    key.append(item);
+    const label = lineageLabels.get(id).map(personId => name(byId.get(personId))).join(' & ');
+    const item = surnameKey('', label);
+    item.firstChild.style.backgroundColor = lineageColors.get(id);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lineage-toggle';
+    button.append(item);
+    const updateToggle = () => {
+     const active = !mutedLineages.has(id);
+     button.setAttribute('aria-pressed', String(active));
+     button.title = `${active ? 'Dim' : 'Restore'} the ${label} lineage`;
+    };
+    updateToggle();
+    button.addEventListener('click', () => {
+     if (!mutedLineages.delete(id)) mutedLineages.add(id);
+     updateToggle();
+     requestDraw();
+    });
+    key.append(button);
    }
    if (placed.length) legend.append(key);
   }
@@ -410,6 +433,10 @@ function initGenerationLayers(data, onPick) {
   selectPerson(null, {remember: false});
   resetView();
  }
+ const isLineageMuted = id => {
+  const roots = origins.get(id);
+  return roots?.length && roots.every(root => mutedLineages.has(root));
+ };
  const isPersonVisible = id => !hiddenGenerations.has(byId.get(id)?.component_generation);
  function updateVisibility() {
   for (const [generation, input] of generationInputs) input.checked = !hiddenGenerations.has(generation);
@@ -426,7 +453,7 @@ function initGenerationLayers(data, onPick) {
  function setGenerationVisible(generation, visible) {
   if (visible) hiddenGenerations.delete(generation);
   else hiddenGenerations.add(generation);
-  hovered = null;
+  hovered = hoveredFamily = null;
   canvas.classList.remove('layer-label-hover');
   updateVisibility();
  }
@@ -439,7 +466,8 @@ function initGenerationLayers(data, onPick) {
   yaw = defaultYaw;
   pitch = defaultPitch;
   zoom = 1;
-  hovered = null;
+  panX = panY = 0;
+  hovered = hoveredFamily = null;
   hiddenGenerations.clear();
   canvas.classList.remove('layer-label-hover');
   updateVisibility();
@@ -512,6 +540,7 @@ function initGenerationLayers(data, onPick) {
    const button = document.createElement('button');
    button.type = 'button';
    button.className = 'ancestor-entry';
+   button.title = `Pin or unpin the connection to ${name(byId.get(ancestor))}`;
    button.setAttribute('aria-pressed', 'false');
    button.append(coloredName(ancestor));
    const info = document.createElement('small');
@@ -539,7 +568,19 @@ function initGenerationLayers(data, onPick) {
    relatives.append(button);
   }
  }
- ancestorToggle.addEventListener('change', () => selectPerson(selected, {remember: false, reveal: false}));
+ function publishPersonSelection(id, {replace = false} = {}) {
+  if (id === null) {
+   onPick?.(null, '');
+  } else if (ancestry) {
+   onPick?.(new Set(ancestry.distance.keys()), `${name(byId.get(id))} and recorded ancestors`, {mode:'replace'});
+  } else {
+   onPick?.(new Set([id]), name(byId.get(id)), replace ? {mode:'replace'} : undefined);
+  }
+ }
+ ancestorToggle.addEventListener('change', () => {
+  selectPerson(selected, {remember: false, reveal: false});
+  publishPersonSelection(selected, {replace:true});
+ });
  function selectPerson(id, {remember = true, reveal = true} = {}) {
   if (remember && selected !== null && selected !== id) history.push(selected);
   back.disabled = !history.length;
@@ -562,9 +603,12 @@ function initGenerationLayers(data, onPick) {
    const rank = generationLabel(p, 'Generation');
    const entry = surnameKey(p.group, name(p));
    if (circular) {
-    const colors = (origins.get(id) || []).map(root => founders.get(root));
+    const roots = founders.has(id) ? [founders.get(id)] : origins.get(id);
+    const colors = roots?.length ? roots.map(root => lineageColors.get(root)) : ['#697574'];
+    const lightened = colors.map(color => `color-mix(in srgb, ${color} 16%, white)`);
     entry.firstChild.style.background = colors.length > 1 ? 'conic-gradient(' + colors.map((color,i) =>
-     color+' '+(100*i/colors.length)+'% '+(100*(i+1)/colors.length)+'%').join(',') + ')' : colors[0] || '#697574';
+     color+' '+(100*i/colors.length)+'% '+(100*(i+1)/colors.length)+'%').join(',') + ')' : colors[0];
+    entry.style.background = lightened.length > 1 ? `linear-gradient(90deg, ${lightened.join(', ')})` : lightened[0];
    }
    entry.classList.add('family-side-person');
    const metadata = document.createElement('small');
@@ -591,6 +635,7 @@ function initGenerationLayers(data, onPick) {
      button.type = 'button';
      button.className = 'family-relative';
      button.textContent = name(member);
+     button.title = `Show family details for ${name(member)}`;
      button.addEventListener('click', () => {
       selectPerson(member.id);
       detail.focus({preventScroll: true});
@@ -667,6 +712,7 @@ function initGenerationLayers(data, onPick) {
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, width, height);
   displayed = [];
+  displayedFamilies = [];
   generationLabels = [];
   if (!scene.layers.length) return;
 
@@ -677,18 +723,43 @@ function initGenerationLayers(data, onPick) {
   if (circular) {
    const scale = zoom * Math.max(1, Math.min(width,height)-48) / (2*scene.layers.at(-1).radius);
    const angle = yaw - defaultYaw;
-   screen = p => ({x:width/2 + scale*(p.x*Math.cos(angle)-p.y*Math.sin(angle)),
-    y:height/2 + scale*(p.x*Math.sin(angle)+p.y*Math.cos(angle)), depth:0});
+   const centerX = width / 2 + panX, centerY = height / 2 + panY;
+   screen = p => ({x:centerX + scale*(p.x*Math.cos(angle)-p.y*Math.sin(angle)),
+    y:centerY + scale*(p.x*Math.sin(angle)+p.y*Math.cos(angle)), depth:0});
+   const points = [...scene.positions.values()].filter(p => isPersonVisible(p.id))
+    .concat(scene.markers.filter(marker => marker.ids.some(isPersonVisible)))
+    .map(point => ({...screen(point), radius:Math.hypot(point.x,point.y)*scale}));
+   const rings = scene.layers.map(layer => {
+    const radius = layer.radius * scale;
+    const label = String(layer.generation);
+    const span = ctx.measureText(label).width;
+    const neighbors = points.filter(point => Math.abs(point.radius - radius) < span/2 + 24);
+    return {layer, radius, label, span, neighbors};
+   });
+   // Look for one common bearing that crosses the fewest node hit areas.
+   let best = Infinity, direction = {x:0,y:-1};
+   for (let step = 0; step < 72; step++) {
+    const bearing = step * Math.PI / 36;
+    const x = Math.sin(bearing), y = -Math.cos(bearing);
+    let score = 0;
+    for (const ring of rings) {
+     for (const point of ring.neighbors) {
+      const overlapX = ring.span/2+12 - Math.abs(point.x-centerX-ring.radius*x);
+      const overlapY = 17 - Math.abs(point.y-centerY-ring.radius*y);
+      if (overlapX > 0 && overlapY > 0) score += overlapX * overlapY;
+     }
+    }
+    if (score < best) {best = score; direction = {x,y};}
+    if (score === 0) break;
+   }
    ctx.strokeStyle = '#b7c7bb';
    ctx.lineWidth = 1;
-   for (const layer of scene.layers) {
-    const r = layer.radius*scale;
-    const label = String(layer.generation);
-    generationLabels.push({generation:layer.generation,label,span:ctx.measureText(label).width,
-     x:width/2+r*Math.sin(layer.labelAngle+angle),y:height/2-r*Math.cos(layer.labelAngle+angle)});
+   for (const {layer, radius:r, label, span} of rings) {
+    generationLabels.push({generation:layer.generation,label,span,
+     x:centerX+r*direction.x-span/2, y:centerY+r*direction.y});
     if (hiddenGenerations.has(layer.generation)) continue;
     ctx.beginPath();
-    ctx.arc(width/2,height/2,r,0,Math.PI*2);
+    ctx.arc(centerX,centerY,r,0,Math.PI*2);
     ctx.stroke();
    }
    markerLayout = {markers:[...scene.positions.values()]};
@@ -697,19 +768,39 @@ function initGenerationLayers(data, onPick) {
   }
   const active = selected ?? hovered;
   const emphasized = branch || marked;
-  const hasFocus = link => !ancestry && (link.ids.includes(active) || link.children?.includes(selected));
+  const activeFamily = hoveredFamily ?? selectedFamily;
+  const familyMembers = new Set(activeFamily?.ids);
+  const hasFocus = link => {
+   if (link.family && activeFamily) return link.family === activeFamily;
+   if (link.family) return ancestry ? link.ids.every(id => emphasized.has(id)) &&
+    link.family.ids.filter(id => emphasized.has(id)).length > 1 : link.family.ids.includes(active);
+   return !ancestry && (link.ids.includes(active) || link.children?.includes(selected));
+  };
   const visibleLinks = scene.links.filter(link => link.ids.every(isPersonVisible));
-  const links = active === null ? visibleLinks : [
+  const visibleMarkers = new Set(visibleLinks.map(link => link.family));
+  const links = active === null && !activeFamily ? visibleLinks : [
    ...visibleLinks.filter(link => !hasFocus(link)), ...visibleLinks.filter(hasFocus)
   ];
   for (const link of links) {
    const highlighted = hasFocus(link);
    path([screen(link.from), screen(link.to)]);
-   ctx.strokeStyle = highlighted ? '#a24b29' : selected === null ? '#657e7359' : '#657e7326';
+   const muted = circular && link.ids.every(isLineageMuted);
+   ctx.strokeStyle = highlighted ? '#a24b29' : muted || selected !== null ? '#657e7326' : '#657e7359';
    ctx.lineWidth = highlighted ? 1.8 : 1;
    ctx.stroke();
   }
-  if (ancestry) {
+  if (circular) for (const marker of scene.markers) {
+   if (!visibleMarkers.has(marker)) continue;
+   const point = screen(marker);
+   displayedFamilies.push({marker, ...point});
+   const {x,y} = point;
+   ctx.fillStyle = '#f7f8f3';
+   ctx.strokeStyle = marker === activeFamily || marker.ids.includes(active) ? '#a24b29' : '#657e73';
+   ctx.lineWidth = marker === activeFamily ? 2.5 : 1.3;
+   ctx.fillRect(x-3,y-3,6,6);
+   ctx.strokeRect(x-3,y-3,6,6);
+  }
+  if (ancestry && !circular) {
    // Trace just the relevant half of a couple's connector on a single branch.
    for (const link of visibleLinks) {
     if (link.children || !emphasized.has(link.to.id)) continue;
@@ -739,26 +830,33 @@ function initGenerationLayers(data, onPick) {
    if (circular) {
     const roots = origins.get(point.id);
     const founder = founders.has(point.id);
-    const r = founder ? dotRadius+2 : dotRadius+0.7;
+    const inHoveredFamily = familyMembers.has(point.id);
+    const r = dotRadius + (founder ? 2 : 0.7) + (inHoveredFamily ? 1.5 : 0);
     ctx.save();
     ctx.translate(point.x,point.y);
-    ctx.globalAlpha = (linkedSelection && !linkedSelection.has(point.id) && !highlighted) ||
-     (selected !== null && !emphasized.has(point.id) && !highlighted) ? 0.35 : 1;
+    ctx.globalAlpha = !inHoveredFamily && (isLineageMuted(point.id) || (linkedSelection && !linkedSelection.has(point.id) && !highlighted) ||
+     (selected !== null && !emphasized.has(point.id) && !highlighted)) ? 0.35 : 1;
     if (founder) {
      ctx.rotate(Math.PI/4);
-     ctx.fillStyle = founders.get(point.id);
+     ctx.fillStyle = lineageColors.get(founders.get(point.id));
      ctx.fillRect(-r,-r,2*r,2*r);
-    } else {
+    } else if (roots.length) {
      roots.forEach((root,i) => {
       ctx.beginPath();
       ctx.moveTo(0,0);
       ctx.arc(0,0,r,Math.PI*2*i/roots.length,Math.PI*2*(i+1)/roots.length);
-      ctx.fillStyle = founders.get(root);
+      ctx.fillStyle = lineageColors.get(root);
       ctx.fill();
      });
+    } else {
+     ctx.beginPath();
+     ctx.arc(0,0,r,0,2*Math.PI);
+     ctx.fillStyle = '#697574';
+     ctx.fill();
     }
-    ctx.strokeStyle = highlighted || linkedSelection?.has(point.id) ? '#162e28' : founder ? '#354b42' : '#fff';
-    ctx.lineWidth = highlighted ? 2.5 : 1;
+    ctx.strokeStyle = inHoveredFamily ? '#a24b29' :
+     highlighted || linkedSelection?.has(point.id) ? '#162e28' : founder ? '#354b42' : '#fff';
+    ctx.lineWidth = highlighted || inHoveredFamily ? 2.5 : 1;
     if (founder) ctx.strokeRect(-r,-r,2*r,2*r);
     else {ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI); ctx.stroke();}
     ctx.restore();
@@ -775,14 +873,21 @@ function initGenerationLayers(data, onPick) {
    ctx.lineWidth = highlighted ? 2 : 1;
    ctx.stroke();
   }
-  const labels = [];
-  const labelIds = ancestry ? [selected, branchTip, hovered, ...(branch || parentIndex.get(selected) || [])] : [selected, hovered, ...marked];
-  for (const id of new Set(labelIds)) {
-   const point = displayed.find(p => p.id === id);
-   if (!point || point.x < 0 || point.x > width || point.y < 0 || point.y > height) continue;
-   const text = name(byId.get(id));
-   const span = Math.min(ctx.measureText(text).width, width - 16);
-   const x = Math.max(8, Math.min(point.x + 9, width - span - 8));
+  const labels = circular ? generationLabels.map(({x,y,span}) => ({x:x-4,y,end:x+span+4})) : [];
+  const founderIds = circular ? [...founders.keys()] : [];
+  const relatedIds = ancestry ? branch || parentIndex.get(selected) || [] : marked;
+  const labelIds = [selected, branchTip, hovered, ...founderIds, ...relatedIds];
+  const labelWidth = width;
+  const labelPoints = [...new Set(labelIds)].map(id => displayed.find(p => p.id === id)).filter(Boolean)
+   .map(point => ({point, text:name(byId.get(point.id))}));
+  const familyPoint = displayedFamilies.find(point => point.marker === activeFamily);
+  if (familyPoint) {
+   labelPoints.unshift({point:familyPoint, text:familyLabel(activeFamily)});
+  }
+  for (const {point,text} of labelPoints) {
+   if (point.x < 0 || point.x > labelWidth || point.y < 0 || point.y > height || labelWidth <= 16) continue;
+   const span = Math.min(ctx.measureText(text).width, labelWidth - 16);
+   const x = Math.max(8, Math.min(point.x + 9, labelWidth - span - 8));
    let y;
    for (let row = 0; row < height / 16; row++) {
     const candidate = point.y + (row % 2 ? 1 : -1) * (12 + 16 * Math.floor(row / 2));
@@ -835,7 +940,19 @@ function initGenerationLayers(data, onPick) {
     nearest = point.id;
    }
   }
-  return {personId: nearest};
+  let family = null;
+  for (const point of displayedFamilies) {
+   const separation = Math.hypot(point.x - x, point.y - y);
+   if (separation <= Math.min(distance, 8)) {
+    distance = separation;
+    family = point.marker;
+   }
+  }
+  return family ? {family} : {personId: nearest};
+ }
+ function familyLabel(marker) {
+  const parents = marker.parents.map(id => name(byId.get(id))).join(' & ');
+  return parents ? `Family · ${parents}` : `Family ${marker.id}`;
  }
  function rotate(horizontal, vertical) {
   yaw += horizontal;
@@ -844,8 +961,17 @@ function initGenerationLayers(data, onPick) {
  }
  canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0 || drag) return;
-  drag = {id:event.pointerId, x:event.clientX, y:event.clientY, moved:false, selecting:event.shiftKey};
+  drag = {
+   id:event.pointerId, x:event.clientX, y:event.clientY, moved:false,
+   selecting:!circular && event.shiftKey,
+   panning:circular && !(event.ctrlKey || event.shiftKey || event.altKey),
+  };
+  hoveredFamily = null;
+  requestDraw();
   canvas.setPointerCapture(event.pointerId);
+ });
+ canvas.addEventListener('contextmenu', event => {
+  if (circular && event.ctrlKey) event.preventDefault();
  });
  canvas.addEventListener('pointermove', event => {
   if (drag?.id === event.pointerId) {
@@ -860,15 +986,25 @@ function initGenerationLayers(data, onPick) {
     return;
    }
    drag = {...drag, x:event.clientX, y:event.clientY, moved:true};
-   hovered = null;
+   hovered = hoveredFamily = null;
    canvas.classList.remove('layer-label-hover');
-   rotate(dx * 0.009, dy * 0.007);
+   if (drag.panning) {
+    panX += dx;
+    panY += dy;
+    requestDraw();
+   } else {
+    rotate(dx * 0.009, dy * 0.007);
+   }
   } else {
    const target = hitTarget(event);
-   canvas.classList.toggle('layer-label-hover', target.generation !== undefined);
+   canvas.classList.toggle('layer-label-hover', target.generation !== undefined || Boolean(target.family));
+   canvas.title = target.family ? 'Click to select the recorded parents and children' : target.generation === undefined ? '' :
+    `Click to ${hiddenGenerations.has(target.generation) ? 'show' : 'hide'} generation ${target.generation}`;
    const id = target.personId ?? null;
-   if (id === hovered) return;
+   const family = target.family ?? null;
+   if (id === hovered && family === hoveredFamily) return;
    hovered = id;
+   hoveredFamily = family;
    requestDraw();
   }
  });
@@ -876,7 +1012,8 @@ function initGenerationLayers(data, onPick) {
   if (drag?.id !== event.pointerId) return;
   if (brush) {
    const {x,y,width,height} = brush;
-   const ids = displayed.filter(p => p.x >= x && p.x <= x+width && p.y >= y && p.y <= y+height).map(p=>p.id);
+   const right = Math.min(x+width,canvas.clientWidth);
+   const ids = displayed.filter(p => p.x >= x && p.x < right && p.y >= y && p.y <= y+height).map(p=>p.id);
    brush = null;
    if (ids.length) onPick?.(new Set(ids), circular ? 'Circular tree' : 'Generation layers');
    requestDraw();
@@ -884,16 +1021,28 @@ function initGenerationLayers(data, onPick) {
    const target = hitTarget(event);
    if (target.generation !== undefined) {
     setGenerationVisible(target.generation, hiddenGenerations.has(target.generation));
+   } else if (target.family) {
+    selectedFamily = target.family;
+    history.length = 0;
+    selectPerson(null, {remember:false});
+    onPick?.(new Set(selectedFamily.ids), familyLabel(selectedFamily));
    } else {
-    selectPerson(target.personId);
-    if (target.personId !== null) onPick?.(new Set([target.personId]), name(byId.get(target.personId)));
+    const id = target.personId;
+    const repeatSelection = id === selected && linkedSelection?.size === 1 && linkedSelection.has(id);
+    if (circular && (id === null || repeatSelection)) {
+     onPick?.(null, '');
+    } else {
+     selectPerson(id);
+     if (id !== null) publishPersonSelection(id);
+    }
    }
   }
   drag = null;
  });
  canvas.addEventListener('lostpointercapture', () => { drag = null; brush = null; requestDraw(); });
  canvas.addEventListener('pointerleave', () => {
-  hovered = null;
+  canvas.title = '';
+  hovered = hoveredFamily = null;
   canvas.classList.remove('layer-label-hover');
   requestDraw();
  });
@@ -916,12 +1065,13 @@ function initGenerationLayers(data, onPick) {
  back.addEventListener('click', () => {
   if (!history.length) return;
   selectPerson(history.pop(), {remember: false});
+  if (ancestry) publishPersonSelection(selected);
   if (back.disabled) detail.focus({preventScroll: true});
  });
  person.addEventListener('change', () => {
   const id = person.value ? Number(person.value) : null;
   selectPerson(id);
-  onPick?.(id === null ? null : new Set([id]), id === null ? '' : name(byId.get(id)));
+  publishPersonSelection(id);
  });
  zoomOut.addEventListener('click', () => scaleZoom(1 / 1.2));
  zoomIn.addEventListener('click', () => scaleZoom(1.2));
@@ -929,7 +1079,17 @@ function initGenerationLayers(data, onPick) {
  new ResizeObserver(requestDraw).observe(canvas);
  loadTree();
  return {
-  updateSelection(ids) { linkedSelection = ids; requestDraw(); },
+  updateSelection(ids) {
+   linkedSelection = ids;
+   if (selectedFamily && (ids?.size !== selectedFamily.ids.length ||
+    !selectedFamily.ids.every(id => ids.has(id)))) selectedFamily = null;
+   if (circular && ids === null) {
+    history.length = 0;
+    hovered = hoveredFamily = null;
+    selectPerson(null, {remember:false});
+   }
+   requestDraw();
+  },
   setCircular(value) {
    if (value === circular) {requestDraw(); return;}
    circular = value;
@@ -937,7 +1097,7 @@ function initGenerationLayers(data, onPick) {
    document.getElementById('layers-title').textContent = title;
    canvas.setAttribute('aria-label', title);
    legend.setAttribute('aria-label', circular ? 'Lineage colors' : 'Most common surnames');
-   instructions.textContent = circular ? 'Read generations from the center outward. Diamonds mark lineage founders. Colors follow recorded main-line segments or, elsewhere, recorded parentage. A divided circle belongs to several lineages. Click a person for details or a ring number to toggle that generation.' : layerInstructions;
+   instructions.textContent = circular ? `Drag to pan. Hold Control, Shift, or Option (Alt) while dragging to rotate. Read generations from the center outward. Labeled diamonds mark lineage founders. Colors follow ${data.segments.length ? 'the lineages on Family Profile' : 'recorded founding families'}. Divided circles share multiple lineages. Gray circles have no assigned lineage. Use Lineage colors to dim or restore branches. Hover over a family square to preview its parents and children. Click the square to select them. Click a person for details. Click them again or click empty space to clear the selection. Click a number on a ring to hide or restore that generation.` : layerInstructions;
    const current = selected;
    loadTree();
    if (current !== null) selectPerson(current,{remember:false});

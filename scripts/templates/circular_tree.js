@@ -1,25 +1,46 @@
-// Use the recorded registry segments first. Elsewhere, retain every recorded
-// founder reachable through a parent, including both sides of a union.
-function circularLineages(people, segments, parents) {
- const origins = new Map(), founders = new Map();
+// The registry chart defines the named lineages. Without named segments,
+// give each recorded founding family one color, shared by its founders.
+function circularLineages(people, segments, families, parents) {
+ const origins = new Map(), founders = new Map(), labels = new Map();
+ const rootFamilies = new Map();
+ if (!segments.length) {
+  for (const {id, parents: pair, children} of families) {
+   if (!children.length || !pair.length || pair.some(parent => parents.get(parent)?.size)) continue;
+   const key = -id;
+   labels.set(key, pair);
+   for (const parent of pair) {
+    if (!rootFamilies.has(parent)) rootFamilies.set(parent, []);
+    rootFamilies.get(parent).push(key);
+   }
+  }
+ }
  const ordered = [...people].sort((a,b) => a.component_generation - b.component_generation || a.id - b.id);
  for (const p of ordered) {
   if (!p.component_generation) continue;
-  const inherited = new Set();
   const segment = segments[p.segment];
-  if (segment) inherited.add(segment.start);
-  else for (const parent of parents.get(p.id) || []) {
+  const roots = rootFamilies.get(p.id);
+  const inherited = new Set(roots);
+  if (segment) {
+   inherited.add(segment.start);
+   labels.set(segment.start, [segment.start]);
+  } else for (const parent of parents.get(p.id) || []) {
    for (const id of origins.get(parent) || []) inherited.add(id);
   }
-  if (!inherited.size) inherited.add(p.id);
   origins.set(p.id, [...inherited]);
-  for (const id of inherited) founders.set(id, null);
+  const founding = segment?.start === p.id ? [p.id] : roots;
+  if (founding) founders.set(p.id, founding[0]);
  }
+ const palette = [
+  '#0069a6', '#c64a14', '#7350a2', '#32834c', '#ba2d50',
+  '#b17a00', '#007b81', '#785036', '#af438e', '#414b80',
+ ];
+ const colors = new Map();
  let index = 0;
- for (const id of [...founders.keys()].sort((a,b) => a-b)) {
-  founders.set(id, `hsl(${(index++ * 137.508) % 360} 60% 41%)`);
+ for (const id of labels.keys()) {
+  colors.set(id, palette[index] ?? `hsl(${(index * 137.508) % 360} 58% ${index % 2 ? 31 : 52}%)`);
+  index++;
  }
- return {origins, founders};
+ return {origins, founders, colors, labels};
 }
 
 function layoutCircularTree(people, families, parents) {
@@ -85,7 +106,7 @@ function layoutCircularTree(people, families, parents) {
    }
    blocks.push({mean:sum/count, count});
   });
-  layers.push({generation, radius, labelAngle:start});
+  layers.push({generation, radius});
   let i = 0;
   for (const block of blocks) {
    const base = Math.max(start + spacing/2, Math.min(block.mean, start + turn - (ring.length-0.5)*spacing));
@@ -96,5 +117,35 @@ function layoutCircularTree(people, families, parents) {
    }
   }
  }
- return {positions, layers, links:generationFamilyLinks(positions, families)};
+ const links = [], markers = [];
+ for (const family of families) {
+  const parents = family.parents.map(id => positions.get(id)).filter(Boolean);
+  const children = family.children.map(id => positions.get(id)).filter(Boolean);
+  if (!parents.length && children.length < 2) continue;
+  const anchors = parents.length ? parents : children;
+  const radius = Math.hypot(anchors[0].x, anchors[0].y);
+  const x = anchors.reduce((sum,p) => sum + p.x, 0);
+  const y = anchors.reduce((sum,p) => sum + p.y, 0);
+  const angle = Math.hypot(x,y) < 1e-8 ? anchors[0].angle : Math.atan2(x,-y);
+  const distance = radius + (parents.length ? 21 : -21);
+  const marker = {id:family.id, parents:family.parents, x:distance*Math.sin(angle), y:-distance*Math.cos(angle),
+   ids:[...new Set([...family.parents, ...family.children])]};
+  // Families can share parents. Offset coincident squares along the same ring.
+  let offset = 0;
+  while (markers.some(other => Math.hypot(other.x-marker.x, other.y-marker.y) < 12)) {
+   offset += 1;
+   const bearing = angle + (offset % 2 ? 1 : -1) * Math.ceil(offset/2) * 13 / distance;
+   marker.x = distance*Math.sin(bearing);
+   marker.y = -distance*Math.cos(bearing);
+   if (offset*13 > 2*Math.PI*distance) break;
+  }
+  markers.push(marker);
+  for (const point of parents) {
+   links.push({from:point, to:marker, ids:[point.id], family:marker});
+  }
+  for (const point of children) {
+   links.push({from:marker, to:point, ids:[point.id], family:marker});
+  }
+ }
+ return {positions, layers, links, markers};
 }
