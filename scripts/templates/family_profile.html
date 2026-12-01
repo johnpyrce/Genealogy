@@ -216,6 +216,18 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 .linked-chart-card--wide .linked-label { white-space:nowrap; }
 .linked-brush { position:fixed; pointer-events:none; z-index:12; border:1px solid #176b62; background:#176b6220; }
 .brush-preview { outline:2px solid #176b62; outline-offset:-2px; }
+#people-export { position:relative; margin:0; }
+#people-export summary { padding:8px 10px; border:1px solid #b8c7c1; border-radius:6px; background:white; }
+.people-export-options {
+ position:absolute; z-index:3; top:calc(100% + 4px); left:0; width:max-content; max-width:calc(100vw - 32px);
+ padding:12px; border:1px solid #b8c7c1; border-radius:8px; background:white;
+ box-shadow:0 4px 12px #24353a22; display:grid; gap:10px;
+}
+.people-export-options select, .people-export-options button {
+ padding:6px 8px; border:1px solid #b8c7c1; border-radius:6px; color:inherit; background:#f7f8f3;
+}
+.people-export-options button:disabled { opacity:.5; }
+@media(max-width:560px) { .people-export-options { position:static; margin-top:4px; } }
 .linked-names-table { min-width:620px; table-layout:auto; }
 .linked-names-table th:last-child { width:auto; }
 .linked-names-table tbody tr { cursor:pointer; }
@@ -353,7 +365,24 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <div id="names-panel" role="tabpanel" aria-labelledby="names-tab" tabindex="0" hidden>
  <section class="panel">
   <h2>People</h2>
-  <div class="controls"><label>Search names or FamilySearch ID<input id="linked-names-search" type="search" autocomplete="off"></label></div>
+  <div class="controls">
+   <label>Search names or FamilySearch ID<input id="linked-names-search" type="search" autocomplete="off"></label>
+   <details id="people-export">
+    <summary>Export</summary>
+    <div class="people-export-options">
+     <label>People to export
+      <select id="people-export-scope">
+       <option value="shown">People shown</option>
+       <option value="selected" disabled>Selected people</option>
+      </select>
+     </label>
+     <div class="layers-actions">
+      <button type="button" id="people-export-csv" disabled>Download CSV</button>
+      <button type="button" id="people-export-gedcom" disabled>Download GEDCOM</button>
+     </div>
+    </div>
+   </details>
+  </div>
   <p class="sub">Ctrl-click (⌘-click on Mac) to select several people.</p>
   <p class="scope" id="linked-names-count" role="status"></p>
   <p id="linked-names-empty" class="muted" hidden>No people match this selection.</p>
@@ -435,6 +464,7 @@ const el=id=>document.getElementById(id);
 __CIRCULAR_TREE_JS__
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
+__PROFILE_EXPORT_JS__
 __PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];

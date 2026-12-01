@@ -274,6 +274,11 @@ selections filter the People roster. The other modes let you pick from the full
 roster. Clear the selection from any tab to restore all names. In **Generation
 layers**, use Shift-drag to select people while keeping ordinary drag for rotation.
 
+On the **People** tab, open **Export** to download the visible rows in table order
+or the full selection across tabs. CSV uses the People table columns. GEDCOM
+includes the exported people, their recorded facts and source references, and
+family links between exported people.
+
 The top of Family Profile shows people, families, and the range of recorded years. Expand **Data coverage** below those
 counts and select a row to select the people represented by its recorded values. GEDCOM profiles count
 event dates, places, and evidence directly from the export. For merged profiles,

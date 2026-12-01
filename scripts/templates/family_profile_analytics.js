@@ -189,6 +189,31 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   familysearch: p => p.familysearch_ids.join(', ') || null,
  };
  let selection = null, namesFilter, showAllNames = false, sortKey = 'name', sortDirection = 1;
+ let visiblePeople = [];
+ const exportScope = document.getElementById('people-export-scope');
+ const exportCsv = document.getElementById('people-export-csv');
+ const exportGedcom = document.getElementById('people-export-gedcom');
+ const selectedPeople = () => data.people.filter(p => selection?.has(p.id)).sort(comparePeople);
+ const exportPeople = () => exportScope.value === 'selected' ? selectedPeople() : visiblePeople;
+ const displayValues = p => Object.entries(valueOf).map(([key, read]) =>
+  String(read(p) ?? (key === 'generation' ? 'Unaligned' : '—')));
+ function updateExport() {
+  const [shown, chosen] = exportScope.options;
+  shown.textContent = `People shown (${format.format(visiblePeople.length)})`;
+  chosen.textContent = `Selected people (${format.format(selection?.size || 0)})`;
+  chosen.disabled = !selection?.size;
+  if (chosen.disabled && exportScope.value === 'selected') exportScope.value = 'shown';
+  exportCsv.disabled = exportGedcom.disabled = !exportPeople().length;
+ }
+ exportScope.addEventListener('change', updateExport);
+ exportCsv.addEventListener('click', () => {
+  const headers = [...namesBody.closest('table').tHead.rows[0].cells].map(cell => cell.textContent.trim());
+  const rows = exportPeople().map(p => [nameOf(p), ...displayValues(p)]);
+  downloadProfileExport(profileCsv(headers, rows), 'csv', 'text/csv;charset=utf-8');
+ });
+ exportGedcom.addEventListener('click', () => {
+  downloadProfileExport(profileGedcom(exportPeople(), data), 'ged', 'text/plain;charset=utf-8');
+ });
  function comparePeople(a, b) {
   if (sortKey === 'name') return sortDirection * compareNames(a, b) || a.id - b.id;
   const left = valueOf[sortKey](a), right = valueOf[sortKey](b);
@@ -207,6 +232,8 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   const search = normalize(namesSearch.value.trim());
   const filtered = data.people.filter(p => (showAllNames || !namesFilter || namesFilter.has(p.id)) &&
    normalize(`${p.first} ${p.surname} ${p.group} ${p.familysearch_ids.join(' ')}`).includes(search)).sort(comparePeople);
+  visiblePeople = filtered;
+  updateExport();
   document.getElementById('linked-names-count').textContent = `${format.format(filtered.length)} of ${format.format(data.people.length)} people`;
   const rows = document.createDocumentFragment();
   const previousFocus = document.activeElement.closest('tr[data-name-id]')?.dataset.nameId;
@@ -219,9 +246,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
    nameCell.scope = 'row';
    nameCell.append(button);
    row.append(nameCell);
-   for (const [key, read] of Object.entries(valueOf)) {
-    row.append(make('td', String(read(p) ?? (key === 'generation' ? 'Unaligned' : '—'))));
-   }
+   for (const value of displayValues(p)) row.append(make('td', value));
    rows.append(row);
   }
   namesBody.replaceChildren(rows);
@@ -329,6 +354,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
    renderNames();
   } else {
    updateNameRows();
+   updateExport();
   }
  };
 }

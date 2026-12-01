@@ -770,22 +770,31 @@ function initGenerationLayers(data, onPick) {
   const emphasized = branch || marked;
   const activeFamily = hoveredFamily ?? selectedFamily;
   const familyMembers = new Set(activeFamily?.ids);
-  const hasFocus = link => {
-   if (link.family && activeFamily) return link.family === activeFamily;
-   if (link.family) return ancestry ? link.ids.every(id => emphasized.has(id)) &&
-    link.family.ids.filter(id => emphasized.has(id)).length > 1 : link.family.ids.includes(active);
-   return !ancestry && (link.ids.includes(active) || link.children?.includes(selected));
-  };
   const visibleLinks = scene.links.filter(link => link.ids.every(isPersonVisible));
   const visibleMarkers = new Set(visibleLinks.map(link => link.family));
-  const links = active === null && !activeFamily ? visibleLinks : [
-   ...visibleLinks.filter(link => !hasFocus(link)), ...visibleLinks.filter(hasFocus)
-  ];
+  const selectedConnections = new Map();
+  for (const link of visibleLinks) {
+   if (!link.family) continue;
+   const id = link.ids[0];
+   if (linkedSelection?.has(id) && !isLineageMuted(id)) {
+    selectedConnections.set(link.family, (selectedConnections.get(link.family) || 0) + 1);
+   }
+  }
+  const hasFocus = link => {
+   if (!link.family) return !ancestry && (link.ids.includes(active) || link.children?.includes(selected));
+   if (link.family === activeFamily) return true;
+   if (selectedConnections.get(link.family) >= 2 && linkedSelection.has(link.ids[0]) &&
+    !isLineageMuted(link.ids[0])) return true;
+   if (linkedSelection?.size > 1) return false;
+   return ancestry ? link.ids.every(id => emphasized.has(id)) &&
+    link.family.ids.filter(id => emphasized.has(id)).length > 1 : link.family.ids.includes(active);
+  };
+  const links = [...visibleLinks.filter(link => !hasFocus(link)), ...visibleLinks.filter(hasFocus)];
   for (const link of links) {
    const highlighted = hasFocus(link);
    path([screen(link.from), screen(link.to)]);
    const muted = circular && link.ids.every(isLineageMuted);
-   ctx.strokeStyle = highlighted ? '#a24b29' : muted || selected !== null ? '#657e7326' : '#657e7359';
+   ctx.strokeStyle = highlighted ? '#a24b29' : muted || selected !== null || (circular && linkedSelection) ? '#657e7326' : '#657e7359';
    ctx.lineWidth = highlighted ? 1.8 : 1;
    ctx.stroke();
   }
@@ -795,7 +804,8 @@ function initGenerationLayers(data, onPick) {
    displayedFamilies.push({marker, ...point});
    const {x,y} = point;
    ctx.fillStyle = '#f7f8f3';
-   ctx.strokeStyle = marker === activeFamily || marker.ids.includes(active) ? '#a24b29' : '#657e73';
+   ctx.strokeStyle = marker === activeFamily || selectedConnections.get(marker) >= 2 ||
+    (!(linkedSelection?.size > 1) && marker.ids.includes(active)) ? '#a24b29' : '#657e73';
    ctx.lineWidth = marker === activeFamily ? 2.5 : 1.3;
    ctx.fillRect(x-3,y-3,6,6);
    ctx.strokeRect(x-3,y-3,6,6);
@@ -834,8 +844,9 @@ function initGenerationLayers(data, onPick) {
     const r = dotRadius + (founder ? 2 : 0.7) + (inHoveredFamily ? 1.5 : 0);
     ctx.save();
     ctx.translate(point.x,point.y);
-    ctx.globalAlpha = !inHoveredFamily && (isLineageMuted(point.id) || (linkedSelection && !linkedSelection.has(point.id) && !highlighted) ||
-     (selected !== null && !emphasized.has(point.id) && !highlighted)) ? 0.35 : 1;
+    const outsideFocus = linkedSelection ? !linkedSelection.has(point.id) :
+     selected !== null && !emphasized.has(point.id);
+    ctx.globalAlpha = !inHoveredFamily && (isLineageMuted(point.id) || (outsideFocus && !highlighted)) ? 0.35 : 1;
     if (founder) {
      ctx.rotate(Math.PI/4);
      ctx.fillStyle = lineageColors.get(founders.get(point.id));
