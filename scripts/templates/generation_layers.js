@@ -614,7 +614,7 @@ function initGenerationLayers(data, onPick) {
    const metadata = document.createElement('small');
    const dates = [p.birth === null ? '' : `Born ${p.birth}`, p.death === null ? '' : `Died ${p.death}`].filter(Boolean);
    metadata.textContent = [rank, ...dates, ...(circular && founders.has(id) ? ['Lineage founder'] : [])].join(' · ');
-   entry.append(metadata);
+   entry.append(metadata, familySearchAction(p));
    detail.append(entry);
    if (ancestorToggle.checked) {
     renderAncestors(id);

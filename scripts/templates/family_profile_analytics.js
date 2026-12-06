@@ -246,7 +246,10 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
    nameCell.scope = 'row';
    nameCell.append(button);
    row.append(nameCell);
-   for (const value of displayValues(p)) row.append(make('td', value));
+   for (const value of displayValues(p).slice(0, -1)) row.append(make('td', value));
+   const familySearchCell = make('td', valueOf.familysearch(p) || '');
+   familySearchCell.append(familySearchAction(p));
+   row.append(familySearchCell);
    rows.append(row);
   }
   namesBody.replaceChildren(rows);
@@ -266,6 +269,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   });
  }
  namesBody.addEventListener('click', event => {
+  if (event.target.closest('a')) return;
   const row = event.target.closest('tr[data-name-id]');
   if (!row) return;
   const id = Number(row.dataset.nameId);
@@ -276,6 +280,7 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
   }
  });
  namesBody.addEventListener('keydown', event => {
+  if (event.target.closest('a')) return;
   if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'a') return;
   event.preventDefault();
   onNamePick(new Set([...namesBody.rows].map(row => Number(row.dataset.nameId))), 'add');

@@ -397,7 +397,7 @@ button.linked-mark:hover { border-color:#9eb6a9; }
  </section>
 </div>
 <div id="graph-panel" role="tabpanel" aria-labelledby="graph-tab" hidden>
-<iframe id="relationship-graph" class="graph-frame" title="Relationship Graph" sandbox="allow-scripts allow-downloads"></iframe>
+<iframe id="relationship-graph" class="graph-frame" title="Relationship Graph" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
 </div>
 <div id="stream-panel" role="tabpanel" aria-labelledby="stream-tab" hidden>
 <iframe id="surname-stream" class="graph-frame" title="Surname stream" sandbox="allow-scripts"></iframe>
@@ -503,6 +503,20 @@ viewTabs.forEach((tab,index)=>{
  });
 });
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function familySearchAction(person){
+ const action=document.createElement(person.familysearch_url?'a':'span');
+ action.className='familysearch-action';
+ if(person.familysearch_url){
+  action.href=person.familysearch_url;
+  action.target='_blank';
+  action.rel='noopener noreferrer';
+  action.textContent='Open in FamilySearch';
+  action.setAttribute('aria-label',`Open in FamilySearch (new tab): ${[person.first,person.surname].filter(Boolean).join(' ') || person.familysearch_ids[0]}`);
+ }else{
+  action.textContent=person.familysearch_status;
+ }
+ return action;
+}
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase();
 const segColor=i=>{const P=['#2e5238','#c18431','#4f7cac','#a63d40','#7d5ba6','#3a7d7b','#b5651d','#6a8532','#c26a8a','#5b6470'];return P[i%P.length];};
 const chartTooltip=el('chart-tooltip');

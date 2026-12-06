@@ -721,7 +721,10 @@
       const rank=person.generationLabel;
       const dates=[person.birth_year&&`Born ${person.birth_year}`,person.death_year&&`Died ${person.death_year}`];
       const metadata=escapeHtml([rank,...dates].filter(Boolean).join(' · '));
-      return `<div class="family-side-person">${name}<small>${metadata}</small></div>`;
+      const familySearch=person.familysearch_url
+        ? `<a class="familysearch-action" href="${escapeHtml(person.familysearch_url)}" target="_blank" rel="noopener noreferrer" aria-label="Open in FamilySearch (new tab)">Open in FamilySearch</a>`
+        : `<span class="familysearch-action">${escapeHtml(person.familysearch_status)}</span>`;
+      return `<div class="family-side-person">${name}<small>${metadata}</small>${familySearch}</div>`;
     };
     const selectedHeading=person?personHeading(person):'';
     personSummary.hidden=!DATA.sharedProfile||!person;
@@ -1046,6 +1049,7 @@
           ...personExtras.get(String(person.id)),
           id:String(person.id), first_name:person.first, surname:person.surname,
           birth_year:String(person.birth??''), death_year:String(person.death??''), reference:person.reference,
+          familysearch_url:person.familysearch_url, familysearch_status:person.familysearch_status,
           generationLabel:rank(person),
         })),
         families:families.map(family=>{

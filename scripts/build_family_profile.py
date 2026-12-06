@@ -12,6 +12,7 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 import webbrowser
 
 from scripts.build_cytoscape_genealogy_graph import (
@@ -314,6 +315,17 @@ def profile_data(
         }
         for person in people
     ]
+    familysearch_id_counts = Counter(value for person in out_people for value in person["familysearch_ids"])
+    for person in out_people:
+        ids = person["familysearch_ids"]
+        if not ids:
+            person["familysearch_status"] = "No FamilySearch ID recorded"
+        elif len(ids) > 1 or familysearch_id_counts[ids[0]] > 1:
+            person["familysearch_status"] = "Conflicting FamilySearch IDs"
+        elif re.fullmatch(r"[A-Z0-9]{4}-[A-Z0-9]{3}", ids[0]):
+            person["familysearch_url"] = f"https://www.familysearch.org/tree/person/details/{ids[0]}"
+        else:
+            person["familysearch_status"] = "Invalid FamilySearch ID"
 
     roles = Counter(role for _, _, _, role in families)
 

@@ -227,6 +227,8 @@ class ProfileDataTests(unittest.TestCase):
                 self.assertEqual(family["records"][0]["person_ids"], [1, 2])
             jan = data["people"][0]
             self.assertIsNone(jan["birth"])
+            self.assertEqual(jan["familysearch_url"],
+                             "https://www.familysearch.org/tree/person/details/ABCD-123")
             self.assertIn("Recorded names: Jan Żak; John Żak", jan["merge_note"])
             self.assertIn("Conflicting birth years: 1900, 1901", jan["merge_note"])
             self.assertEqual([family["reference"] for family in data["families"]],
@@ -246,6 +248,35 @@ class ProfileDataTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("must differ from every input", result.stderr)
             self.assertEqual(second_path.read_text(encoding="utf-8"), second)
+
+    def test_familysearch_links_require_an_unambiguous_id(self):
+        records = {
+            "Linked": {"kwcw-fpf"},
+            "Missing": set(),
+            "Conflicting": {"K8LL-TGB", "L4Q7-6NY"},
+            "Repeated": {"K8LL-TGB"},
+            "Malformed": {"../other"},
+        }
+        with TemporaryDirectory() as directory:
+            gedcom = Path(directory) / "people.ged"
+            lines = ["0 HEAD", "1 CHAR UTF-8"]
+            for index, (name, identifiers) in enumerate(records.items(), 1):
+                lines.extend([f"0 @P{index}@ INDI", f"1 NAME {name} /Example/"])
+                lines.extend(f"1 _FSFTID {identifier}" for identifier in sorted(identifiers))
+            gedcom.write_text("\n".join([*lines, "0 TRLR", ""]), encoding="utf-8")
+            people = {p["first"]: p for p in build_data(gedcom)["people"]}
+
+        self.assertEqual(people["Linked"]["familysearch_url"],
+                         "https://www.familysearch.org/tree/person/details/KWCW-FPF")
+        for name, status in {
+            "Missing": "No FamilySearch ID recorded",
+            "Conflicting": "Conflicting FamilySearch IDs",
+            "Repeated": "Conflicting FamilySearch IDs",
+            "Malformed": "Invalid FamilySearch ID",
+        }.items():
+            with self.subTest(name=name):
+                self.assertNotIn("familysearch_url", people[name])
+                self.assertEqual(people[name]["familysearch_status"], status)
 
     def test_payload_covers_every_person_exactly_once(self):
         data = build_data()

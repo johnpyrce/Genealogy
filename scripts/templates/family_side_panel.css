@@ -26,3 +26,5 @@
 .family-side-person small {
  display:block; margin-top:2px; font-size:11px; line-height:1.3; opacity:.82;
 }
+.familysearch-action { display:block; width:fit-content; margin-top:3px; font-size:12px; }
+a.familysearch-action { color:#176358; text-decoration:underline; }
