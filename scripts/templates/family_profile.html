@@ -503,15 +503,16 @@ viewTabs.forEach((tab,index)=>{
  });
 });
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function familySearchAction(person){
+function familySearchAction(person,label='Open in FamilySearch'){
  const action=document.createElement(person.familysearch_url?'a':'span');
  action.className='familysearch-action';
  if(person.familysearch_url){
   action.href=person.familysearch_url;
   action.target='_blank';
   action.rel='noopener noreferrer';
-  action.textContent='Open in FamilySearch';
-  action.setAttribute('aria-label',`Open in FamilySearch (new tab): ${[person.first,person.surname].filter(Boolean).join(' ') || person.familysearch_ids[0]}`);
+  action.textContent=label;
+  const name=[person.first,person.surname].filter(Boolean).join(' ');
+  action.setAttribute('aria-label',`${label}${name ? ` for ${name}` : ''} (new tab)`);
  }else{
   action.textContent=person.familysearch_status;
  }

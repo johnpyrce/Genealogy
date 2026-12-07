@@ -247,8 +247,9 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
    nameCell.append(button);
    row.append(nameCell);
    for (const value of displayValues(p).slice(0, -1)) row.append(make('td', value));
-   const familySearchCell = make('td', valueOf.familysearch(p) || '');
-   familySearchCell.append(familySearchAction(p));
+   const familySearchId = valueOf.familysearch(p);
+   const familySearchCell = make('td', p.familysearch_url ? '' : familySearchId || '');
+   familySearchCell.append(familySearchAction(p, familySearchId));
    row.append(familySearchCell);
    rows.append(row);
   }

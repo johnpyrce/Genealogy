@@ -307,12 +307,12 @@ without recorded connections can be reviewed and selected from the Data
 issues dialog. Click a generation label or use the Generations control to
 hide or show its plane. Reset view restores all planes.
 
-Use **Open in FamilySearch** in the People roster or in a person's details in
-Relationship Graph, Generation layers, or Circular tree. For a person with an
-unambiguous recorded FamilySearch ID, the link opens their Family Tree Details
-page in a new tab and preserves your Family Profile selection. FamilySearch
-handles sign-in and access. Missing, conflicting, or malformed IDs are labeled
-in Family Profile.
+Click the **FamilySearch ID** in the People roster or use **Open in FamilySearch**
+in a person's details in Relationship Graph, Generation layers, or Circular
+tree. For a person with an unambiguous recorded FamilySearch ID, the link opens
+their Family Tree Details page in a new tab and preserves your Family Profile
+selection. FamilySearch handles sign-in and access. Missing, conflicting, or
+malformed IDs are labeled in Family Profile.
 
 To build and open a profile directly from a UTF-8 GEDCOM export, run:
 
