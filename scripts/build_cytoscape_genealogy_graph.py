@@ -11,8 +11,9 @@ from scripts.build_generation_overview import generation_layout
 from scripts.lib.genealogy_data import ROOT, REGISTRIES, load_registry_csv
 
 OUTPUT = ROOT / "artifacts" / "interactive" / "genealogy_relationship_graph.html"
-TEMPLATE = Path(__file__).with_name("templates") / "cytoscape_genealogy_graph.html"
+TEMPLATE = ROOT / "scripts/templates/cytoscape_genealogy_graph.html"
 FAMILY_SIDE_PANEL_STYLE = TEMPLATE.with_name("family_side_panel.css")
+CYTOSCAPE_URL = "https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"
 HELP_OUTPUT = OUTPUT.with_name("genealogy_relationship_graph_help.html")
 HELP_TEMPLATE = Path(__file__).with_name("templates") / "cytoscape_genealogy_graph_help.html"
 HELP_IMAGE = Path(__file__).with_name("templates") / "cytoscape_genealogy_graph_elements.png"
@@ -115,6 +116,7 @@ def render_html(
     embedded: bool = False,
     source_name: str | None = None,
     shared_profile: bool = False,
+    cytoscape_source: str | None = None,
 ) -> str:
     """Embed graph data in the viewer template."""
     graph_data = {**data, "sourceName": source_name}
@@ -133,8 +135,13 @@ def render_html(
     payload = payload.replace("<", "\\u003c")
     help_link = "" if embedded else f' <a href="{HELP_OUTPUT.name}">Help and guide</a>'
     panel_style = FAMILY_SIDE_PANEL_STYLE.read_text(encoding="utf-8") if shared_profile else ""
+    cytoscape_script = (
+        f"<script>{cytoscape_source}</script>" if cytoscape_source is not None
+        else f'<script src="{CYTOSCAPE_URL}"></script>'
+    )
     return (
         TEMPLATE.read_text(encoding="utf-8")
+        .replace("__CYTOSCAPE_SCRIPT__", cytoscape_script)
         .replace("__FAMILY_SIDE_PANEL_CSS__", panel_style)
         .replace("__GRAPH_BODY_CLASS__", "embedded-graph" if embedded else "")
         .replace("__GRAPH_HELP_LINK__", help_link)

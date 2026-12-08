@@ -67,9 +67,6 @@ __FAMILY_SIDE_PANEL_CSS__
 #layers-generations { width:min(300px, calc(100% - 32px)); }
 .layers-dialog::backdrop { background:rgb(36 53 58 / 35%); }
 #stats { gap:12px 30px; margin:20px 0; }
-#data-coverage { margin:0 0 16px; padding:8px 12px; border:1px solid #b8c7c1; border-radius:8px; background:white; }
-#data-coverage > summary { font-weight:600; }
-#data-coverage > div { margin-top:8px; }
 .coverage-group { margin:16px 0; }
 .coverage-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(48px,1fr) minmax(105px,1fr); gap:9px; align-items:center; width:100%; text-align:left; margin:2px 0; padding:7px 8px; border:1px solid transparent; border-radius:6px; background:#f7f8f3; color:inherit; font-size:13px; }
 button.coverage-row { cursor:pointer; }
@@ -240,7 +237,7 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 .linked-names-table th[aria-sort="ascending"] .linked-name-sort span::after { content:"▲"; }
 .linked-names-table th[aria-sort="descending"] .linked-name-sort span::after { content:"▼"; }
 @media(max-width:760px) { .linked-chart-grid { grid-template-columns:minmax(0,1fr); } }
-</style></head><body><main>
+__PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <p class="eyebrow">Family profile</p>
 <h1>The shape of this family</h1>
 <p id="source" class="muted" hidden></p>
@@ -248,6 +245,7 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <button id="profile-tab" type="button" role="tab" aria-selected="true" aria-controls="profile-panel">Family Profile</button>
 <button id="analytics-tab" type="button" role="tab" aria-selected="false" aria-controls="analytics-panel" tabindex="-1">Analytics</button>
 <button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">People</button>
+<button id="coverage-tab" type="button" role="tab" aria-selected="false" aria-controls="coverage-panel" tabindex="-1">Data Coverage</button>
 <button id="stream-tab" type="button" role="tab" aria-selected="false" aria-controls="stream-panel" tabindex="-1">Surname stream</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
 <button id="circular-tab" type="button" role="tab" aria-selected="false" aria-controls="circular-panel" tabindex="-1">Circular tree</button>
@@ -281,28 +279,6 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 <div id="profile-panel" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
 <p class="intro" id="intro">A characterization of the recorded family collection along two dimensions — <strong>time</strong>, primarily by generation (many people carry no recorded dates, with recorded birth years overlaid), and <strong>lineage</strong>, the succession of main-line surnames, the branches that leave them, and the ancestry brought in by marriage — across four linked lenses. Click any segment, surname, or generation to highlight it across every lens. Nothing here estimates missing facts.</p>
 <div class="stats" id="stats"></div>
-<details id="data-coverage">
- <summary>Data coverage</summary>
- <div>
-  <p class="sub" id="coverage-source"></p>
-  <div class="coverage-controls">
-   <label id="coverage-source-control" hidden>Coverage source<select id="coverage-source-picker"></select></label>
-   <label id="coverage-place-control" hidden>Browse recorded places<select id="coverage-place-picker"></select></label>
-  </div>
-  <div id="coverage-groups"></div>
- </div>
-</details>
-<dialog class="layers-dialog coverage-breakdown" id="coverage-breakdown" aria-labelledby="coverage-breakdown-title">
- <div class="layers-dialog-heading">
-  <h3 id="coverage-breakdown-title"></h3>
-  <form method="dialog"><button type="submit">Close</button></form>
- </div>
- <div class="coverage-controls" id="coverage-status-control">
-  <label>Show<select id="coverage-status"><option value="recorded">Recorded</option><option value="unrecorded">Unrecorded</option></select></label>
- </div>
- <p class="scope" id="coverage-breakdown-count" role="status"></p>
- <ol id="coverage-breakdown-records"></ol>
-</dialog>
 
 <section class="panel" aria-label="The shape of the family">
 <div class="panelhead"><h2>Lens 1 · Shape</h2></div>
@@ -395,6 +371,28 @@ button.linked-mark:hover { border-color:#9eb6a9; }
    <th scope="col"><button type="button" class="linked-name-sort" data-name-sort="familysearch">FamilySearch ID<span aria-hidden="true"></span></button></th>
   </tr></thead><tbody id="linked-names-body"></tbody></table></div>
  </section>
+</div>
+<div id="coverage-panel" role="tabpanel" aria-labelledby="coverage-tab" tabindex="0" hidden>
+ <section class="panel">
+  <h2>Data Coverage</h2>
+  <p class="sub" id="coverage-source"></p>
+  <div class="coverage-controls">
+   <label id="coverage-source-control" hidden>Coverage source<select id="coverage-source-picker"></select></label>
+   <label id="coverage-place-control" hidden>Browse recorded places<select id="coverage-place-picker"></select></label>
+  </div>
+  <div id="coverage-groups"></div>
+ </section>
+ <dialog class="layers-dialog coverage-breakdown" id="coverage-breakdown" aria-labelledby="coverage-breakdown-title">
+  <div class="layers-dialog-heading">
+   <h3 id="coverage-breakdown-title"></h3>
+   <form method="dialog"><button type="submit">Close</button></form>
+  </div>
+  <div class="coverage-controls" id="coverage-status-control">
+   <label>Show<select id="coverage-status"><option value="recorded">Recorded</option><option value="unrecorded">Unrecorded</option></select></label>
+  </div>
+  <p class="scope" id="coverage-breakdown-count" role="status"></p>
+  <ol id="coverage-breakdown-records"></ol>
+ </dialog>
 </div>
 <div id="graph-panel" role="tabpanel" aria-labelledby="graph-tab" hidden>
 <iframe id="relationship-graph" class="graph-frame" title="Relationship Graph" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
@@ -490,6 +488,12 @@ function selectTab(index){
   treeViewer?.setCircular(panel.id==='circular-panel');
   treeViewer?.updateSelection(focusSet());
  }
+}
+function showProfileView(tabId){
+ const index=viewTabs.findIndex(tab=>tab.id===tabId);
+ if(index<0)return;
+ selectTab(index);
+ window.scrollTo(0,0);
 }
 viewTabs.forEach((tab,index)=>{
  tab.addEventListener('click',()=>selectTab(index));

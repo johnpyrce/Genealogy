@@ -318,6 +318,11 @@ class ProfileDataTests(unittest.TestCase):
         embedded = html.split("\nconst data=", 1)[1].split(";\n", 1)[0]
         self.assertNotIn("<", embedded)
         self.assertEqual(len(json.loads(embedded)["people"]), len(load_people()))
+        self.assertNotIn("desktop-profile", html)
+        desktop_html = render_html(payload, graph, desktop=True)
+        self.assertIn('<body class="desktop-profile">', desktop_html)
+        self.assertIn(".desktop-profile .graph-frame", desktop_html)
+        self.assertEqual(html.split("\nconst data=", 1)[1], desktop_html.split("\nconst data=", 1)[1])
 
     def test_template_has_all_lenses(self):
         template = TEMPLATE.read_text(encoding="utf-8")

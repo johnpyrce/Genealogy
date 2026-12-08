@@ -262,6 +262,23 @@ a surname-by-generation heat map shaded by the number of people, per-segment
 detail, and per-surname detail; clicking a segment, surname, or generation
 highlights it across all lenses.
 
+To build **Family Profile.app** for macOS, install a framework build of Python
+3.13 from python.org or Homebrew and run:
+
+```sh
+uv run --no-managed-python --python 3.13 --script apps/family-profile/setup.py py2app
+open "artifacts/desktop/Family Profile.app"
+```
+
+The app bundles Python, the registry snapshot, and the chart assets. It can
+run independently of the checkout and without internet access. Use the tabs
+across the top of the window to switch views.
+Press **⌘O** or use **File → Open GEDCOM…** to open one UTF-8 GEDCOM or select
+several to merge them. The window title shows the current files.
+**File → Open Bundled Family Tree** restores the registry snapshot.
+Rebuild the app to include registry edits. The built app contains the family
+records in that snapshot.
+
 The **Analytics** tab shows nine distributions and rankings from the same
 people and family records. Hover over a bar for its label. Click a bar or drag
 a rectangle across several marks to select their people. A family observation
@@ -279,8 +296,8 @@ or the full selection across tabs. CSV uses the People table columns. GEDCOM
 includes the exported people, their recorded facts and source references, and
 family links between exported people.
 
-The top of Family Profile shows people, families, and the range of recorded years. Expand **Data coverage** below those
-counts and select a row to select the people represented by its recorded values. GEDCOM profiles count
+The top of Family Profile shows people, families, and the range of recorded years. In the **Data Coverage** tab,
+select a row to select the people represented by its recorded values. GEDCOM profiles count
 event dates, places, and evidence directly from the export. For merged profiles,
 the basic counts describe the combined tree, and the source selector shows each
 input file's coverage. The year range uses written Gregorian years, including

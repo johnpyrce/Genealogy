@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import csv
+import os
 from pathlib import Path
+import sys
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = (
+    Path(os.environ["RESOURCEPATH"])
+    if getattr(sys, "frozen", None) == "macosx_app"
+    else Path(__file__).resolve().parents[2]
+)
 REGISTRIES = ROOT / "data" / "registries"
 PEOPLE_REGISTRY = REGISTRIES / "people.csv"
 FAMILY_REGISTRY = REGISTRIES / "families.csv"

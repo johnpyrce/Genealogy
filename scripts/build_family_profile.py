@@ -411,12 +411,15 @@ def gedcom_graph_data(
     return {"people": graph_people, "families": graph_families, "evidence": [], "sources": []}
 
 
-def render_html(payload: str, graph_html: str) -> str:
+def render_html(payload: str, graph_html: str, *, desktop: bool = False) -> str:
     """Embed the profile and both tree viewers in a self-contained page."""
     graph_payload = json.dumps(graph_html, ensure_ascii=False).replace("<", "\\u003c")
     template = TEMPLATE.read_text(encoding="utf-8")
     before, after = template.split("__PROFILE_DATA__", 1)
     before = before.replace("__FAMILY_SIDE_PANEL_CSS__", FAMILY_SIDE_PANEL_STYLE.read_text(encoding="utf-8"), 1)
+    desktop_style = TEMPLATE.with_name("family_profile_desktop.css").read_text(encoding="utf-8") if desktop else ""
+    before = before.replace("__PROFILE_DESKTOP_STYLE__", desktop_style, 1)
+    before = before.replace("__PROFILE_BODY_ATTRIBUTES__", ' class="desktop-profile"' if desktop else "", 1)
     after = after.replace("__CIRCULAR_TREE_JS__", TEMPLATE.with_name("circular_tree.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__GENERATION_LAYERS_JS__", LAYERS_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_COVERAGE_JS__", COVERAGE_SCRIPT.read_text(encoding="utf-8"), 1)
@@ -426,6 +429,31 @@ def render_html(payload: str, graph_html: str) -> str:
     stream_payload = json.dumps(stream, ensure_ascii=False).replace("<", "\\u003c")
     return (before.replace("__PROFILE_GRAPH__", graph_payload, 1)
             .replace("__PROFILE_STREAM__", stream_payload, 1) + payload + after)
+
+
+def build_profile_html(
+    inputs: list[Path], *, cytoscape_source: str | None = None, desktop: bool = False
+) -> str:
+    """Render the registry profile or a profile built from one or more GEDCOMs."""
+    source_name = None
+    if not inputs:
+        profile = build_data()
+        graph_data = registry_graph_data()
+    else:
+        source_name = ", ".join(path.name for path in inputs)
+        if len(inputs) == 1:
+            people, families, references, records = load_gedcom_profile(inputs[0])
+            sources = [(source_name, records)]
+        else:
+            people, families, references, sources = merge_gedcom_profiles(inputs)
+        profile = profile_data(people, families, references, source_name, sources)
+        graph_data = gedcom_graph_data(people, families, references)
+    graph = render_graph_html(
+        graph_data, embedded=True, source_name=source_name, shared_profile=True,
+        cytoscape_source=cytoscape_source,
+    )
+    payload = json.dumps(profile, ensure_ascii=False).replace("<", "\\u003c")
+    return render_html(payload, graph, desktop=desktop)
 
 
 def main() -> None:
@@ -444,24 +472,9 @@ def main() -> None:
     try:
         if output.exists() and any(output.samefile(path) for path in inputs if path.exists()):
             parser.error("--output must differ from every input GEDCOM")
-        if not inputs:
-            profile = build_data()
-            graph = render_graph_html(registry_graph_data(), embedded=True, shared_profile=True)
-        else:
-            source_name = ", ".join(path.name for path in inputs)
-            if len(inputs) == 1:
-                people, families, references, records = load_gedcom_profile(inputs[0])
-                sources = [(source_name, records)]
-            else:
-                people, families, references, sources = merge_gedcom_profiles(inputs)
-            profile = profile_data(people, families, references, source_name, sources)
-            graph = render_graph_html(
-                gedcom_graph_data(people, families, references), embedded=True, source_name=source_name,
-                shared_profile=True,
-            )
-        payload = json.dumps(profile, ensure_ascii=False).replace("<", "\\u003c")
+        html = build_profile_html(inputs)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(render_html(payload, graph), encoding="utf-8")
+        output.write_text(html, encoding="utf-8")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Wrote {output}")
