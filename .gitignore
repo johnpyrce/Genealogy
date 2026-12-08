@@ -24,3 +24,7 @@ genealogy-site/
 # Private visitor list and gateway tooling dependencies.
 data/email.csv
 website/access/node_modules/
+
+# The app link
+Family\ Profile.app
+
