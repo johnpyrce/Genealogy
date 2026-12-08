@@ -1,3 +1,16 @@
+function lineageParentIndex(families, peopleById) {
+ const parents = new Map();
+ for (const family of families) {
+  for (const child of family.children) {
+   if (!parents.has(child)) parents.set(child, new Set());
+   for (const parent of family.parents) {
+    if (parent !== child && peopleById.has(parent)) parents.get(child).add(parent);
+   }
+  }
+ }
+ return parents;
+}
+
 // The registry chart defines the named lineages. Without named segments,
 // give each recorded founding family one color, shared by its founders.
 function circularLineages(people, segments, families, parents) {

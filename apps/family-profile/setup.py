@@ -66,6 +66,7 @@ if __name__ == "__main__":
                 "family_profile_coverage.js",
                 "family_profile_desktop.css",
                 "family_profile_export.js",
+                "family_profile_geography.js",
                 "family_side_panel.css",
                 "generation_layers.js",
                 "surname_stream.html",
@@ -73,6 +74,7 @@ if __name__ == "__main__":
         ],
         options={"py2app": {
             "argv_emulation": False,
+            "no_chdir": True,
             "bdist_base": str(OUTPUT / "build"),
             "dist_dir": str(OUTPUT),
             "iconfile": str(icon),

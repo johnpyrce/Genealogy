@@ -77,10 +77,44 @@ button.coverage-row:hover { border-color:#b8c7c1; }
 .coverage-controls [hidden], .coverage-controls[hidden] { display:none; }
 .coverage-controls label { min-width:0; }
 .coverage-controls select { min-height:32px; max-width:100%; }
-.coverage-breakdown { width:min(580px, calc(100% - 32px)); overflow:auto; }
-.coverage-breakdown ol { padding-left:24px; }
-.coverage-breakdown li { margin-bottom:6px; overflow-wrap:anywhere; }
-.coverage-breakdown small { display:block; color:#526366; }
+.geography-trail { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+.geography-trail[hidden], #geography-map[hidden] { display:none; }
+.geography-trail button { cursor:pointer; }
+#geography-map { position:relative; height:clamp(280px, 48vw, 490px); }
+#geography-map .geography-tile {
+ position:absolute; overflow:hidden; border-radius:4px; background:var(--place-color);
+ box-shadow:inset 0 0 0 1px #43554d70;
+}
+#geography-map .geography-subdivisions {
+ position:absolute; inset:var(--region-header) var(--tile-inset) var(--tile-inset);
+}
+#geography-map .geography-tile-controls { display:flex; height:100%; align-items:flex-start; }
+#geography-map .geography-region > .geography-tile-controls {
+ height:var(--region-header); align-items:center; background:#ffffff70; font-size:12px;
+}
+#geography-map button {
+ display:flex; align-items:flex-start; min-width:0; gap:4px; overflow:hidden;
+ padding:4px 6px; border:0; background:transparent;
+ cursor:pointer; color:#24353a; text-align:left; line-height:1.15;
+}
+#geography-map .geography-select { flex:1; height:100%; }
+#geography-map .geography-place .geography-select { flex-direction:column; font-size:13px; }
+#geography-map .geography-region > .geography-tile-controls .geography-select { align-items:center; }
+#geography-map .geography-action { flex:0 1 24px; justify-content:center; align-items:center; align-self:start; padding-inline:2px; }
+#geography-map .geography-region > .geography-tile-controls .geography-action { height:100%; }
+#geography-map .geography-select:disabled { cursor:default; }
+#geography-map.has-selection .geography-select[aria-pressed="false"] { opacity:0.58; }
+#geography-map .geography-select[aria-pressed="mixed"] { box-shadow:inset 0 0 0 2px #55786c; }
+#geography-map .geography-select[aria-pressed="true"] { background:#ffffffae; box-shadow:inset 0 0 0 2px #2e5238; }
+#geography-map button strong { min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#geography-map button span { font-size:0.85em; }
+#geography-map button:focus-visible { outline-offset:-3px; }
+#geography-map button:hover { background:#ffffffa0; }
+#geography-details { width:min(580px, calc(100% - 32px)); overflow:auto; }
+#geography-events { padding-left:24px; }
+#geography-events li { margin-bottom:10px; overflow-wrap:anywhere; }
+#geography-events label { display:flex; align-items:center; gap:6px; color:inherit; font-size:inherit; }
+#geography-events span, #geography-events small { display:block; color:#526366; }
 #layers-generation-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px; }
 #layers-generation-list label { display:flex; align-items:center; gap:6px; min-height:28px; cursor:pointer; }
 .layers-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
@@ -106,6 +140,10 @@ button.coverage-row:hover { border-color:#b8c7c1; }
 #matrix th:last-child { width: clamp(30px, 7%, 52px); }
 #matrix th, #matrix td { padding: 0; }
 #matrix thead th { overflow-wrap: anywhere; }
+#matrix .generation-years {
+ display: block; color: #526366; font-size: 0.8em;
+ font-weight: normal; font-variant-numeric: tabular-nums; line-height: 1.2;
+}
 #matrix .compact-heading, .matrix-compact-note { display: none; }
 #matrix .cell {
  display: grid; place-items: center; width: 100%; min-height: 34px;
@@ -246,6 +284,7 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <button id="analytics-tab" type="button" role="tab" aria-selected="false" aria-controls="analytics-panel" tabindex="-1">Analytics</button>
 <button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">People</button>
 <button id="coverage-tab" type="button" role="tab" aria-selected="false" aria-controls="coverage-panel" tabindex="-1">Data Coverage</button>
+<button id="geography-tab" type="button" role="tab" aria-selected="false" aria-controls="geography-panel" tabindex="-1">Geography</button>
 <button id="stream-tab" type="button" role="tab" aria-selected="false" aria-controls="stream-panel" tabindex="-1">Surname stream</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
 <button id="circular-tab" type="button" role="tab" aria-selected="false" aria-controls="circular-panel" tabindex="-1">Circular tree</button>
@@ -296,7 +335,7 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 
 <section class="panel" aria-label="Surnames over time">
 <div class="panelhead"><h2>Lens 2 · Surnames over time</h2></div>
-<p class="sub" id="matrix-description">Each cell counts people with that surname in one generation. Darker cells show more people.<span class="matrix-compact-note"> U means no established generation.</span></p>
+<p class="sub" id="matrix-description">Each cell counts people with that surname in one generation. Darker cells show more people. Column dates span the recorded birth years.<span class="matrix-compact-note"> U means no established generation.</span></p>
 <div class="controls"><label>Find a surname<input id="search" type="search" placeholder="e.g. Gościński" autocomplete="off"></label><label>Show<select id="limit"><option value="12">12 largest groups</option><option value="24">24 largest groups</option><option value="all">All surname groups</option></select></label></div>
 <p class="scope" id="scope" aria-live="polite"></p>
 <div class="legend heat-key" id="heat-key"></div>
@@ -307,7 +346,7 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <div class="panelhead"><h2 id="lineage-title">Lens 3 · Lineage</h2></div>
 <p class="sub" id="lineage-description">A lineage segment starts with a father who heads a family marked as main line in the records and has no recorded parents in that main line. It follows the recorded main-line links and includes partners and children.</p>
 <p class="sub" data-registry-only><strong>Lineage groups people by family links.</strong> The surname views group people by name. A segment can include several surnames, and a surname can appear in several segments.</p>
-<p class="sub" data-registry-only>The bars share the same generation positions and scale to the highest count in each row. Hover or tap a bar for its generation and count.</p>
+<p class="sub">Bars show people per generation and scale to the highest count in each row. Hover or tap a bar for its generation and count.</p>
 <div class="chart lenswrap" id="lens3"></div>
 </section>
 
@@ -378,20 +417,27 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
   <p class="sub" id="coverage-source"></p>
   <div class="coverage-controls">
    <label id="coverage-source-control" hidden>Coverage source<select id="coverage-source-picker"></select></label>
-   <label id="coverage-place-control" hidden>Browse recorded places<select id="coverage-place-picker"></select></label>
   </div>
+  <p class="scope"><strong id="coverage-place-count"></strong> distinct geographical locations</p>
   <div id="coverage-groups"></div>
  </section>
- <dialog class="layers-dialog coverage-breakdown" id="coverage-breakdown" aria-labelledby="coverage-breakdown-title">
+</div>
+<div id="geography-panel" role="tabpanel" aria-labelledby="geography-tab" tabindex="0" hidden>
+ <section class="panel">
+  <h2>Geography</h2>
+  <p class="sub">Tile size is based on the number of recorded events at that location. Region totals include events in their subdivisions. In Replace mode, click a tile to select its people across charts and click it again to clear. Use ↗ to zoom into a region or ⋯ to view and select individual events.</p>
+  <nav id="geography-trail" class="geography-trail" aria-label="Place hierarchy"></nav>
+  <p class="scope" id="geography-summary" role="status"></p>
+  <div id="geography-map" role="group" aria-label="Recorded locations treemap"></div>
+ </section>
+ <dialog class="layers-dialog" id="geography-details" aria-labelledby="geography-detail-title">
   <div class="layers-dialog-heading">
-   <h3 id="coverage-breakdown-title"></h3>
+   <h3 id="geography-detail-title"></h3>
    <form method="dialog"><button type="submit">Close</button></form>
   </div>
-  <div class="coverage-controls" id="coverage-status-control">
-   <label>Show<select id="coverage-status"><option value="recorded">Recorded</option><option value="unrecorded">Unrecorded</option></select></label>
-  </div>
-  <p class="scope" id="coverage-breakdown-count" role="status"></p>
-  <ol id="coverage-breakdown-records"></ol>
+  <p class="scope" id="geography-detail-count"></p>
+  <ol id="geography-events"></ol>
+  <button id="geography-select-events" class="clear" type="button" disabled>Select people from checked events</button>
  </dialog>
 </div>
 <div id="graph-panel" role="tabpanel" aria-labelledby="graph-tab" hidden>
@@ -462,9 +508,11 @@ const el=id=>document.getElementById(id);
 __CIRCULAR_TREE_JS__
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
+__PROFILE_GEOGRAPHY_JS__
 __PROFILE_EXPORT_JS__
 __PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data,pickPeople);
+const updateGeographySelection=renderProfileGeography(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
 const treeSection=el('layers-panel').firstElementChild;
 let treeViewer=null;
@@ -572,41 +620,62 @@ if(fromGedcom){
  el('source').textContent='GEDCOM source · '+data.gedcom;
  el('source').hidden=false;
  el('intro').textContent='Explore recorded parents and children, generation counts, and surnames in this GEDCOM. Select a surname or generation to highlight its people and families.';
- el('lineage-title').textContent='Lens 3 · Recorded families';
- el('lineage-description').textContent='Each GEDCOM family record lists its recorded parents or partners and children. Project branch roles are unavailable for this source.';
- el('surname-description').textContent='Select a surname to highlight its people across the profile.';
+ el('lineage-title').textContent='Lens 3 · Recorded lineages';
+ el('lineage-description').textContent='Each row shows a founding family and its recorded descendants, using the same lineages as Circular tree. People can appear in more than one lineage.';
+ el('surname-description').textContent='See where each recorded surname appears across generations and lineages. Select a surname to highlight its people across the profile.';
  const differences=data.people.filter(person=>person.merge_note);
  el('gedcom-differences').hidden=!differences.length;
  el('gedcom-difference-list').innerHTML=differences.map(person=>
   `<li><strong>${esc([person.first,person.surname].filter(Boolean).join(' ')||'Name unknown')}</strong>
    · ${esc(person.merge_note)}<br><span class="muted">${esc(person.reference)}</span></li>`).join('');
 }
+const overviewGeneration=person=>fromGedcom?person.component_generation:person.generation;
+const overviewGroups=fromGedcom?recordedLineages():data.segments.map(segment=>({
+ ...segment,color:segColor(segment.index),ids:data.people.filter(p=>p.segment===segment.index).map(p=>p.id),
+}));
+const segMembers=overviewGroups.map(group=>new Set(group.ids));
+
+function recordedLineages(){
+ const byId=new Map(data.people.map(person=>[person.id,person]));
+ const parents=lineageParentIndex(data.families, byId);
+ const {origins,labels,colors}=circularLineages(data.people,[],data.families,parents);
+ const members=new Map([...labels.keys()].map(key=>[key,[]]));
+ for(const [id,lineages] of origins){
+  for(const key of lineages)members.get(key).push(id);
+ }
+ return [...labels].filter(([key])=>members.get(key).length).map(([key,founders],index)=>{
+  const people=founders.map(id=>byId.get(id));
+  const label=people.map(person=>[person.first,person.surname].filter(Boolean).join(' ')||'Name unknown').join(' & ');
+  const group=[...new Set(people.map(person=>person.group))].join(' / ');
+  return{index,label,group,color:colors.get(key),members:members.get(key).length,ids:members.get(key)};
+ });
+}
+
 const years=data.coverage.years;
 const dateRange=!years?'Unknown':years[0]===years[1]?years[0]:years.join('–');
 el('stats').innerHTML=[
  [S.people,'people recorded'],[S.families,'families'],
  [dateRange,'recorded year range'],[S.generations,'generations'],[S.groups,'surname groups'],
- ...(fromGedcom?[]:[[data.segments.length,'main-line segments']]),[S.people ? Math.round(100 * S.dated / S.people) + '%' : '—','with a recorded birth year']
+ [overviewGroups.length,fromGedcom?'recorded lineages':'main-line segments'],[S.people ? Math.round(100 * S.dated / S.people) + '%' : '—','with a recorded birth year']
 ].map(([v,l])=>`<div class="stat"><strong>${v}</strong><span>${l}</span></div>`).join('');
-const segMembers=data.segments.map(()=>new Set());
 const genMembers=new Array(S.generations+1).fill(null).map(()=>new Set());
 for(const p of data.people){
- if(p.segment!==null)segMembers[p.segment].add(p.id);
  genMembers[p.generation].add(p.id);
 }
+const generationColumns=[...Array.from({length:S.generations},(_,i)=>i+1),0];
+const generationStats=new Map(generationColumns.map(g=>{
+ const people=data.people.filter(p=>p.generation===g);
+ const dated=people.filter(p=>p.birth!==null);
+ const births=dated.map(p=>p.birth);
+ const earliest=Math.min(...births), latest=Math.max(...births);
+ const years=births.length?(earliest===latest?String(earliest):`${earliest}–${latest}`):'';
+ const bands=[{kind:'dated',members:dated},{kind:'unknown',members:people.filter(p=>p.birth===null)}];
+ return [g,{g,total:people.length,dated:dated.length,years,bands}];
+}));
 /* Lens 1: people per generation */
 const updateGenerationBars=(()=>{
  const chart=el('genbars');
- const gens=[...Array.from({length:S.generations},(_,i)=>i+1),0];
- const statsByGen=gens.map(g=>{
-  const ps=data.people.filter(p=>p.generation===g);
-  const dated=ps.filter(p=>p.birth!==null);
-  const births=dated.map(p=>p.birth);
-  const earliest=Math.min(...births), latest=Math.max(...births);
-  const years=births.length?(earliest===latest?String(earliest):`${earliest}–${latest}`):'';
-  const bands=[{kind:'dated',members:dated},{kind:'unknown',members:ps.filter(p=>p.birth===null)}];
-  return{g,total:ps.length,dated:dated.length,years,bands};
- });
+ const statsByGen=[...generationStats.values()];
  const bw=56,gap=14,left=24,top=24;
  const maxT=Math.max(1,...statsByGen.map(s=>s.total));
  const H=196,W=left+statsByGen.length*(bw+gap)+10;
@@ -700,10 +769,12 @@ function renderMatrix(){
  const matching=names.filter(g=>normalize(g).includes(q)||data.people.some(p=>p.group===g&&normalize(p.surname).includes(q)));
  const visible=matching.slice(0,el('limit').value==='all'?undefined:Number(el('limit').value));
  el('scope').textContent=`Showing ${visible.length} of ${matching.length} matching groups · ${visible.reduce((s,g)=>s+groups[g].total,0)} of ${S.people} people`;
- const cols=[...Array.from({length:S.generations},(_,i)=>i+1),0];
+ const cols=generationColumns;
  const headings=cols.map(g=>{
-  const label=g===0?'No established generation':`Generation ${g}`;
-  return `<th scope="col" title="${label}" aria-label="${label}"><span class="wide-heading">${g===0?'Unaligned':`Gen ${g}`}</span><span class="compact-heading">${g===0?'U':g}</span></th>`;
+  const years=generationStats.get(g).years;
+  const label=g===0?'No established generation':`Generation ${g} · ${years?`Recorded birth years ${years}`:'No recorded birth years'}`;
+  const dateLabel=g===0?'':`<span class="generation-years">${years.replace('–','–<wbr>')||'—'}</span>`;
+  return `<th scope="col" title="${label}" aria-label="${label}"><span class="wide-heading">${g===0?'Unaligned':`Gen ${g}`}</span><span class="compact-heading">${g===0?'U':g}</span>${dateLabel}</th>`;
  }).join('');
  el('matrix').innerHTML=`<table><thead><tr><th scope="col">Surname group</th>${headings}<th scope="col">Total</th></tr></thead><tbody>${visible.map(g=>{
   const c=groups[g];
@@ -729,53 +800,45 @@ renderMatrix();
 /* Lens 3: lineage segments table */
 (function(){
  const byId=new Map(data.people.map(p=>[p.id,p]));
- if(fromGedcom){
-  const names=ids=>ids.map(id=>{
-   const p=byId.get(id);
-   return esc(`${p.first} ${p.surname}`.trim()||'Name unknown');
-  }).join(', ')||'—';
-  const rows=data.families.map(f=>{
-   const members=[...f.parents,...f.children].join(' ');
-   return `<tr data-members="${members}" ${members?`data-brush-ids="${members}"`:''}>
-    <th scope="row"><button type="button" class="surname" data-chart-label="Family ${esc(f.reference)}">${esc(f.reference)}</button></th><td>${names(f.parents)}</td><td>${names(f.children)}</td></tr>`;
-  }).join('');
-  el('lens3').innerHTML=rows?`<table class="ltab"><thead><tr><th>Record</th><th>Parents or partners</th><th>Children</th></tr></thead><tbody>${rows}</tbody></table>`:
-   '<p class="muted">No family records in this GEDCOM.</p>';
-  el('lens3').querySelectorAll('tr[data-brush-ids]').forEach(row=>row.addEventListener('click',()=>
-   pickPeople(markIds(row),row.querySelector('button').dataset.chartLabel)));
+ if(!overviewGroups.length){
+  el('lens3').textContent=fromGedcom?'No founding lineages with established generations in this GEDCOM.':'No recorded main-line segments.';
   return;
  }
- const rows=data.segments.map(s=>{
+ const generationCount=data.people.reduce((max,person)=>Math.max(max,overviewGeneration(person)),0);
+ const rows=overviewGroups.map(s=>{
   const memberIds=[...segMembers[s.index]];
   const dated=memberIds.filter(id=>byId.get(id).birth!==null).length;
   const genCount={};
-  for(const id of memberIds)genCount[byId.get(id).generation]=(genCount[byId.get(id).generation]||0)+1;
+  for(const id of memberIds){
+   const generation=overviewGeneration(byId.get(id));
+   if(generation)(genCount[generation]??=[]).push(id);
+  }
   const surnames=Object.create(null);
   for(const id of memberIds)surnames[byId.get(id).group]=(surnames[byId.get(id).group]||0)+1;
   const topSur=Object.entries(surnames).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g,n])=>`${esc(g)} ×${n}`).join(', ');
   return{...s,dated,genCount,topSur};
  });
  function spark(r){
-  if(!r.min_generation)return'<span class="muted">No established generation</span>';
-  const peak=Math.max(1,...Object.values(r.genCount));
-  const width=S.generations*15,height=30;
-  const bars=Array.from({length:S.generations},(_,i)=>{
-   const count=r.genCount[i+1]||0;
+  if(!Object.keys(r.genCount).length)return'<span class="muted">No established generation</span>';
+  const peak=Math.max(...Object.values(r.genCount).map(ids=>ids.length));
+  const width=generationCount*15,height=30;
+  const bars=Array.from({length:generationCount},(_,i)=>{
+   const ids=r.genCount[i+1]||[];
+   const count=ids.length;
    if(!count)return '';
    const h=count/peak*(height-4);
    const label=`Generation ${i+1} · ${count} ${count===1?'person':'people'}`;
-   const ids=[...segMembers[r.index]].filter(id=>byId.get(id).generation===i+1);
    return `<g data-chart-label="${label}" data-brush-ids="${ids.join(' ')}" role="button" aria-label="${label}" tabindex="0">
-    <rect x="${i*15+1}" y="${height-2-h}" width="12" height="${h}" fill="${segColor(r.index)}"/>
+    <rect x="${i*15+1}" y="${height-2-h}" width="12" height="${h}" fill="${r.color}"/>
     <rect class="bar-hit" x="${i*15}" y="0" width="15" height="${height}" fill="transparent"/>
    </g>`;
   }).join('');
-  return `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="People per generation in this segment">
+  return `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="People per generation in this ${fromGedcom?'lineage':'segment'}">
    <line x1="0" x2="${width}" y1="${height-2}" y2="${height-2}" stroke="#b8c7c1"/>${bars}</svg>`;
  }
- el('lens3').innerHTML=`<table class="ltab segment-table"><thead><tr><th scope="col">Segment</th><th scope="col">People</th><th scope="col">Top surnames in segment</th><th scope="col">Profile by generation</th></tr></thead><tbody>${rows.map(r=>`
+ el('lens3').innerHTML=`<table class="ltab segment-table"><thead><tr><th scope="col">${fromGedcom?'Founding family':'Segment'}</th><th scope="col">People</th><th scope="col">Top surnames</th><th scope="col">Profile by generation</th></tr></thead><tbody>${rows.map(r=>`
  <tr class="focusable segltr" data-seg="${r.index}">
-  <th scope="row"><button type="button" class="surname" data-brush-ids="${[...segMembers[r.index]].join(' ')}"><span class="swatch" style="background:${segColor(r.index)}"></span>${esc(r.group)}
+  <th scope="row"><button type="button" class="surname" data-brush-ids="${[...segMembers[r.index]].join(' ')}"><span class="swatch" style="background:${r.color}"></span>${esc(r.group)}
    <span class="segment-start">${esc(r.label)}</span></button></th>
   <td>${r.members}<div class="muted">${r.dated} dated</div></td>
   <td>${r.topSur}</td>
@@ -794,12 +857,12 @@ renderMatrix();
   const c=groups[g];
   const gens=[...c.ids].map(id=>byId.get(id).generation).filter(x=>x>0);
   const span=gens.length?`${Math.min(...gens)}–${Math.max(...gens)}`:'—';
-  const segs={};
-  for(const id of c.ids){const p=byId.get(id);if(p.segment!==null)segs[p.segment]=(segs[p.segment]||0)+1;}
-  const segmentCounts=Object.entries(segs).sort((a,b)=>b[1]-a[1]);
+  const segmentCounts=overviewGroups.map((segment,index)=>[
+   index,segment.ids.reduce((count,id)=>count+Number(c.ids.has(id)),0),
+  ]).filter(([,count])=>count).sort((a,b)=>b[1]-a[1]);
   const segments=segmentCounts.slice(0,4).map(([index,count])=>{
-   const segment=data.segments[Number(index)];
-   return `<span class="segment-entry"><span class="swatch" aria-hidden="true" style="background:${segColor(segment.index)}"></span>${esc(segment.group)} ×${count}</span>`;
+   const segment=overviewGroups[Number(index)];
+   return `<span class="segment-entry"><span class="swatch" aria-hidden="true" style="background:${segment.color}"></span>${esc(segment.group)} ×${count}</span>`;
   }).join('')+(segmentCounts.length>4?`<span class="muted">+${segmentCounts.length-4} more</span>`:'');
   const variants=[...new Set([...c.ids].map(id=>byId.get(id).surname).filter(Boolean))].sort();
   const varText=variants.slice(0,3).map(esc).join(', ')+(variants.length>3?` +${variants.length-3}`:'');
@@ -810,12 +873,12 @@ renderMatrix();
    <th scope="row"><button class="surname" type="button">${esc(g)}</button></th>
    <td>${c.total}</td>
    <td>${span}</td>
-   ${fromGedcom?'':`<td>${segments||'—'}</td>`}
+   <td>${segments||'—'}</td>
    <td class="variants">${varText||'—'}</td>
    ${fromGedcom?'':`<td>${role}</td>`}
   </tr>`};
  }).sort((a,b)=>b.total-a.total||a.g.localeCompare(b.g,'pl')).map(r=>r.html).join('');
- el('lens4').innerHTML=`<table class="ltab surname-table"><thead><tr><th scope="col">Surname group</th><th scope="col" class="people-column">People</th><th scope="col" class="generation-column">Generation span</th>${fromGedcom?'':'<th scope="col">Lineage segments</th>'}<th scope="col">Recorded spellings</th>${fromGedcom?'':'<th scope="col" class="role-column">Role</th>'}</tr></thead><tbody>${rowlist}</tbody></table>`;
+ el('lens4').innerHTML=`<table class="ltab surname-table"><thead><tr><th scope="col">Surname group</th><th scope="col" class="people-column">People</th><th scope="col" class="generation-column">Generation span</th><th scope="col">${fromGedcom?'Recorded lineages':'Lineage segments'}</th><th scope="col">Recorded spellings</th>${fromGedcom?'':'<th scope="col" class="role-column">Role</th>'}</tr></thead><tbody>${rowlist}</tbody></table>`;
  el('lens4').querySelectorAll('tr[data-group]').forEach(tr=>tr.addEventListener('click',()=>setFocus('surname',tr.dataset.group)));
 })();
 /* Cross-lens focus */
@@ -889,28 +952,30 @@ function applyFocus(){
   tr.querySelector('button').setAttribute('aria-pressed',String(Boolean(set&&[...segMembers[Number(tr.dataset.seg)]].every(id=>set.has(id)))));
   tr.classList.toggle('dim',!!focus&&!hasFocusedMember(segMembers[Number(tr.dataset.seg)],set));
  });
- el('lens3').querySelectorAll('tr[data-members]').forEach(tr=>{
-  tr.classList.toggle('dim',!!set&&!tr.dataset.members.split(' ').some(id=>set.has(Number(id))));
- });
  el('lens4').querySelectorAll('tr[data-group]').forEach(tr=>{
   const c=groups[tr.dataset.group];
   tr.classList.toggle('dim',!!set&&![...c.ids].some(id=>set.has(id)));
  });
  el('lens3').querySelectorAll('g[data-brush-ids]').forEach(mark=>mark.classList.toggle('dim',!hasFocusedMember(markIds(mark),set)));
  updateAnalyticsSelection(set,focus?.fromNames,selectionMode);
+ updateGeographySelection(set);
  treeViewer?.updateSelection(set);
  publishGraphSelection(set);
  if(activeChartBar?.isConnected&&!activeChartBar.closest('[hidden]'))showChartLabel(activeChartBar);
 }
 function setFocus(kind,value){
  const ids=kind==='segment'?segMembers[value]:kind==='surname'?groups[value].ids:genMembers[value];
- const label=kind==='segment'?data.segments[value].label:kind==='surname'?value:value===0?'Unaligned':`Generation ${value}`;
+ const label=kind==='segment'?overviewGroups[value].label:kind==='surname'?value:value===0?'Unaligned':`Generation ${value}`;
  pickPeople(ids,label);
 }
-function pickPeople(ids,label,{mode=selectionMode,fromNames=false}={}){
+function pickPeople(ids,label,{mode=selectionMode,fromNames=false,toggle=false}={}){
  if(ids===null){clearFocus();return;}
  if(!ids.size)return;
  const prior=focusSet();
+ if(toggle&&mode==='replace'&&prior?.size===ids.size&&[...ids].every(id=>prior.has(id))){
+  clearFocus();
+  return;
+ }
  focus={ids:combineProfileSelection(prior,ids,mode),label:prior===null||mode==='replace'?label:'',fromNames};
  focusBar.hidden=false;
  applyFocus();

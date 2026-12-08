@@ -23,6 +23,7 @@ from scripts.build_cytoscape_genealogy_graph import (
 )
 from scripts.build_generation_overview import generation_layout
 from scripts.family_profile_coverage import build_coverage
+from scripts.family_profile_geography import build_geography
 from scripts.family_profile_export import build_export_facts
 from scripts.import_gedcom import Node, incoming_person, parse_gedcom, parse_records
 from scripts.lib.genealogy_data import FAMILY_REGISTRY, ROOT, load_people, load_person_source_evidence, load_registry_csv
@@ -341,9 +342,11 @@ def profile_data(
     ]
     person_facts, family_facts = build_export_facts(people, out_families, coverage_sources)
 
+    coverage = build_coverage(people, families, coverage_sources)
     return {
         "gedcom": source_name,
-        "coverage": build_coverage(people, families, coverage_sources),
+        "coverage": coverage,
+        "geography": build_geography(coverage["sources"]),
         "people": out_people,
         "segments": segments,
         "families": out_families,
@@ -423,6 +426,7 @@ def render_html(payload: str, graph_html: str, *, desktop: bool = False) -> str:
     after = after.replace("__CIRCULAR_TREE_JS__", TEMPLATE.with_name("circular_tree.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__GENERATION_LAYERS_JS__", LAYERS_SCRIPT.read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_COVERAGE_JS__", COVERAGE_SCRIPT.read_text(encoding="utf-8"), 1)
+    after = after.replace("__PROFILE_GEOGRAPHY_JS__", TEMPLATE.with_name("family_profile_geography.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_EXPORT_JS__", TEMPLATE.with_name("family_profile_export.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_ANALYTICS_JS__", ANALYTICS_SCRIPT.read_text(encoding="utf-8"), 1)
     stream = STREAM_TEMPLATE.read_text(encoding="utf-8").replace("__STREAM_DATA__", "null")

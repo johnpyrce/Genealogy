@@ -1,5 +1,6 @@
 """Show Family Profile in a native macOS window."""
 
+import argparse
 from pathlib import Path
 from threading import Lock, Thread
 
@@ -21,14 +22,26 @@ def show_error(message: str, error: Exception) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(prog="Family Profile", description="Open or merge GEDCOM files in Family Profile.")
+    parser.add_argument("files", metavar="GEDCOM", nargs="*", type=Path, help="UTF-8 GEDCOM files to open at launch")
+    args = parser.parse_args()
+
+    def load_profile(files: list[str | Path]) -> tuple[str, str]:
+        inputs = list(dict.fromkeys(Path(file).expanduser().resolve() for file in files))
+        title = ", ".join(path.name for path in inputs) if inputs else BUNDLED_TREE
+        return title, build_profile_html(inputs, cytoscape_source=cytoscape, desktop=True)
+
     try:
         cytoscape = (ROOT / "cytoscape.min.js").read_text(encoding="utf-8")
-        html = build_profile_html([], cytoscape_source=cytoscape, desktop=True)
+        registry_title, registry_html = load_profile([])
+        title, html = load_profile(args.files) if args.files else (registry_title, registry_html)
     except (OSError, ValueError) as error:
+        if args.files:
+            parser.exit(1, f"{parser.prog}: {error}\n")
         show_error("Could not start Family Profile", error)
         return
 
-    window = webview.create_window(BUNDLED_TREE, html=html, width=1300, height=900, min_size=(720, 530))
+    window = webview.create_window(title, html=html, width=1300, height=900, min_size=(720, 530))
     file_action = Lock()
     chrome = None
 
@@ -50,9 +63,8 @@ def main() -> None:
             )
             if not files:
                 return
-            inputs = list(dict.fromkeys(Path(file).resolve() for file in files))
-            profile = build_profile_html(inputs, cytoscape_source=cytoscape, desktop=True)
-            window.title = ", ".join(path.name for path in inputs)
+            title, profile = load_profile(files)
+            window.title = title
             window.load_html(profile)
         except (OSError, ValueError) as error:
             AppHelper.callAfter(show_error, "Could not open the selected GEDCOM files", error)
@@ -61,8 +73,8 @@ def main() -> None:
 
     def open_registry() -> None:
         with file_action:
-            window.title = BUNDLED_TREE
-            window.load_html(html)
+            window.title = registry_title
+            window.load_html(registry_html)
 
     def profile_loaded() -> None:
         AppHelper.callAfter(mount_chrome)

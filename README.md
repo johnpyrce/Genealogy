@@ -279,6 +279,20 @@ several to merge them. The window title shows the current files.
 Rebuild the app to include registry edits. The built app contains the family
 records in that snapshot.
 
+Pass one or more GEDCOM paths at launch to open them together in a new window.
+Use absolute GEDCOM paths with macOS `open`.
+
+```sh
+open -n -a "$PWD/artifacts/desktop/Family Profile.app" --args /path/to/first.ged /path/to/second.ged
+```
+
+You can also run the bundle executable directly. Relative GEDCOM paths are
+resolved from your working directory.
+
+```sh
+"artifacts/desktop/Family Profile.app/Contents/MacOS/Family Profile" path/to/tree.ged
+```
+
 The **Analytics** tab shows nine distributions and rankings from the same
 people and family records. Hover over a bar for its label. Click a bar or drag
 a rectangle across several marks to select their people. A family observation
@@ -302,6 +316,14 @@ event dates, places, and evidence directly from the export. For merged profiles,
 the basic counts describe the combined tree, and the source selector shows each
 input file's coverage. The year range uses written Gregorian years, including
 written endpoints of date ranges.
+
+**Data Coverage** shows the distinct location count for the selected source.
+**Geography** nests subdivisions inside their regions in a treemap of event
+places from all open GEDCOMs. Tile size reflects the number of events, including
+subdivisions for regional tiles. Select a tile to highlight its people across
+charts. Use ↗ to zoom in or ⋯ to view events, original place text, and select
+people from specific events.
+Place variants share a tile where the recorded hierarchy identifies one match.
 
 The **Relationship Graph** tab uses the same source and offers both People and
 Families views. Hover over a person to highlight their family. Select a person
@@ -353,8 +375,10 @@ and person details.
 The script opens `artifacts/interactive/tree_family_profile.html`. Pass
 `--output` to choose another destination. The builder reads people and
 relationships directly from the GEDCOM and leaves the registries untouched.
-The GEDCOM profile displays recorded parents, partners, and children alongside
-generation and surname views. Branch roles are unavailable in this mode.
+The GEDCOM Overview charts the same founding families and recorded descendants
+as Circular tree. Its Surnames table shows where surnames appear in those
+lineages. Use Relationship Graph for individual family records. Project branch
+roles are available in the registry view.
 
 To generate the HTML without opening a browser, run
 `uv run python -m scripts.build_family_profile` with the same input and output options.

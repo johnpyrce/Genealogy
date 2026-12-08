@@ -104,6 +104,31 @@ class SegmentComputationTests(unittest.TestCase):
 
 
 class ProfileDataTests(unittest.TestCase):
+    def test_geography_combines_unique_variants_and_keeps_conflicting_counties(self):
+        text = GEDCOM.replace("2 DATE 1900", """2 DATE 1900
+2 PLAC Justice, , Illinois
+1 RESI
+2 PLAC Justice, Cook, Illinois, United States
+2 PLAC JUSTICE, COOK, ILLINOIS, United States of America
+1 RESI
+2 PLAC Naperville, DuPage, Illinois, United States
+1 RESI
+2 PLAC Naperville, Will, Illinois, United States
+1 RESI
+2 PLAC Naperville, Illinois, United States""")
+        with TemporaryDirectory() as directory:
+            gedcom = Path(directory) / "places.ged"
+            gedcom.write_text(text, encoding="utf-8")
+            geography = build_data(gedcom)["geography"]
+        self.assertEqual(geography["source_counts"], [4])
+        places = {tuple(place["path"]): place["entries"] for place in geography["places"]}
+        justice = places["United States", "Illinois", "Cook", "Justice"]
+        self.assertEqual(len(justice), 2)
+        self.assertEqual(sum(len(variants) for _, _, variants in justice), 3)
+        self.assertIn(("United States", "Illinois", "Naperville"), places)
+        self.assertIn(("United States", "Illinois", "DuPage", "Naperville"), places)
+        self.assertIn(("United States", "Illinois", "Will", "Naperville"), places)
+
     def test_coverage_retains_gedcom_details_and_counts_at_the_right_grain(self):
         text = GEDCOM.replace("2 DATE 1900", """2 DATE BET 1898 AND 1901
 2 PLAC Muszyna, Polska

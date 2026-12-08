@@ -249,15 +249,7 @@ function initGenerationLayers(data, onPick) {
  const components = new Map();
  const byId = new Map(data.people.map(p => [p.id, p]));
  const ancestorToggle = document.getElementById('layers-ancestors');
- const parentIndex = new Map();
- for (const family of data.families) {
-  for (const child of family.children) {
-   if (!parentIndex.has(child)) parentIndex.set(child, new Set());
-   for (const parent of family.parents) {
-    if (parent !== child && byId.has(parent)) parentIndex.get(child).add(parent);
-   }
-  }
- }
+ const parentIndex = lineageParentIndex(data.families, byId);
  const {origins, founders, colors: lineageColors, labels: lineageLabels} = circularLineages(data.people, data.segments, data.families, parentIndex);
  const instructions = document.getElementById('layers-instructions');
  const layerInstructions = instructions.textContent;

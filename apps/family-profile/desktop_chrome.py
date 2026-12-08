@@ -15,6 +15,7 @@ VIEWS = (
     ("People", "names-tab"),
     ("Analytics", "analytics-tab"),
     ("Data Coverage", "coverage-tab"),
+    ("Geography", "geography-tab"),
     ("Relationship Graph", "graph-tab"),
     ("Circular Tree", "circular-tab"),
     ("Generation Layers", "layers-tab"),
