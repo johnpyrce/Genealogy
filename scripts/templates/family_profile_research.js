@@ -1,4 +1,4 @@
-function renderProfileResearch({entries, suggestions}, imported) {
+function renderProfileResearch({entries, suggestions}, imported, people) {
  const body = document.getElementById('source-types');
  document.getElementById('source-counting').textContent = imported
   ? 'Counts include source records and distinct inline citation titles in each GEDCOM. Types are estimated from titles. A source counts as cited when a person or family record references it.'
@@ -8,6 +8,7 @@ function renderProfileResearch({entries, suggestions}, imported) {
   if (!groups.has(entry.kind)) groups.set(entry.kind, []);
   groups.get(entry.kind).push(entry);
  }
+ renderSourceUsage(people, groups);
  if (!groups.size) body.insertRow().insertCell().textContent = 'No sources found in this profile.';
  for (const [kind, sources] of [...groups].sort((a, b) =>
   b[1].length - a[1].length || a[0].localeCompare(b[0]))) {
@@ -37,6 +38,92 @@ function renderProfileResearch({entries, suggestions}, imported) {
   list.append(item);
  }
  if (!suggestions.length) list.replaceWith(document.createTextNode('No additional leads identified from the available data.'));
+}
+
+function renderSourceUsage(people, groups) {
+ const table = document.getElementById('source-usage');
+ const kinds = [...groups.keys()].sort();
+ if (!kinds.length) {
+  table.createTBody().insertRow().insertCell().textContent = 'No source types recorded in this profile.';
+  return;
+ }
+ const byKind = kinds.map(kind => {
+  const heading = document.createElement('th');
+  heading.scope = 'col';
+  heading.textContent = kind;
+  table.tHead.rows[0].append(heading);
+  const byPerson = new Map();
+  for (const source of groups.get(kind)) {
+   for (const id of source.people) {
+    if (!byPerson.has(id)) byPerson.set(id, []);
+    byPerson.get(id).push(source);
+   }
+  }
+  return byPerson;
+ });
+ const generations = new Map();
+ for (const person of people) {
+  if (!generations.has(person.generation)) generations.set(person.generation, []);
+  generations.get(person.generation).push(person);
+ }
+ const names = new Intl.Collator('pl');
+ for (const generation of [...generations.keys()].sort((a, b) => (a || Infinity) - (b || Infinity))) {
+  const members = generations.get(generation);
+  members.sort((a, b) => names.compare(a.surname, b.surname) || names.compare(a.first, b.first) || a.id - b.id);
+  const row = table.createTBody().insertRow();
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.textContent = generation ? `Generation ${generation}` : 'Unaligned';
+  const details = table.createTBody();
+  details.id = `usage-members-${generation || 'unaligned'}`;
+  details.hidden = true;
+  toggle.setAttribute('aria-controls', details.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  rowHeading(row).append(toggle);
+  for (const byPerson of byKind) {
+   const covered = members.filter(person => byPerson.has(person.id)).length;
+   const cell = row.insertCell();
+   cell.textContent = `${covered} of ${members.length}`;
+   cell.style.setProperty('--usage', covered / members.length * 0.48);
+  }
+  toggle.addEventListener('click', () => {
+   if (!details.rows.length) {
+    for (const person of members) {
+     const individual = details.insertRow();
+     individual.className = 'individual';
+     const name = [person.first, person.surname].filter(Boolean).join(' ') || 'Name unknown';
+     rowHeading(individual).textContent = `${name} · #${person.id}`;
+     for (const byPerson of byKind) {
+      const cell = individual.insertCell();
+      const sources = byPerson.get(person.id);
+      if (!sources) {
+       cell.textContent = '0';
+       continue;
+      }
+      cell.style.setProperty('--usage', '0.25');
+      const disclosure = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = `${sources.length} source${sources.length === 1 ? '' : 's'}`;
+      disclosure.append(summary);
+      for (const source of sources) {
+       const title = document.createElement('p');
+       title.textContent = `${source.title} · ${source.reference}`;
+       disclosure.append(title);
+      }
+      cell.append(disclosure);
+     }
+    }
+   }
+   details.hidden = !details.hidden;
+   toggle.setAttribute('aria-expanded', String(!details.hidden));
+  });
+ }
+ function rowHeading(row) {
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  row.append(heading);
+  return heading;
+ }
 }
 
 function renderProfileGaps(data, openPeople) {

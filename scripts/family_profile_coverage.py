@@ -322,23 +322,24 @@ def gedcom_coverage(label: str, records: list[Node], people_ids: dict[str, int])
             "groups": [*groups, dates, places, *evidence_groups, event_evidence, *extra_groups]}, years
 
 
-def build_coverage(people: list[dict], families: list[tuple],
-                   sources: list[tuple[str, list[Node]]] | None) -> dict:
-    if sources:
-        reports = []
-        for label, records in sources:
-            references = {}
-            for person in people:
-                for reference in person.get("reference", "").split("; "):
-                    references[reference] = person["id"]
-            ids = {}
-            for record in records:
-                if record.tag != "INDI":
-                    continue
+def profile_source_records(people, sources):
+    references = {reference: person["id"] for person in people
+                  for reference in person.get("reference", "").split("; ")}
+    for label, records in sources:
+        ids = {}
+        for record in records:
+            if record.tag == "INDI":
                 reference = record.xref if len(sources) == 1 else f"{label} {record.xref}"
                 if reference in references:
                     ids[record.xref] = references[reference]
-            reports.append(gedcom_coverage(label, records, ids))
+        yield label, records, ids
+
+
+def build_coverage(people: list[dict], families: list[tuple],
+                   sources: list[tuple[str, list[Node]]] | None) -> dict:
+    if sources:
+        reports = [gedcom_coverage(label, records, ids)
+                   for label, records, ids in profile_source_records(people, sources)]
     else:
         reports = [registry_coverage(people, families)]
     years = [year for _, found in reports for year in found]

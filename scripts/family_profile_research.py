@@ -1,9 +1,10 @@
 """Summarize catalogued sources and person/family citations in Family Profile."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 import re
 
-from scripts.lib.genealogy_data import family_source_ids, load_sources, person_source_ids
+from scripts.family_profile_coverage import profile_source_records
+from scripts.lib.genealogy_data import family_source_ids, load_relationship_evidence, load_sources, person_source_ids
 
 
 # Match the source description itself. An event with a citation does not establish
@@ -28,14 +29,25 @@ def source_kind(description):
     return " / ".join(matches) or "Other or unidentified"
 
 
-def registry_research():
-    people = Counter(s for ids in person_source_ids().values() for s in ids)
+def registry_research(profile_families):
+    members = {family["id"]: family["parents"] + family["children"] for family in profile_families}
+    people = defaultdict(set)
+    for person, sources in person_source_ids().items():
+        for source in sources:
+            people[source].add(person)
+    linked_people = {source: len(ids) for source, ids in people.items()}
+    for evidence in load_relationship_evidence():
+        if evidence["relationship"] == "family":
+            ids = members[int(evidence["family_id"])]
+        else:
+            ids = [int(evidence[field]) for field in ("person_id", "related_person_id") if evidence[field]]
+        people[evidence["source_id"]].update(ids)
     families = Counter(s for ids in family_source_ids().values() for s in ids)
     entries = []
     for key, source in load_sources().items():
         entries.append(dict(kind=source["source_type"].capitalize() if source["source_type"] != "GEDCOM"
                             else "Tree export (GEDCOM)", title=source["display_name"],
-                            reference=key, links=people[key] + families[key]))
+                            reference=key, people=sorted(people[key]), links=linked_people.get(key, 0) + families[key]))
     return dict(entries=entries, suggestions=unused_kinds(entries, {
         "Census": "The Pyrce history identifies the 1930 Chicago household at 2406 S. Spaulding Ave., sheet 19-A.",
         "Citizenship records": "The Pyrce history references Sophie Pyrch’s 1933 statement and 1938 naturalization papers.",
@@ -48,7 +60,7 @@ def unused_kinds(entries, candidates):
     return [dict(kind=kind, reason=reason) for kind, reason in candidates.items() if kind not in used]
 
 
-def gedcom_research(coverage_sources):
+def gedcom_research(people, coverage_sources):
     entries = []
     candidates = {}
     leads = {
@@ -70,12 +82,18 @@ def gedcom_research(coverage_sources):
             else:
                 yield from citations(child)
 
-    for label, records in coverage_sources:
+    for label, records, ids in profile_source_records(people, coverage_sources):
         catalog = {record.xref: record for record in records if record.tag == "SOUR" and record.xref}
         links = Counter()
+        linked_people = defaultdict(set)
         for record in records:
             if record.tag in {"INDI", "FAM"}:
-                links.update(set(citations(record)))
+                members = [record.xref] if record.tag == "INDI" else [
+                    child.value for child in record.children if child.tag in {"HUSB", "WIFE", "CHIL"}
+                ]
+                for source in set(citations(record)):
+                    links[source] += 1
+                    linked_people[source].update(ids[member] for member in members if member in ids)
                 for event in record.children:
                     if event.tag in leads and event.value.upper() != "N":
                         kind, reason = leads[event.tag]
@@ -85,5 +103,5 @@ def gedcom_research(coverage_sources):
             title = (source.get("TITL") or source.get("ABBR") or source.value or key) if source else key
             entries.append(dict(kind=source_kind(title), title=title,
                                 reference=f"{label} {key}" if key.startswith("@") else label,
-                                links=links[key]))
+                                people=sorted(linked_people[key]), links=links[key]))
     return dict(entries=entries, suggestions=unused_kinds(entries, candidates))

@@ -346,6 +346,12 @@ __PROFILE_DESKTOP_STYLE__
 .research-panel button[aria-pressed="true"] { background:#e0ede5; border-color:#176b62; }
 .research-panel :is(details button, #research-matrix button) { cursor:pointer; }
 .research-panel p + button { margin-top:4px; }
+.usage-table td { background:rgba(23,107,98,var(--usage,0)); white-space:nowrap; }
+.usage-table .individual th { padding-left:1.5rem; }
+.usage-table button { border:0; background:none; color:inherit; cursor:pointer; padding:6px; text-align:left; }
+.usage-table button::before { content:"▸ "; }
+.usage-table button[aria-expanded="true"]::before { content:"▾ "; }
+.research-panel .research-table + details { margin:12px 0 20px; }
 .gaps-table th, .gaps-table td { padding:8px 10px; }
 .gaps-table td { background:rgba(199, 97, 43, var(--gap-shade, 0)); }
 .gaps-table td span { display:block; color:#526366; }
@@ -517,12 +523,18 @@ __PROFILE_DESKTOP_STYLE__
   </details>
  </section>
  <section class="panel research-panel" aria-labelledby="research-title">
-  <h2 id="research-title">Source types</h2>
+  <h2 id="research-title">Source type usage</h2>
+  <p class="sub">Each cell shows how many people in a generation have a link to that source type. Darker green means a larger share. Expand a generation to see the sources linked to each person, including through family evidence.</p>
+  <div class="chart research-table"><table class="ltab usage-table" id="source-usage" aria-labelledby="research-title">
+   <thead><tr><th scope="col">Generation</th></tr></thead>
+  </table></div>
+  <details><summary>Source inventory</summary>
   <p class="sub" id="source-counting"></p>
   <div class="chart research-table"><table class="ltab" aria-labelledby="research-title">
    <thead><tr><th scope="col">Source type</th><th scope="col">Sources present</th><th scope="col">Sources cited</th></tr></thead>
    <tbody id="source-types"></tbody>
   </table></div>
+  </details>
   <h3>Source types to look for</h3>
   <p class="sub">These leads have no identified citation of that type in this profile. Local record coverage and individual matches need checking.</p>
   <ul id="source-suggestions"></ul>
@@ -638,7 +650,7 @@ __PROFILE_GEOGRAPHY_JS__
 __PROFILE_EXPORT_JS__
 __PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data,pickPeople);
-renderProfileResearch(data.research, Boolean(data.gedcom));
+renderProfileResearch(data.research, Boolean(data.gedcom), data.people);
 const updateGeographySelection=renderProfileGeography(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
 const treeSection=el('layers-panel').firstElementChild;

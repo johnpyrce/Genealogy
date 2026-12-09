@@ -131,6 +131,7 @@ class ProfileDataTests(unittest.TestCase):
             report = build_data(gedcom)["research"]
         self.assertEqual([(s["kind"], s["links"]) for s in report["entries"]],
                          [("Parish registers", 2), ("Parish registers", 0)])
+        self.assertEqual([s["people"] for s in report["entries"]], [[1, 2], []])
         self.assertEqual([s["kind"] for s in report["suggestions"]], ["Civil birth records"])
 
     def test_geography_combines_unique_variants_and_keeps_conflicting_counties(self):
