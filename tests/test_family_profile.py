@@ -120,16 +120,18 @@ class ProfileDataTests(unittest.TestCase):
         self.assertEqual(gaps["Death year"]["recorded"], [])
         self.assertEqual(gaps["Parent-family citation"]["eligible"], [ids["Anna"]])
 
-    def test_research_inventory_keeps_tree_files_and_cited_records_distinct(self):
-        text = GEDCOM.replace("2 DATE 1900", "2 DATE 1900\n2 SOUR @S1@")
-        text = text.replace("0 TRLR", "0 @S1@ SOUR\n1 TITL Parish birth register\n0 TRLR")
+    def test_research_inventory_counts_sources_and_identifies_unused_types(self):
+        text = GEDCOM.replace("2 DATE 1900", "2 DATE 1900\n2 SOUR @S1@\n1 SOUR @S1@")
+        text = text.replace("1 CHIL @P2@", "1 CHIL @P2@\n1 SOUR @S1@")
+        text = text.replace("0 TRLR", "0 @S1@ SOUR\n1 TITL Parish baptism register\n"
+                            "0 @S2@ SOUR\n1 TITL Parish baptism register\n0 TRLR")
         with TemporaryDirectory() as directory:
             gedcom = Path(directory) / "research.ged"
             gedcom.write_text(text, encoding="utf-8")
-            tree, citation = build_data(gedcom)["research"]
-        self.assertEqual((tree["source"], tree["status"]), ("research.ged", "Loaded tree"))
-        self.assertEqual((citation["source"], citation["status"]), ("Parish birth register", "Cited"))
-        self.assertEqual(len(citation["people"]), 1)
+            report = build_data(gedcom)["research"]
+        self.assertEqual([(s["kind"], s["links"]) for s in report["entries"]],
+                         [("Parish registers", 2), ("Parish registers", 0)])
+        self.assertEqual([s["kind"] for s in report["suggestions"]], ["Civil birth records"])
 
     def test_geography_combines_unique_variants_and_keeps_conflicting_counties(self):
         text = GEDCOM.replace("2 DATE 1900", """2 DATE 1900

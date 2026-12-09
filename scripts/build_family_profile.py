@@ -347,7 +347,7 @@ def profile_data(
     return {
         "gedcom": source_name,
         "coverage": coverage,
-        "research": (gedcom_research(coverage_sources or [], person_facts, family_facts, out_families)
+        "research": (gedcom_research(coverage_sources or [])
                      if source_name is not None else registry_research()),
         "geography": build_geography(coverage["sources"]),
         "people": out_people,

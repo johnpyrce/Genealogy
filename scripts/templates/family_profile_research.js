@@ -1,95 +1,42 @@
-function renderProfileResearch(rows, onPick) {
- const element = id => document.getElementById(id);
- const branch = element('research-branch');
- const kind = element('research-kind');
- const status = element('research-status');
- const worklist = element('research-worklist');
- const branches = [...new Set(rows.map(row => row.branch))].sort();
- const kinds = [...new Set(rows.map(row => row.kind))].sort();
- const prototypeStatuses = ['Located, needs linking', 'Cataloged, needs searching',
-  'Possible source, coverage unverified', 'Searched, no match', 'Cited', 'Loaded tree'];
- for (const [select, options] of [[branch, branches], [kind, kinds], [status, prototypeStatuses]]) {
-  for (const option of options) select.add(new Option(option, option));
-  select.addEventListener('change', updateWorklist);
+function renderProfileResearch({entries, suggestions}, imported) {
+ const body = document.getElementById('source-types');
+ document.getElementById('source-counting').textContent = imported
+  ? 'Counts include source records and distinct inline citation titles in each GEDCOM. Types are estimated from titles. A source counts as cited when a person or family record references it.'
+  : 'Counts come from the source registry. A source counts as cited when it has evidence linked to a person or family.';
+ const groups = new Map();
+ for (const entry of entries) {
+  if (!groups.has(entry.kind)) groups.set(entry.kind, []);
+  groups.get(entry.kind).push(entry);
  }
- const make = (tag, text) => {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  return node;
- };
- const matrix = element('research-matrix');
- const matrixButtons = [];
- const header = matrix.tHead.rows[0];
- for (const type of kinds) {
-  const heading = make('th', type);
-  heading.scope = 'col';
-  header.append(heading);
- }
- for (const group of branches) {
-  const line = matrix.tBodies[0].insertRow();
-  const heading = make('th', group);
+ if (!groups.size) body.insertRow().insertCell().textContent = 'No sources found in this profile.';
+ for (const [kind, sources] of [...groups].sort((a, b) =>
+  b[1].length - a[1].length || a[0].localeCompare(b[0]))) {
+  const row = body.insertRow();
+  const heading = document.createElement('th');
   heading.scope = 'row';
-  line.append(heading);
-  for (const type of kinds) {
-   const cell = line.insertCell();
-   const count = rows.filter(row => row.branch === group && row.kind === type).length;
-   if (!count) {
-    cell.textContent = '—';
-    continue;
-   }
-   const button = make('button', count);
-   button.type = 'button';
-   button.setAttribute('aria-label', `${group}, ${type}, ${count} ${count === 1 ? 'entry' : 'entries'}`);
-   button.addEventListener('click', () => {
-    branch.value = group;
-    kind.value = type;
-    status.value = '';
-    updateWorklist();
-   });
-   cell.append(button);
-   matrixButtons.push({button, group, type});
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = kind;
+  details.append(summary);
+  for (const source of sources) {
+   const item = document.createElement('p');
+   item.textContent = `${source.title} · ${source.reference} · ${source.links} linked person or family records`;
+   details.append(item);
   }
+  heading.append(details);
+  row.append(heading);
+  row.insertCell().textContent = sources.length;
+  row.insertCell().textContent = sources.filter(source => source.links > 0).length;
  }
- element('research-reset').addEventListener('click', () => {
-  branch.value = kind.value = status.value = '';
-  updateWorklist();
- });
-
- function updateWorklist() {
-  const matches = rows.filter(row => (!branch.value || row.branch === branch.value) &&
-   (!kind.value || row.kind === kind.value) && (!status.value || row.status === status.value));
-  matches.sort((a, b) => prototypeStatuses.indexOf(a.status) - prototypeStatuses.indexOf(b.status));
-  element('research-count').textContent = matches.length
-   ? `${matches.length} of ${rows.length} research entries` : 'No research entries match these filters.';
-  for (const {button, group, type} of matrixButtons) {
-   button.setAttribute('aria-pressed', String(branch.value === group && kind.value === type && !status.value));
-  }
-  worklist.replaceChildren(...matches.map(row => {
-   const line = document.createElement('tr');
-   const heading = make('th', '');
-   heading.scope = 'row';
-   const detail = document.createElement('details');
-   detail.append(make('summary', row.source), make('p', row.detail));
-   if (row.url) {
-    const link = make('a', 'Open collection catalog');
-    link.href = row.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    detail.append(link);
-   }
-   if (row.people.length) {
-    const button = make('button', 'Select people');
-    button.type = 'button';
-    button.addEventListener('click', () => onPick(new Set(row.people), row.source, {mode:'replace'}));
-    detail.append(button);
-   }
-   heading.append(detail);
-   line.append(heading, make('td', row.question), make('td', row.branch),
-    make('td', row.kind), make('td', row.coverage), make('td', row.status));
-   return line;
-  }));
+ const list = document.getElementById('source-suggestions');
+ for (const {kind, reason} of suggestions) {
+  const item = document.createElement('li');
+  const label = document.createElement('strong');
+  label.textContent = kind;
+  item.append(label, ' — ', reason);
+  list.append(item);
  }
- updateWorklist();
+ if (!suggestions.length) list.replaceWith(document.createTextNode('No additional leads identified from the available data.'));
 }
 
 function renderProfileGaps(data, openPeople) {
