@@ -1,3 +1,32 @@
+function sourceEntry(source) {
+ const paragraph = document.createElement('p');
+ const text = `${source.title} · ${source.reference}`;
+ let offset = 0;
+ for (const match of text.matchAll(/\b(?:https?:\/\/|www\.)[^\s<>"“”]+/giu)) {
+  let address = match[0].replace(/[.,;:!?'’]+$/u, '');
+  // Keep balanced parentheses in URLs such as Wikipedia article titles.
+  while (address.endsWith(')') && address.split(')').length > address.split('(').length) {
+   address = address.slice(0, -1);
+  }
+  const href = /^www\./i.test(address) ? 'https://' + address : address;
+  try {
+   new URL(href);
+  } catch {
+   continue;
+  }
+  paragraph.append(text.slice(offset, match.index));
+  const link = document.createElement('a');
+  link.href = href;
+  link.textContent = address;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  paragraph.append(link);
+  offset = match.index + address.length;
+ }
+ paragraph.append(text.slice(offset));
+ return paragraph;
+}
+
 function renderProfileResearch({entries, suggestions}, imported, people) {
  const body = document.getElementById('source-types');
  document.getElementById('source-counting').textContent = imported
@@ -20,8 +49,8 @@ function renderProfileResearch({entries, suggestions}, imported, people) {
   summary.textContent = kind;
   details.append(summary);
   for (const source of sources) {
-   const item = document.createElement('p');
-   item.textContent = `${source.title} · ${source.reference} · ${source.links} linked person or family records`;
+   const item = sourceEntry(source);
+   item.append(` · ${source.links} linked person or family records`);
    details.append(item);
   }
   heading.append(details);
@@ -106,9 +135,7 @@ function renderSourceUsage(people, groups) {
       summary.textContent = `${sources.length} source${sources.length === 1 ? '' : 's'}`;
       disclosure.append(summary);
       for (const source of sources) {
-       const title = document.createElement('p');
-       title.textContent = `${source.title} · ${source.reference}`;
-       disclosure.append(title);
+       disclosure.append(sourceEntry(source));
       }
       cell.append(disclosure);
      }
