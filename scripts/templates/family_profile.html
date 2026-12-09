@@ -335,7 +335,17 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 .linked-names-table th[aria-sort="ascending"] .linked-name-sort span::after { content:"▲"; }
 .linked-names-table th[aria-sort="descending"] .linked-name-sort span::after { content:"▼"; }
 @media(max-width:760px) { .linked-chart-grid { grid-template-columns:minmax(0,1fr); } }
-__PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
+__PROFILE_DESKTOP_STYLE__.research-panel .ltab { table-layout:auto; min-width:100%; }
+.research-panel .ltab :is(th:first-child, th:last-child) { width:auto; }
+.research-panel .ltab th { text-align:left; }
+.research-panel .research-table + h3 { margin-top:20px; }
+.research-panel select { max-width:min(19rem, 72vw); }
+.research-panel details { margin:0; font-size:inherit; }
+.research-panel details p { margin:6px 0; overflow-wrap:anywhere; }
+.research-panel button[aria-pressed="true"] { background:#e0ede5; border-color:#176b62; }
+.research-panel :is(details button, #research-matrix button) { cursor:pointer; }
+.research-panel p + button { margin-top:4px; }
+</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <p class="eyebrow">Family profile</p>
 <h1>The shape of this family</h1>
 <p id="source" class="muted" hidden></p>
@@ -481,6 +491,26 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
   <p class="scope"><strong id="coverage-place-count"></strong> distinct geographical locations</p>
   <div id="coverage-groups"></div>
  </section>
+ <section class="panel research-panel" aria-labelledby="research-title">
+  <h2 id="research-title">Sources and research leads</h2>
+  <p class="sub">Select a count to see the matching records. Open a source for its citation or search notes.</p>
+  <div class="chart research-table"><table class="ltab" id="research-matrix">
+   <thead><tr><th scope="col">Branch or source scope</th></tr></thead><tbody></tbody>
+  </table></div>
+  <h3 id="research-worklist-title">Research worklist</h3>
+  <div class="controls">
+   <label>Branch or scope<select id="research-branch"><option value="">All branches and scopes</option></select></label>
+   <label>Record type<select id="research-kind"><option value="">All record types</option></select></label>
+   <label>Status<select id="research-status"><option value="">All statuses</option></select></label>
+   <button class="clear" type="button" id="research-reset">Clear filters</button>
+  </div>
+  <p class="scope" id="research-count" role="status"></p>
+  <div class="chart research-table"><table class="ltab" aria-labelledby="research-worklist-title">
+   <thead><tr><th scope="col">Source</th><th scope="col">Research question</th><th scope="col">Branch or scope</th>
+    <th scope="col">Record type</th><th scope="col">Place or coverage</th><th scope="col">Status</th></tr></thead>
+   <tbody id="research-worklist"></tbody>
+  </table></div>
+ </section>
 </div>
 <div id="geography-panel" role="tabpanel" aria-labelledby="geography-tab" tabindex="0" hidden>
  <section class="panel">
@@ -587,10 +617,12 @@ const el=id=>document.getElementById(id);
 __CIRCULAR_TREE_JS__
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
+__PROFILE_RESEARCH_JS__
 __PROFILE_GEOGRAPHY_JS__
 __PROFILE_EXPORT_JS__
 __PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data,pickPeople);
+renderProfileResearch(data.research || [],pickPeople);
 const updateGeographySelection=renderProfileGeography(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
 const treeSection=el('layers-panel').firstElementChild;

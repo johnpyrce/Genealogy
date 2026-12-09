@@ -104,6 +104,17 @@ class SegmentComputationTests(unittest.TestCase):
 
 
 class ProfileDataTests(unittest.TestCase):
+    def test_research_inventory_keeps_tree_files_and_cited_records_distinct(self):
+        text = GEDCOM.replace("2 DATE 1900", "2 DATE 1900\n2 SOUR @S1@")
+        text = text.replace("0 TRLR", "0 @S1@ SOUR\n1 TITL Parish birth register\n0 TRLR")
+        with TemporaryDirectory() as directory:
+            gedcom = Path(directory) / "research.ged"
+            gedcom.write_text(text, encoding="utf-8")
+            tree, citation = build_data(gedcom)["research"]
+        self.assertEqual((tree["source"], tree["status"]), ("research.ged", "Loaded tree"))
+        self.assertEqual((citation["source"], citation["status"]), ("Parish birth register", "Cited"))
+        self.assertEqual(len(citation["people"]), 1)
+
     def test_geography_combines_unique_variants_and_keeps_conflicting_counties(self):
         text = GEDCOM.replace("2 DATE 1900", """2 DATE 1900
 2 PLAC Justice, , Illinois
