@@ -78,6 +78,11 @@ class DesktopChrome(AppKit.NSObject, protocols=[objc.protocolNamed("NSToolbarDel
         tab = json.dumps(VIEWS[self.tabs.selectedSegment()][1])
         self.webview.evaluateJavaScript_completionHandler_(f"window.showProfileView?.({tab})", None)
 
+    @objc.python_method
+    def select_people_tab(self):
+        people_index = next(index for index, (_, tab) in enumerate(VIEWS) if tab == "names-tab")
+        self.tabs.setSelectedSegment_(people_index)
+
     def changeView_(self, sender):
         self.show_selected_view()
 

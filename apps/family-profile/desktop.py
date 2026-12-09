@@ -52,6 +52,12 @@ def main() -> None:
             chrome.attach(window.native, lambda: Thread(target=open_gedcom, daemon=True).start())
         chrome.show_selected_view()
 
+    def select_people_tab():
+        if chrome is not None:
+            AppHelper.callAfter(chrome.select_people_tab)
+
+    window.expose(select_people_tab)
+
     def open_gedcom() -> None:
         # pywebview runs menu actions on worker threads.
         if not file_action.acquire(blocking=False):

@@ -87,6 +87,50 @@ def record_labels(people: list[dict], families: list[tuple], references: list[st
     return individuals, households
 
 
+def gap_metric(eligible, recorded, qualified=()):
+    return {"eligible": sorted(set(eligible)), "recorded": sorted(set(recorded)),
+            "qualified": sorted(set(qualified))}
+
+
+def gedcom_gap_metrics(people, families, people_ids, linked_children):
+    all_people = set(people_ids.values())
+    metrics = {}
+    for event_tag, label in (("BIRT", "Birth"), ("DEAT", "Death")):
+        eligible = set(all_people) if event_tag == "BIRT" else set()
+        dated, exact, located = set(), set(), set()
+        for person in people:
+            if person.xref not in people_ids:
+                continue
+            person_id = people_ids[person.xref]
+            events = [event for event in person.all(event_tag) if event.value.strip().upper() != "N"]
+            if any(event.value.strip().upper() == "Y" or event.children for event in events) or (
+                event_tag == "DEAT" and any(event.value.strip().upper() != "N"
+                                            for tag in ("BURI", "CREM") for event in person.all(tag))
+            ):
+                eligible.add(person_id)
+            for event in events:
+                for date in event.all("DATE"):
+                    if recorded_years(date.value):
+                        dated.add(person_id)
+                        normalized = " ".join(date.value.upper().split()).removeprefix("@#DGREGORIAN@ ")
+                        if YEAR.fullmatch(normalized.removeprefix("GREGORIAN ")):
+                            exact.add(person_id)
+                if any(place.value.strip() for place in event.all("PLAC")):
+                    located.add(person_id)
+        metrics[f"{label} year"] = gap_metric(eligible, dated & eligible, (dated - exact) & eligible)
+        metrics["Birthplace" if event_tag == "BIRT" else "Death place"] = gap_metric(
+            eligible, located & eligible)
+    linked = {people_ids[xref] for xref in linked_children if xref in people_ids}
+    cited = {
+        people_ids[child.value] for family in families
+        if (family.get("HUSB") or family.get("WIFE")) and documented(family, "SOUR")
+        for child in family.all("CHIL") if child.value in people_ids
+    }
+    metrics["Parent recorded"] = gap_metric(all_people, linked)
+    metrics["Parent-family citation"] = gap_metric(linked, cited)
+    return metrics
+
+
 def registry_coverage(people: list[dict], families: list[tuple]) -> tuple[dict, list[int]]:
     individuals, households = record_labels(people, families, [])
     parents = count_parents(families)
@@ -110,8 +154,14 @@ def registry_coverage(people: list[dict], families: list[tuple]) -> tuple[dict, 
     family_evidence = defaultdict(set)
     for row in load_person_source_evidence():
         person_evidence[int(row["person_id"])].add(row["source_id"])
+    cited_children = set()
     for row in load_relationship_evidence():
         family_evidence[int(row["family_id"])].add(row["source_id"])
+        family_index = int(row["family_id"]) - 1
+        if row["relationship"] == "family" and 0 <= family_index < len(families):
+            cited_children.update(families[family_index][2])
+        elif row["relationship"] == "parent-child" and row["related_person_id"]:
+            cited_children.add(int(row["related_person_id"]))
     evidence = section("Evidence · People", individuals)
     metric(evidence, "Source evidence", {
         i: ", ".join(sorted(person_evidence[p["id"]]))
@@ -123,7 +173,14 @@ def registry_coverage(people: list[dict], families: list[tuple]) -> tuple[dict, 
         if family_evidence[i + 1]
     })
     years = [p[key] for p in people for key in ("birth", "death") if p[key] is not None]
-    return {"label": "Project registry", "groups": [people_group, family_group, places, evidence, family_sources]}, years
+    all_people = {person["id"] for person in people}
+    linked = {person_id for person_id in all_people if parents[person_id]}
+    gaps = {
+        "Birth year": gap_metric(all_people, (person["id"] for person in people if person["birth"] is not None)),
+        "Parent recorded": gap_metric(all_people, linked),
+        "Parent-family citation": gap_metric(linked, cited_children & linked),
+    }
+    return {"label": "Project registry", "research_gaps": gaps, "groups": [people_group, family_group, places, evidence, family_sources]}, years
 
 
 def entries(node: Node, *tags: str) -> str:
@@ -261,6 +318,7 @@ def gedcom_coverage(label: str, records: list[Node], people_ids: dict[str, int])
     event_evidence = section("Evidence · Event entries", events)
     add_evidence(event_evidence, event_nodes)
     return {"label": label, "events": events,
+            "research_gaps": gedcom_gap_metrics(people, families, people_ids, linked_children),
             "groups": [*groups, dates, places, *evidence_groups, event_evidence, *extra_groups]}, years
 
 

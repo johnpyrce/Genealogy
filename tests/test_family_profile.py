@@ -104,6 +104,22 @@ class SegmentComputationTests(unittest.TestCase):
 
 
 class ProfileDataTests(unittest.TestCase):
+    def test_gap_eligibility_preserves_qualified_years_and_death_evidence(self):
+        text = GEDCOM.replace("2 DATE ABT 1930", "2 DATE ABT 1930\n2 PLAC Muszyna\n1 DEAT Y")
+        text = text.replace("1 NAME Maria /Rams/", "1 NAME Maria /Rams/\n1 DEAT N")
+        with TemporaryDirectory() as directory:
+            gedcom = Path(directory) / "gaps.ged"
+            gedcom.write_text(text, encoding="utf-8")
+            data = build_data(gedcom)
+        ids = {person["first"]: person["id"] for person in data["people"]}
+        gaps = data["coverage"]["sources"][0]["research_gaps"]
+        self.assertEqual(gaps["Birth year"]["qualified"], [ids["Anna"]])
+        self.assertIn(ids["Anna"], gaps["Birth year"]["recorded"])
+        self.assertEqual(gaps["Birthplace"]["recorded"], [ids["Anna"]])
+        self.assertEqual(gaps["Death year"]["eligible"], [ids["Anna"]])
+        self.assertEqual(gaps["Death year"]["recorded"], [])
+        self.assertEqual(gaps["Parent-family citation"]["eligible"], [ids["Anna"]])
+
     def test_research_inventory_keeps_tree_files_and_cited_records_distinct(self):
         text = GEDCOM.replace("2 DATE 1900", "2 DATE 1900\n2 SOUR @S1@")
         text = text.replace("0 TRLR", "0 @S1@ SOUR\n1 TITL Parish birth register\n0 TRLR")
