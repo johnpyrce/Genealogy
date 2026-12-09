@@ -112,13 +112,20 @@ function details(){
 $('limit').onchange=()=>{prepare();draw();legend();details();};
 $('show-other').onchange=()=>{$('tooltip').hidden=true;prepare();draw();legend();details();};
 for(const mode of ['counts','shares'])$(mode).onclick=()=>{measure=mode;for(const id of ['counts','shares'])$(id).setAttribute('aria-pressed',String(mode===id));draw();};
-$('clear').onclick=()=>{selected=null;draw();legend();details();if(!initial)window.parent.postMessage({type:'stream-selection',ids:[]},'*');};
+function clearHighlight(){
+ if(selected===null&&linkedPeople===null)return;
+ selected=linkedPeople=null;
+ $('tooltip').hidden=true;
+ draw();legend();details();
+}
+$('clear').onclick=()=>{clearHighlight();if(!initial)window.parent.postMessage({type:'stream-selection',ids:[]},'*');};
 $('generation').onchange=()=>{gen=Number($('generation').value);details();};
 new ResizeObserver(draw).observe($('chart'));
 if(!initial){
  window.addEventListener('message',event=>{
   if(event.source!==window.parent||event.data?.type!=='profile-selection')return;
-  linkedPeople=event.data.ids===null?null:new Set(event.data.ids);
+  if(event.data.ids===null){clearHighlight();return;}
+  linkedPeople=new Set(event.data.ids);
   draw();
  });
  window.parent.postMessage({type:'stream-ready'},'*');

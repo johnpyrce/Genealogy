@@ -252,8 +252,10 @@ When the preview is ready, ask Codex to **publish the latest site**.
 
 ## Family profile
 
-Run `./family_profile.sh` to build the profile from the project registries and
-open `artifacts/interactive/family_profile.html` in your default browser. Family
+Run `./family_profile.sh` to open the macOS desktop app with its bundled family
+tree. Use `-d` or `--desktop` to select the desktop app explicitly. Use `-b` or
+`--browser` to build the profile from the project registries and open
+`artifacts/interactive/family_profile.html` in your default browser. Family
 profile characterizes the family tree along two dimensions: time, encoded by
 generation with recorded birth years overlaid, and lineage, encoded
 by the recorded main-line families. Four linked lenses show the shape of the
@@ -353,7 +355,7 @@ their Family Tree Details page in a new tab and preserves your Family Profile
 selection. FamilySearch handles sign-in and access. Missing, conflicting, or
 malformed IDs are labeled in Family Profile.
 
-To build and open a profile directly from a UTF-8 GEDCOM export, run:
+To open a UTF-8 GEDCOM export in the desktop app, run:
 
 ```sh
 ./family_profile.sh --gedcom path/to/tree.ged
@@ -365,14 +367,15 @@ To combine several exports in one profile, pass all the files together:
 ./family_profile.sh --gedcom path/to/first.ged path/to/second.ged
 ```
 
-The combined view opens `artifacts/interactive/merged_family_profile.html`.
 Shared, unambiguous FamilySearch IDs or GEDCOM UIDs link people across files.
 File-local record IDs and names alone do not link people. Identical family
 memberships appear once with their source references. Different family accounts
 stay separate, and disagreements in recorded years are shown in the profile
 and person details.
 
-The script opens `artifacts/interactive/tree_family_profile.html`. Pass
+Add `--browser` to either command to generate and open HTML instead. For the
+examples above, the browser outputs are `artifacts/interactive/tree_family_profile.html`
+and `artifacts/interactive/merged_family_profile.html`. In browser mode, pass
 `--output` to choose another destination. The builder reads people and
 relationships directly from the GEDCOM and leaves the registries untouched.
 The GEDCOM Overview charts the same founding families and recorded descendants

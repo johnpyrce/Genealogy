@@ -227,6 +227,11 @@ function initGenerationLayers(data, onPick) {
  }
  const tree = document.getElementById('layers-tree');
  const person = document.getElementById('layers-person');
+ const search = document.getElementById('layers-person-search');
+ const searchStatus = document.getElementById('layers-search-status');
+ const downloadMenu = document.getElementById('layers-download');
+ const downloadOptions = [...downloadMenu.querySelectorAll('[data-format]')];
+ let searchablePeople = [], searchMatches = [], searchIndex = -1;
  const detail = document.getElementById('layers-person-detail');
  const relatives = document.getElementById('layers-relatives');
  const back = document.getElementById('layers-back');
@@ -237,6 +242,9 @@ function initGenerationLayers(data, onPick) {
  const issuesDialog = document.getElementById('layers-isolated');
  const isolatedList = document.getElementById('layers-isolated-list');
  const unplacedList = document.getElementById('layers-unplaced-list');
+ const toolbarActions = document.getElementById('layers-toolbar-actions');
+ const viewportControls = document.getElementById('layers-viewport-controls');
+ const home = document.getElementById('layers-home');
  const zoomOut = document.getElementById('layers-zoom-out');
  const zoomIn = document.getElementById('layers-zoom-in');
  const reset = document.getElementById('layers-reset');
@@ -380,6 +388,7 @@ function initGenerationLayers(data, onPick) {
   }
   generationsButton.hidden = circular || !scene.layers.length;
   canvas.hidden = !placed.length;
+  viewportControls.hidden = !circular || canvas.hidden;
   issuesButton.hidden = circular || !allPeople || !isolated.length;
   document.getElementById('layers-unplaced').hidden = !allPeople || !unplaced.length;
   const surnames = rankedSurnames(placed);
@@ -416,11 +425,15 @@ function initGenerationLayers(data, onPick) {
    }
    if (placed.length) legend.append(key);
   }
+  searchablePeople = [...members].sort((a, b) => name(a).localeCompare(name(b)) || a.id - b.id);
   person.replaceChildren(new Option('Select a person', ''));
-  for (const p of [...members].sort((a, b) => name(a).localeCompare(name(b)) || a.id - b.id)) {
+  for (const p of searchablePeople) {
    person.add(new Option(`${name(p)} · ${generationLabel(p, 'Gen')}`, p.id));
   }
   person.disabled = !members.length;
+  search.disabled = !members.length;
+  search.value = '';
+  refreshSearchMatches();
   history.length = 0;
   selectPerson(null, {remember: false});
   resetView();
@@ -434,6 +447,7 @@ function initGenerationLayers(data, onPick) {
   for (const [generation, input] of generationInputs) input.checked = !hiddenGenerations.has(generation);
   const hidden = hiddenGenerations.size;
   const count = [...scene.positions.keys()].filter(isPersonVisible).length;
+  for (const option of downloadOptions) option.disabled = !count;
   const generations = scene.layers.length - hidden;
   summary.textContent = `${count} people plotted`;
   if (scene.layers.length) summary.append(` · ${generations} ${generations === 1 ? 'generation' : 'generations'}`);
@@ -640,13 +654,13 @@ function initGenerationLayers(data, onPick) {
   }
   requestDraw();
  }
- function path(points, close = false) {
+ function path(ctx, points, close = false) {
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
   for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
   if (close) ctx.closePath();
  }
- function drawLayerPlanes(width,height,dotRadius) {
+ function drawLayerPlanes(width,height,dotRadius,generationLabels) {
   const project = projector(yaw, pitch);
   const baseScale = Math.min(Math.max(1, width - 50) / (2 * fit.x),
    Math.max(1, height - 54) / (2 * fit.y), 2);
@@ -677,7 +691,7 @@ function initGenerationLayers(data, onPick) {
   for (const layer of scene.layers) {
    const polygon = corners(layer).map(screen);
    if (!hiddenGenerations.has(layer.generation)) {
-    path(polygon, true);
+    path(ctx, polygon, true);
     ctx.fillStyle = layer.generation % 2 ? '#d9e7dcaa' : '#dce7eeaa';
     ctx.strokeStyle = '#a7bdb4';
     ctx.lineWidth = 1;
@@ -703,19 +717,23 @@ function initGenerationLayers(data, onPick) {
   }
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  displayed = [];
-  displayedFamilies = [];
-  generationLabels = [];
-  if (!scene.layers.length) return;
+  ({displayed, displayedFamilies, generationLabels} = drawScene(ctx, width, height));
+ }
+ function drawScene(ctx, width, height, fitChart = false) {
+  const displayedFamilies = [], generationLabels = [];
+  if (!scene.layers.length) return {displayed:[], displayedFamilies, generationLabels};
 
   ctx.font = '600 12px system-ui, sans-serif';
   ctx.textBaseline = 'middle';
   let screen;
   const dotRadius = Math.min(3.3, Math.sqrt(width * height / (scene.positions.size * 35)));
   if (circular) {
-   const scale = zoom * Math.max(1, Math.min(width,height)-48) / (2*scene.layers.at(-1).radius);
+   const outerRing = scene.layers.at(-1).radius;
+   const chartRadius = fitChart ? scene.markers.reduce((radius, marker) =>
+    Math.max(radius, Math.hypot(marker.x, marker.y)), outerRing) : outerRing;
+   const scale = (fitChart ? 1 : zoom) * Math.max(1, Math.min(width,height)-48) / (2*chartRadius);
    const angle = yaw - defaultYaw;
-   const centerX = width / 2 + panX, centerY = height / 2 + panY;
+   const centerX = width / 2 + (fitChart ? 0 : panX), centerY = height / 2 + (fitChart ? 0 : panY);
    screen = p => ({x:centerX + scale*(p.x*Math.cos(angle)-p.y*Math.sin(angle)),
     y:centerY + scale*(p.x*Math.sin(angle)+p.y*Math.cos(angle)), depth:0});
    const points = [...scene.positions.values()].filter(p => isPersonVisible(p.id))
@@ -754,13 +772,12 @@ function initGenerationLayers(data, onPick) {
     ctx.arc(centerX,centerY,r,0,Math.PI*2);
     ctx.stroke();
    }
-   markerLayout = {markers:[...scene.positions.values()]};
   } else {
-   screen = drawLayerPlanes(width,height,dotRadius);
+   screen = drawLayerPlanes(width,height,dotRadius,generationLabels);
   }
-  const active = selected ?? hovered;
+  const active = selected ?? (fitChart ? null : hovered);
   const emphasized = branch || marked;
-  const activeFamily = hoveredFamily ?? selectedFamily;
+  const activeFamily = fitChart ? selectedFamily : hoveredFamily ?? selectedFamily;
   const familyMembers = new Set(activeFamily?.ids);
   const visibleLinks = scene.links.filter(link => link.ids.every(isPersonVisible));
   const visibleMarkers = new Set(visibleLinks.map(link => link.family));
@@ -784,7 +801,7 @@ function initGenerationLayers(data, onPick) {
   const links = [...visibleLinks.filter(link => !hasFocus(link)), ...visibleLinks.filter(hasFocus)];
   for (const link of links) {
    const highlighted = hasFocus(link);
-   path([screen(link.from), screen(link.to)]);
+   path(ctx, [screen(link.from), screen(link.to)]);
    const muted = circular && link.ids.every(isLineageMuted);
    ctx.strokeStyle = highlighted ? '#a24b29' : muted || selected !== null || (circular && linkedSelection) ? '#657e7326' : '#657e7359';
    ctx.lineWidth = highlighted ? 1.8 : 1;
@@ -809,20 +826,21 @@ function initGenerationLayers(data, onPick) {
     for (const parent of link.ids.slice(0, -1)) {
      const position = scene.positions.get(parent);
      if (!position || !emphasized.has(parent)) continue;
-     path([screen(position), screen(link.from), screen(link.to)]);
+     path(ctx, [screen(position), screen(link.from), screen(link.to)]);
      ctx.strokeStyle = '#a24b29';
      ctx.lineWidth = 2;
      ctx.stroke();
     }
    }
   }
-  displayed = markerLayout.markers.filter(marker => isPersonVisible(marker.id)).map(marker => {
+  const markers = circular ? [...scene.positions.values()] : markerLayout.markers;
+  const displayed = markers.filter(marker => isPersonVisible(marker.id)).map(marker => {
    const anchor = screen(scene.positions.get(marker.id));
    return {id: marker.id, ...screen(marker), anchorX: anchor.x, anchorY: anchor.y};
   }).sort((a, b) => a.depth - b.depth);
   for (const p of displayed) {
    if (p.x === p.anchorX && p.y === p.anchorY) continue;
-   path([{x: p.anchorX, y: p.anchorY}, p]);
+   path(ctx, [{x: p.anchorX, y: p.anchorY}, p]);
    ctx.strokeStyle = emphasized.has(p.id) ? '#a24b29' : selected === null ? '#60756e80' : '#60756e26';
    ctx.lineWidth = 0.8;
    ctx.stroke();
@@ -879,7 +897,7 @@ function initGenerationLayers(data, onPick) {
   const labels = circular ? generationLabels.map(({x,y,span}) => ({x:x-4,y,end:x+span+4})) : [];
   const founderIds = circular ? [...founders.keys()] : [];
   const relatedIds = ancestry ? branch || parentIndex.get(selected) || [] : marked;
-  const labelIds = [selected, branchTip, hovered, ...founderIds, ...relatedIds];
+  const labelIds = [selected, branchTip, fitChart ? null : hovered, ...founderIds, ...relatedIds];
   const labelWidth = width;
   const labelPoints = [...new Set(labelIds)].map(id => displayed.find(p => p.id === id)).filter(Boolean)
    .map(point => ({point, text:name(byId.get(point.id))}));
@@ -901,7 +919,7 @@ function initGenerationLayers(data, onPick) {
    }
    if (y === undefined) continue;
    labels.push({x, end: x + span, y});
-   path([point, {x: Math.max(x, Math.min(point.x, x + span)), y}]);
+   path(ctx, [point, {x: Math.max(x, Math.min(point.x, x + span)), y}]);
    ctx.strokeStyle = '#78665a';
    ctx.lineWidth = 1;
    ctx.stroke();
@@ -914,7 +932,7 @@ function initGenerationLayers(data, onPick) {
   // Draw labels above people so their hit regions match the visible targets.
   for (const {generation, label, x, y, span} of generationLabels) {
    const hidden = hiddenGenerations.has(generation);
-   ctx.fillStyle = hidden ? '#e8ebe5' : '#f7f8f3';
+   ctx.fillStyle = hidden ? '#e8ebe5' : '#f7f4ed';
    ctx.fillRect(x - 4, y - 9, span + 8, 18);
    ctx.fillStyle = hidden ? '#526366' : '#314e48';
    ctx.fillText(label, x, y);
@@ -926,6 +944,7 @@ function initGenerationLayers(data, onPick) {
    ctx.fillRect(brush.x, brush.y, brush.width, brush.height);
    ctx.strokeRect(brush.x, brush.y, brush.width, brush.height);
   }
+  return {displayed, displayedFamilies, generationLabels};
  }
  function hitTarget(event) {
   const bounds = canvas.getBoundingClientRect();
@@ -1076,9 +1095,63 @@ function initGenerationLayers(data, onPick) {
   selectPerson(id);
   publishPersonSelection(id);
  });
+ function refreshSearchMatches() {
+  const query = normalize(search.value.trim());
+  searchIndex = -1;
+  searchMatches = query ? searchablePeople.filter(p =>
+   String(p.id) === query || normalize(name(p)).includes(query) ||
+   p.reference?.toLowerCase().split('; ').some(reference => reference === query || reference.endsWith(' ' + query))) : [];
+  searchStatus.textContent = !query ? '' : !searchMatches.length ? 'No matches' :
+   `${searchMatches.length} ${searchMatches.length === 1 ? 'match' : 'matches'} · Press Return to cycle`;
+ }
+ search.addEventListener('input', refreshSearchMatches);
+ search.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing || !searchMatches.length) return;
+  event.preventDefault();
+  const count = searchMatches.length;
+  searchIndex = searchIndex === -1 ? (event.shiftKey ? count - 1 : 0) :
+   (searchIndex + (event.shiftKey ? -1 : 1) + count) % count;
+  const {id} = searchMatches[searchIndex];
+  selectPerson(id);
+  publishPersonSelection(id);
+  searchStatus.textContent = `${searchIndex + 1} of ${count} matches · Return for next`;
+ });
+ for (const button of downloadOptions) {
+  button.addEventListener('click', () => {
+   const format = button.dataset.format;
+   downloadMenu.open = false;
+   downloadMenu.querySelector('summary').focus();
+   if (format === 'image') {
+    const size = 900, image = document.createElement('canvas');
+    image.width = image.height = 2 * size;
+    const imageContext = image.getContext('2d');
+    imageContext.scale(2, 2);
+    imageContext.fillStyle = getComputedStyle(canvas).backgroundColor;
+    imageContext.fillRect(0, 0, size, size);
+    drawScene(imageContext, size, size, true);
+    image.toBlob(blob => {
+     if (blob) downloadProfileExport(blob, 'png', 'image/png', 'circular-tree');
+    });
+    return;
+   }
+   const people = searchablePeople.filter(p => scene.positions.has(p.id) && isPersonVisible(p.id));
+   const content = format === 'gedcom' ? profileGedcom(people, data) : profileTreeText(people, data);
+   downloadProfileExport(content, format === 'gedcom' ? 'ged' : 'txt', 'text/plain;charset=utf-8', 'circular-tree');
+  });
+ }
+ document.addEventListener('click', event => {
+  if (downloadMenu.open && !downloadMenu.contains(event.target)) downloadMenu.open = false;
+ });
+ downloadMenu.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !downloadMenu.open) return;
+  event.stopPropagation();
+  downloadMenu.open = false;
+  downloadMenu.querySelector('summary').focus();
+ });
  zoomOut.addEventListener('click', () => scaleZoom(1 / 1.2));
  zoomIn.addEventListener('click', () => scaleZoom(1.2));
  reset.addEventListener('click', resetView);
+ home.addEventListener('click', resetView);
  new ResizeObserver(requestDraw).observe(canvas);
  loadTree();
  return {
@@ -1096,6 +1169,13 @@ function initGenerationLayers(data, onPick) {
   setCircular(value) {
    if (value === circular) {requestDraw(); return;}
    circular = value;
+   person.parentElement.hidden = circular;
+   search.parentElement.hidden = !circular;
+   downloadMenu.hidden = !circular;
+   downloadMenu.open = false;
+   toolbarActions.hidden = circular;
+   if (circular) viewportControls.append(zoomOut, zoomIn);
+   else reset.before(zoomOut, zoomIn);
    const title = circular ? 'Circular tree' : 'Generation layers';
    document.getElementById('layers-title').textContent = title;
    canvas.setAttribute('aria-label', title);

@@ -12,6 +12,10 @@ svg text{font-family:system-ui,-apple-system,sans-serif}.barval{font-size:11px;f
 .view-tabs button { padding:10px 14px; border:0; border-bottom:3px solid transparent; background:transparent; color:inherit; cursor:pointer; }
 .view-tabs [aria-selected="true"] { border-color:#2e5238; background:#e8eee5; font-weight:600; }
 .graph-frame { display:block; width:100%; height:clamp(580px, 76vh, 800px); border:1px solid #dde3dd; border-radius:8px; margin-top:12px; }
+#circular-panel > .panel { margin-top:12px; padding:0; border:0; border-radius:0; }
+#circular-panel .layers-header { padding:14px 20px 10px; border-bottom:1px solid #d9ddd7; }
+#circular-panel .layers-header .scope:last-child { margin-bottom:0; }
+@media(max-width:700px) { #circular-panel .layers-header { padding-inline:14px; } }
 .layers-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-bottom:12px; }
 .layers-toolbar [hidden] { display:none; }
 .layers-toolbar label { flex:1 1 12rem; min-width:0; }
@@ -21,12 +25,64 @@ svg text{font-family:system-ui,-apple-system,sans-serif}.barval{font-size:11px;f
 }
 .layers-toolbar button { cursor:pointer; }
 .layers-toolbar button:disabled { cursor:default; opacity:.5; }
-.layers-actions { display:flex; gap:6px; }
+.layers-toolbar .layers-search-control {
+ flex:1 1 200px; min-width:min(160px, 100%); gap:5px; color:#5b6d71; font-weight:600;
+}
+#layers-person-search {
+ width:100%; min-width:0; height:38px; padding:0 11px; border:1px solid #b8c5c4;
+ border-radius:7px; background:#fff; color:#173b3f; font-size:14px; font-weight:400;
+}
+#layers-search-status:empty { margin:0; }
+#layers-download { position:relative; margin:0; }
+#layers-download summary {
+ display:flex; align-items:center; gap:7px; height:38px; padding:0 11px; list-style:none;
+ border:1px solid #b8c5c4; border-radius:7px; background:#fff; color:#173b3f;
+ font-size:14px; font-weight:600; cursor:pointer;
+}
+#layers-download summary::-webkit-details-marker { display:none; }
+#layers-download summary::after {
+ content:""; width:5px; height:5px; border:solid currentColor; border-width:0 1px 1px 0;
+ transform:translateY(-1px) rotate(45deg);
+}
+#layers-download[open] summary { background:#eaf3f0; border-color:#86aaa3; }
+.layers-download-options {
+ position:absolute; z-index:5; top:calc(100% + 7px); right:0; display:grid; gap:2px;
+ width:160px; padding:5px; border:1px solid #c7d2d0; border-radius:10px;
+ background:#fff; box-shadow:0 12px 32px rgba(23,59,63,.16);
+}
+.layers-download-options button {
+ min-height:34px; padding:7px 12px; border:0; border-radius:4px;
+ background:transparent; color:#173b3f; text-align:left;
+}
+.layers-download-options button:hover:not(:disabled), .layers-download-options button:focus-visible { background:#eaf3f0; }
+@media(max-width:460px) {
+ .layers-toolbar .layers-search-control { flex-basis:100%; }
+ .layers-download-options { right:auto; left:0; }
+}
+.layers-actions:not([hidden]) { display:flex; gap:6px; }
+.layers-stage { position:relative; }
+.layers-viewport-controls:not([hidden]) {
+ position:absolute; z-index:1; top:12px; right:14px; display:flex; gap:6px;
+}
+.layers-viewport-controls button {
+ display:grid; place-items:center; width:34px; height:34px; padding:0;
+ border:1px solid #b8c5c4; border-radius:7px; background:#fff; color:#173b3f;
+ font-size:18px; font-weight:600; line-height:1; cursor:pointer;
+}
+.layers-viewport-controls button:hover:not(:disabled) { background:#edf5f2; }
+.layers-viewport-controls button:disabled { cursor:not-allowed; opacity:.48; }
+.layers-viewport-controls svg {
+ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8;
+ stroke-linecap:round; stroke-linejoin:round;
+}
+#layers-person-search:focus-visible, .layers-viewport-controls button:focus-visible { outline:2px solid #0f766e; }
 #layers-canvas {
  display:block; width:100%; height:clamp(440px, 69vh, 720px);
  border:1px solid #dde3dd; border-radius:8px; background:#f7f8f3;
  cursor:grab; touch-action:none;
 }
+#circular-panel #layers-canvas { background:#f7f4ed; border:0; border-radius:0; }
+#circular-panel #layers-surnames:not(:empty) { background:#fbfaf6; margin-bottom:0; padding:8px 14px; border-bottom:1px solid #d9ddd7; }
 #layers-canvas:focus-visible { outline:3px solid #c18431; outline-offset:2px; }
 #layers-canvas.layer-label-hover { cursor:pointer; }
 #layers-canvas:active { cursor:grabbing; }
@@ -99,8 +155,12 @@ button.coverage-row:hover { border-color:#b8c7c1; }
 }
 #geography-map .geography-select { flex:1; height:100%; }
 #geography-map .geography-place .geography-select { flex-direction:column; font-size:13px; }
+#geography-map .geography-place .geography-select strong { max-width:calc(100% - 18px); }
 #geography-map .geography-region > .geography-tile-controls .geography-select { align-items:center; }
 #geography-map .geography-action { flex:0 1 24px; justify-content:center; align-items:center; align-self:start; padding-inline:2px; }
+#geography-map .geography-place .geography-action {
+ position:absolute; top:0; right:0; width:24px; max-width:100%; max-height:100%;
+}
 #geography-map .geography-region > .geography-tile-controls .geography-action { height:100%; }
 #geography-map .geography-select:disabled { cursor:default; }
 #geography-map.has-selection .geography-select[aria-pressed="false"] { opacity:0.58; }
@@ -449,18 +509,31 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <div id="circular-panel" role="tabpanel" aria-labelledby="circular-tab" hidden></div>
 <div id="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden>
  <section class="panel">
+  <div class="layers-header">
   <h2 id="layers-title">Generation layers</h2>
   <p class="sub" id="layers-instructions">Dots are colored by surname, and lines connect recorded families. Click a generation label to hide or show its plane. Drag to rotate or Shift-drag to select people. Scroll to zoom.</p>
   <div class="layers-toolbar">
    <label id="layers-tree-control" hidden>Tree<select id="layers-tree"></select></label>
    <label>Find a person<select id="layers-person"></select></label>
-   <div class="layers-actions" role="group" aria-label="View controls">
+   <label class="layers-search-control" hidden>Find a person<input id="layers-person-search" type="search" placeholder="Name or record ID" aria-describedby="layers-search-status" autocomplete="off"></label>
+   <details id="layers-download" hidden>
+    <summary>Download</summary>
+    <div class="layers-download-options" aria-label="Download format" role="group">
+     <button type="button" data-format="image">Image</button>
+     <button type="button" data-format="text">Text</button>
+     <button type="button" data-format="gedcom">GEDCOM</button>
+    </div>
+   </details>
+   <div class="layers-actions" id="layers-toolbar-actions" role="group" aria-label="View controls">
     <button type="button" id="layers-zoom-out" title="Zoom out to see more of the tree" aria-label="Zoom out">−</button>
     <button type="button" id="layers-zoom-in" title="Zoom in to see nearby nodes in more detail" aria-label="Zoom in">+</button>
     <button type="button" id="layers-reset" title="Restore the initial position, orientation, zoom, and generation visibility">Reset view</button>
    </div>
    <button type="button" id="layers-generations-open" title="Choose which generation planes to display" aria-haspopup="dialog" aria-controls="layers-generations" hidden>Generations</button>
    <button type="button" id="layers-issues-open" title="Browse people without recorded family connections" aria-haspopup="dialog" aria-controls="layers-isolated" hidden>Data issues</button>
+  </div>
+  <p class="scope" id="layers-search-status" role="status"></p>
+  <p class="scope" id="layers-summary" role="status"></p>
   </div>
   <dialog class="layers-dialog" id="layers-generations" aria-labelledby="layers-generations-title">
    <div class="layers-dialog-heading">
@@ -477,13 +550,19 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
    <p class="sub" id="layers-issues-description">These records have no documented family connections.</p>
    <div id="layers-isolated-list" class="layers-unplaced-list"></div>
   </dialog>
-  <p class="scope" id="layers-summary" role="status"></p>
   <div class="sub" id="layers-surnames" role="group" aria-label="Most common surnames"></div>
   <div class="layers-workspace">
   <div>
-  <canvas id="layers-canvas" tabindex="0" aria-label="Three-dimensional generation layers" aria-describedby="layers-instructions layers-summary">
-   Use the person list to explore family relationships.
-  </canvas>
+  <div class="layers-stage">
+   <canvas id="layers-canvas" tabindex="0" aria-label="Three-dimensional generation layers" aria-describedby="layers-instructions layers-summary">
+    Use the person list to explore family relationships.
+   </canvas>
+   <div class="layers-viewport-controls" id="layers-viewport-controls" role="group" aria-label="Diagram view controls" hidden>
+    <button type="button" id="layers-home" aria-label="Home" title="Home">
+     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 11 9-8 9 8M5 9.2V21h5v-6h4v6h5V9.2"/></svg>
+    </button>
+   </div>
+  </div>
   <div id="layers-unplaced" hidden>
    <h3>Generation unknown</h3>
    <div id="layers-unplaced-list" class="layers-unplaced-list"></div>

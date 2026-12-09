@@ -3,12 +3,8 @@ function profileCsv(headers, rows) {
  return [headers, ...rows].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
-function profileGedcom(people, data) {
- const output = ['0 HEAD', '1 SOUR FAMILY-PROFILE', '1 GEDC', '2 VERS 5.5.1',
-  '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8'];
- const xref = (kind, id) => `@${kind}${id}@`;
- const selected = new Map(people.map(person => [person.id, []]));
- const families = [], sources = new Map();
+function profileExportFamilies(selected, data) {
+ const families = [];
  for (const family of data.families) {
   const links = new Map();
   data.export_facts.parent_slots[family.id].forEach((id, slot) => {
@@ -18,10 +14,51 @@ function profileGedcom(people, data) {
    if (selected.has(id) && !links.has(id)) links.set(id, 'CHIL');
   }
   if (links.size < 2) continue;
+  families.push({family, links});
+ }
+ return families;
+}
+
+function profileTreeText(people, data) {
+ const selected = new Map(people.map(person => [person.id, person]));
+ const mentioned = new Set();
+ const label = id => {
+  mentioned.add(id);
+  const person = selected.get(id);
+  const name = [person.first, person.surname].filter(Boolean).join(' ') || 'Name unknown';
+  const dates = [person.birth == null ? '' : `born ${person.birth}`,
+   person.death == null ? '' : `died ${person.death}`].filter(Boolean);
+  return `Person ${id} · ${name}${dates.length ? ` (${dates.join('; ')})` : ''}`;
+ };
+ const lines = ['Circular tree', `Source: ${data.gedcom || 'Family Profile registries'}`,
+  `${people.length} people`, 'Recorded dates only. Missing dates and relationships remain unknown.', ''];
+ for (const {family, links} of profileExportFamilies(selected, data)) {
+  lines.push(`Family ${family.reference || family.id}${family.role ? ` · ${family.role}` : ''}`);
+  for (const [id, role] of links) {
+   const member = {HUSB:'Partner 1', WIFE:'Partner 2', CHIL:'Child'}[role];
+   lines.push(`  ${member}: ${label(id)}`);
+  }
+  for (const [tag, note] of data.export_facts.families[family.id] || []) {
+   if (tag === 'NOTE') lines.push(`  Note: ${note}`);
+  }
+  lines.push('');
+ }
+ for (const person of people) {
+  if (!mentioned.has(person.id)) lines.push(label(person.id));
+ }
+ return lines.join('\n') + '\n';
+}
+
+function profileGedcom(people, data) {
+ const output = ['0 HEAD', '1 SOUR FAMILY-PROFILE', '1 GEDC', '2 VERS 5.5.1',
+  '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8'];
+ const xref = (kind, id) => `@${kind}${id}@`;
+ const selected = new Map(people.map(person => [person.id, []]));
+ const families = profileExportFamilies(selected, data), sources = new Map();
+ for (const {family, links} of families) {
   for (const [id, role] of links) {
    selected.get(id).push(`1 ${role === 'CHIL' ? 'FAMC' : 'FAMS'} ${xref('F', family.id)}`);
   }
-  families.push([family.id, links]);
  }
 
  function fact(level, [tag, value, children]) {
@@ -52,7 +89,7 @@ function profileGedcom(people, data) {
   for (const id of person.familysearch_ids) fact(1, ['_FSFTID', id, []]);
   output.push(...selected.get(person.id));
  }
- for (const [id, members] of families) {
+ for (const {family:{id}, links:members} of families) {
   output.push(`0 ${xref('F', id)} FAM`);
   for (const [personId, role] of members) output.push(`1 ${role} ${xref('I', personId)}`);
   for (const entry of data.export_facts.families[id] || []) fact(1, entry);
@@ -65,11 +102,11 @@ function profileGedcom(people, data) {
  return output.join('\r\n') + '\r\n';
 }
 
-function downloadProfileExport(content, extension, mimeType) {
+function downloadProfileExport(content, extension, mimeType, filename = 'family-profile-people') {
  const url = URL.createObjectURL(new Blob([content], {type:mimeType}));
  const link = document.createElement('a');
  link.href = url;
- link.download = `family-profile-people.${extension}`;
+ link.download = `${filename}.${extension}`;
  document.body.append(link);
  link.click();
  link.remove();

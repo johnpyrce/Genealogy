@@ -11,6 +11,8 @@
 }
 .desktop-profile main > :is(.eyebrow, h1, #source, .view-tabs) { display: none; }
 .desktop-profile [role="tabpanel"] { padding: 12px 18px 18px; }
+.desktop-profile #circular-panel { padding: 0; }
+.desktop-profile #circular-panel > .panel { margin-top: 0; }
 .desktop-profile .panel {
  border-radius: 6px;
  margin-top: 12px;
