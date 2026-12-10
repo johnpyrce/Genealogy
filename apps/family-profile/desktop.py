@@ -1,6 +1,9 @@
 """Show Family Profile in a native macOS window."""
 
 import argparse
+import json
+import re
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from threading import Lock, Thread
 
@@ -56,7 +59,32 @@ def main() -> None:
         if chrome is not None:
             AppHelper.callAfter(chrome.select_people_tab)
 
-    window.expose(select_people_tab)
+    history_dir = Path.home() / "Library/Application Support/Family Profile/Extractions"
+
+    def history_path(key):
+        if not re.fullmatch(r"[0-9a-f]{64}", key):
+            raise ValueError("Invalid GEDCOM fingerprint")
+        return history_dir / f"{key}.json"
+
+    def load_extractions(keys):
+        result = {}
+        for key in keys:
+            path = history_path(key)
+            if path.exists():
+                result[key] = json.loads(path.read_text(encoding="utf-8"))
+        return result
+
+    def save_extraction(key, request):
+        path = history_path(key)
+        if request is None:
+            path.unlink(missing_ok=True)
+            return
+        history_dir.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile("w", dir=history_dir, encoding="utf-8", delete=False) as output:
+            json.dump(request, output)
+        Path(output.name).replace(path)
+
+    window.expose(select_people_tab, load_extractions, save_extraction)
 
     def open_gedcom() -> None:
         # pywebview runs menu actions on worker threads.

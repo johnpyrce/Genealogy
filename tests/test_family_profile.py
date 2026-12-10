@@ -270,6 +270,12 @@ class ProfileDataTests(unittest.TestCase):
             html = output.read_text(encoding="utf-8")
             data = json.loads(html.split("\nconst data=", 1)[1].split(";\n", 1)[0])
             self.assertEqual(data["gedcom"], "first.ged, second.ged")
+            original, additional = data["extractions"]
+            self.assertEqual(original["key"], build_data(first_path)["extractions"][0]["key"])
+            self.assertEqual(original["people"], [1, 2, 3])
+            self.assertEqual(additional["people"], [1, 2, 4])
+            self.assertEqual(original["families"], [{"parents": [1], "children": [2]}])
+            self.assertEqual(additional["families"][1], {"parents": [4], "children": [2]})
             self.assertEqual(len(data["people"]), 4)
             self.assertEqual(data["coverage"]["without_parents"], 3)
             self.assertEqual(data["coverage"]["years"], [1900, 1930])
