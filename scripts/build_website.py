@@ -298,7 +298,12 @@ def build_names() -> None:
     )
     doc_page(CONFIG["documents"]["goscinski"]["source"], CONFIG["documents"]["goscinski"]["output"])
     doc_page(CONFIG["documents"]["pyrc"]["source"], CONFIG["documents"]["pyrc"]["output"])
-    doc_page(CONFIG["documents"]["pyrce"]["source"], CONFIG["documents"]["pyrce"]["output"], link_map=america_link_map())
+    documents = CONFIG["documents"]
+    pyrce_links = america_link_map()
+    for key in ("america", "pyrc"):
+        target = documents[key]
+        pyrce_links[Path(target["source"]).name] = f'/{Path(target["output"]).parent.as_posix()}/'
+    doc_page(documents["pyrce"]["source"], documents["pyrce"]["output"], link_map=pyrce_links)
 
 
 def build_tree() -> None:
