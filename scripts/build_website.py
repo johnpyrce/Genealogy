@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import csv
 import html
 import base64
+from collections.abc import Collection
 from io import BytesIO
 import json
 import re
@@ -18,7 +20,7 @@ from urllib.parse import quote, unquote
 from xml.etree import ElementTree
 
 
-from scripts.lib.genealogy_data import ROOT, load_sources
+from scripts.lib.genealogy_data import ROOT, load_people, load_sources
 from scripts.lib.website_dates import current_publication_date, publication_date_html
 
 CONFIG = json.loads((ROOT / "website/site.json").read_text(encoding="utf-8"))
@@ -306,6 +308,53 @@ def build_names() -> None:
     doc_page(documents["pyrce"]["source"], documents["pyrce"]["output"], link_map=pyrce_links)
 
 
+def reunion_url() -> str:
+    return "/" + Path(CONFIG["reunion"]["output"]).parent.as_posix() + "/"
+
+
+def build_reunion() -> None:
+    config = CONFIG["reunion"]
+    people = {str(person["id"]): person for person in load_people()}
+    labels = {"name": "Full-name match", "likely": "Likely match",
+              "unresolved": "Needs confirmation", "unmatched": "No clear match"}
+    with (ROOT / config["source"]).open(encoding="utf-8", newline="") as source:
+        entries = list(csv.DictReader(source))
+    if [int(entry["number"]) for entry in entries] != list(range(1, 53)):
+        raise ValueError("The reunion key must list numbers 1–52 in order.")
+    rows, markers = [], []
+    for entry in entries:
+        number, name = int(entry["number"]), html.escape(entry["name"])
+        status, pid = entry["match"], entry["person_id"]
+        if bool(pid) != (status in {"name", "likely"}) or (pid and pid not in people):
+            raise ValueError(f"Invalid family tree link for reunion number {number}")
+        link = "—"
+        if pid:
+            person = people[pid]
+            registered = html.escape(f"{person['first']} {person['surname']}")
+            link = f'<a href="/tree/viewer/app/family_tree.html?person={pid}">{registered} (P{pid})</a>'
+        subject = quote(f"Muszyna reunion 2026 #{number} — {entry['name']}", safe="")
+        rows.append(f'''<tr id="guest-{number}" data-match="{status}">
+            <td>{number}</td><td><a href="#key-{number}">{name}</a></td>
+            <td>{labels[status]}</td><td>{link}</td>
+            <td><a href="mailto:rekarpyrce@gmail.com?subject={subject}" aria-label="Suggest a correction for {name}">Correct</a></td></tr>''')
+        x, y = int(entry["x"]), int(entry["y"])
+        markers.append(f'''<a id="key-{number}" href="#guest-{number}" title="{name}"
+            aria-label="{number}. {name}" style="left:{100*x/1313:.3f}%;top:{100*y/1140:.3f}%">{number}</a>''')
+    counts = {key: sum(entry["match"] == key for entry in entries) for key in labels}
+    options = "".join(
+        f'<option value="{key}">{label} ({counts[key]})</option>'
+        for key, label in labels.items()
+    )
+    title = "2026 Muszyna family reunion"
+    body = Template(read("website/templates/reunion.html")).substitute(
+        title=title, photo="/assets/photos/muszyna/" + quote(config["photo"]),
+        original=f'/photos/{photo_slug(config["photo"])}/',
+        companion=f'/photos/{photo_slug(config["companion"])}/',
+        markers="".join(markers), rows="".join(rows), options=options, **counts,
+    )
+    write(config["output"], page(title, body, title))
+
+
 def build_tree() -> None:
     title, introduction = markdown(read(CONFIG["documents"]["tree"]["source"]))
     overview = CONFIG["tree_overview"]
@@ -321,6 +370,7 @@ def build_tree() -> None:
         ("/tree/viewer/", "Family-tree viewer"),
         ("/tree/graph/", "Relationship graph"),
         ("/tree/text/", "Text family tree"),
+        (reunion_url(), "Current generations"),
     ]
     cards = "".join(section_card(href, label) for href, label in links)
     body = (
@@ -450,11 +500,12 @@ def photo_slug(filename: str) -> str:
     return readable + "-" + hashlib.sha256(filename.encode("utf-8")).hexdigest()[:12]
 
 
-def image_files(directory: Path) -> list[Path]:
+def image_files(directory: Path, excluded_photos: Collection[str] = ()) -> list[Path]:
     suffixes = {".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
     if not directory.is_dir():
         raise FileNotFoundError(f"Photo collection unavailable: {directory}. Check website/site.json and the linked drive.")
-    return sorted(path for path in directory.iterdir() if path.is_file() and path.suffix.lower() in suffixes)
+    return sorted(path for path in directory.iterdir()
+                  if path.name not in excluded_photos and path.is_file() and path.suffix.lower() in suffixes)
 
 
 def linked_video_files(directory: Path) -> list[tuple[str, str]]:
@@ -490,8 +541,9 @@ def image_gallery(
     photo_notes: dict[str, str] | None = None,
     linked_videos: list[tuple[str, str]] | None = None,
     filenames: list[str] | None = None,
+    excluded_photos: Collection[str] = (),
 ) -> dict[str, str]:
-    files = image_files(source_dir)
+    files = image_files(source_dir, excluded_photos)
     if filenames is not None:
         available = {path.name: path for path in files}
         files = []
@@ -606,7 +658,7 @@ def america_link_map() -> dict[str, str]:
         prefix = collection.get("source_prefix", "media/SophieJoseph")
         gallery_url = "/america/photos/" if key == "america" else f"/america/photos/{key}/"
         selected = collection.get("files")
-        for path in image_files(directory):
+        for path in image_files(directory, collection.get("excluded_photos", ())):
             if selected is not None and path.name not in selected:
                 continue
             source = f"../../{prefix}/{path.name}"
@@ -617,13 +669,22 @@ def america_link_map() -> dict[str, str]:
 
 
 def build_legacy_photo_links() -> None:
+    def redirect_photo(slug: str, url: str, title: str, label: str) -> None:
+        redirect = page(title, f'<p><a href="{url}">{label}</a></p>')
+        redirect = redirect.replace("</head>", f'<meta http-equiv="refresh" content="0;url={url}"></head>')
+        write(f"america/photos/{slug}/index.html", redirect)
+
+    gallery_url = "/america/photos/"
     for number, filename in CONFIG["legacy_photo_urls"].items():
+        if filename is None:
+            redirect_photo(number, gallery_url, "Photograph removed", "View gallery")
+            continue
         url = f"/america/photos/{photo_slug(filename)}/"
         if not (DIST / url.lstrip("/") / "index.html").is_file():
             raise FileNotFoundError(f"Published photo is missing: {filename}. Update legacy_photo_urls explicitly if intentionally removed.")
-        redirect = page("Photograph moved", f'<p><a href="{url}">View photograph</a></p>')
-        redirect = redirect.replace("</head>", f'<meta http-equiv="refresh" content="0;url={url}"></head>')
-        write(f"america/photos/{number}/index.html", redirect)
+        redirect_photo(number, url, "Photograph moved", "View photograph")
+    for filename in CONFIG.get("collections", {}).get("america", {}).get("excluded_photos", ()):
+        redirect_photo(photo_slug(filename), gallery_url, "Photograph removed", "View gallery")
 
 
 def build_america() -> None:
@@ -631,6 +692,7 @@ def build_america() -> None:
     image_gallery(ROOT / collection["directory"], "assets/photos/sophie-joseph", "Joseph and Sophie in America — documents and photographs", "america/photos/index.html", convert=True, detail_pages=True, gallery_class="america-photos",
                   description_html='<p><a href="/america/">Read the America story</a> · <a href="/photos/">Pictures from Muszyna</a>. Select an image to read its notes and open it full size.</p>',
                   photo_captions=collection.get("photo_captions"), photo_notes=collection.get("photo_notes"),
+                  excluded_photos=collection.get("excluded_photos", ()),
                   linked_videos=linked_video_files(ROOT / collection["directory"]))
     for key, related in CONFIG["collections"].items():
         if not related.get("america_related"):
@@ -690,6 +752,7 @@ def main() -> None:
     build_sources()
     build_names()
     build_tree()
+    build_reunion()
     build_analytics()
     build_download()
     build_stories()

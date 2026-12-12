@@ -16,6 +16,14 @@ connections are explicitly identified instead of being presented as source text.
 
 Jump to [S1](#s1), [S2](#s2), [S3](#s3), [S4](#s4), [S5](#s5), [S6](#s6), or [S7](#s7). Select a chart image, linked source name, or GEDCOM download to examine the original.
 
+<a id="current-generations"></a>
+
+## Current generations
+
+The numbered key to the second photograph from the 2026 Poland–USA reunion in Muszyna lists 52 people. It records the names used at the reunion. A matching name alone cannot establish identity or a family relationship.
+
+[Explore Current generations](/tree/current-generations/) to compare the photograph with the family tree, see the original key and suggest a correction.
+
 ## Source overview
 
 | ID | Source | Description | Quality | How it is used |

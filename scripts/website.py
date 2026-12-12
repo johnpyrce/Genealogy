@@ -88,7 +88,8 @@ def input_digest() -> str:
                     raise FileNotFoundError(f"Selected photo is missing: {source}")
                 paths.append(source)
         else:
-            paths.extend(p for p in directory.iterdir() if p.is_file() and p.name != ".DS_Store")
+            excluded = {".DS_Store", *collection.get("excluded_photos", ())}
+            paths.extend(p for p in directory.iterdir() if p.name not in excluded and p.is_file())
     return digest_files(paths)
 
 

@@ -1,0 +1,26 @@
+<article class="document reunion">
+  <a href="/tree/">Family trees</a> / Current generations
+  <h1>$title</h1>
+  <p>Who came together in Muszyna? The numbered key to the second reunion photograph names 52 people from Poland and the United States. Select a number to find a name, or select a name in the list to see its position in the key.</p>
+  <div class="reunion-scroll" tabindex="0" aria-label="Group photograph and numbered key">
+    <div class="reunion-sheet">
+      <img src="$photo" alt="Reunion group outside a building, with a numbered outline of the group below">
+      $markers
+    </div>
+  </div>
+  <p><a href="$original">Full photograph and printable key</a> · <a href="$companion">Companion photograph</a> · <a href="/sources/#current-generations">About this source</a></p>
+  <h2>Who’s in the photograph?</h2>
+  <p><strong>$name names</strong> match a person in the expected generation. Another <strong>$likely likely matches</strong> involve married names, nicknames or spelling variants. We need help confirming $unresolved identities and finding connections for $unmatched people with no clear match.</p>
+  <p>Know someone here? Choose <strong>Correct</strong> beside their name to email a correction or share how they connect to the family.</p>
+  <div class="reunion-filters" hidden>
+    <label>Find a person <input type="search" placeholder="Name or number"></label>
+    <label>Family tree match <select><option value="">All 52 people</option>$options</select></label>
+    <output aria-live="polite"></output>
+  </div>
+  <div class="table-scroll">
+    <table aria-label="Reunion photograph index">
+      <thead><tr><th>No.</th><th>Photo key</th><th>Match</th><th>Family tree</th><th>Feedback</th></tr></thead>
+      <tbody>$rows</tbody>
+    </table>
+  </div>
+</article>

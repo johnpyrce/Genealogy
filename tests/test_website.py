@@ -11,6 +11,19 @@ from scripts import build_website, website, visitor_access
 
 
 class WebsiteTests(unittest.TestCase):
+    def test_reunion_index_and_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            with patch.object(build_website, "DIST", output):
+                build_website.build_reunion()
+            page = (output / build_website.CONFIG["reunion"]["output"]).read_text(encoding="utf-8")
+            self.assertEqual(page.count('id="guest-'), 52)
+            self.assertEqual(page.count('id="key-'), 52)
+            self.assertEqual(page.count('family_tree.html?person='), 37)
+            self.assertIn('family_tree.html?person=169">Paweł Gościński', page)
+            self.assertIn('href="/sources/#current-generations"', page)
+            self.assertNotIn("Approximate age", page)
+
     def test_generated_tree_views_use_configured_routes_and_related_links(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
@@ -35,9 +48,11 @@ class WebsiteTests(unittest.TestCase):
             index = (output / 'tree/index.html').read_text(encoding='utf-8')
             stream = (output / config['tree_surnames']['page']).read_text(encoding='utf-8')
             overview = (output / config['tree_overview']['page']).read_text(encoding='utf-8')
+            self.assertIn('href="/tree/current-generations/">Current generations</a>', index)
             self.assertIn('href="/tree/surname-test/">Surname streams</a>', index)
             self.assertIn('src="/tree/surname-test/app/index.html" title="Surname streams"', stream)
             self.assertIn('href="/tree/overview/">Explore the generation overview</a>', stream)
+            self.assertIn('href="/tree/current-generations/">Current generations</a>', index)
             self.assertIn('href="/tree/surname-test/">Explore surname streams</a>', overview)
             self.assertEqual((output / config['tree_surnames']['output']).read_text(encoding='utf-8'),
                              'surname_stream.html')
@@ -84,6 +99,8 @@ class WebsiteTests(unittest.TestCase):
                 build_website.build_sources()
             page = (output / "sources/index.html").read_text(encoding="utf-8")
             self.assertIn('<a id="s7"></a>', page)
+            self.assertIn('id="current-generations"', page)
+            self.assertIn('href="/tree/current-generations/"', page)
             self.assertIn('GEDCOM-formatted export from a manually created family tree in FamilySearch.org', page)
             self.assertIn('<td>S7</td>', page)
             self.assertIn('href="/assets/charts/PyrceFamily.ged"', page)

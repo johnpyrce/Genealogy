@@ -354,7 +354,7 @@ Addresses recorded for the family are:
 - Sophie Pyrch, “Statement of Facts to Be Used in Filing My Petition for
   Citizenship,” 1933, page 3; [archived statement](../../media/SophieJoseph/1933%20-%20Citizenship%20Petition.png).
 - S.S. *Kaiser Wilhelm II* passenger manifest, arrival February 4, 1913, line
-  2, Zofia Goscinska; [archived manifest](../../media/SophieJoseph/1913%20-%20Zofia%20Goscinska%20Manifest%20-%20line%202%3F.gif).
+  2, Zofia Goscinska.
 - S.S. *Pretoria* passenger manifest, arrival December 13, 1905, line 5, Josef
   Pyrc; [archived manifest](../../media/SophieJoseph/1905%20-%20Josef%20Pyrc%20Pretoria%20Manifest%3F%20%28line%205%29.gif).
 - Sophie’s naturalization record, reverse, March 22, 1938;

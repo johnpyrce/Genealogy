@@ -14,3 +14,16 @@ a[id]{display:block;scroll-margin-top:5rem}
 @media(max-width:460px){.tool-page iframe.relationship-graph-frame{min-height:65rem}}
 .document-image--timeline img{width:90%;height:auto;max-height:none}
 .media-card .video-preview{display:flex;min-height:14rem;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;background:#e9f5f4;color:var(--ink);text-decoration:none}.video-play{font-size:3rem;color:#2d7b83}.video-preview:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.document.reunion{max-width:68rem}
+.reunion p{max-width:52rem}
+.reunion-scroll{overflow:auto;background:white}
+.reunion-sheet{position:relative;min-width:68rem;aspect-ratio:1313/1140;overflow:clip}
+.reunion-sheet img{width:100%;height:100%;object-fit:cover;object-position:top}
+.reunion-sheet a{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--nav);color:white;font:bold .78rem system-ui;text-decoration:none;scroll-margin:10rem}
+.reunion-sheet a:is(:hover,:focus,:target,.selected){background:var(--accent);outline:3px solid #ffbd46;z-index:1;scale:1.15}
+.reunion-filters:not([hidden]){display:flex;gap:1rem;align-items:end;flex-wrap:wrap}
+.reunion-filters :is(input,select){display:block;max-width:100%;padding:.55rem;font:inherit;background:white;color:inherit;border:1px solid var(--muted);border-radius:.3rem}
+.reunion tr{scroll-margin:9rem}
+.reunion tr:is(:target,.selected){background:#fff0ce}
+.reunion td:nth-child(2){min-width:9rem;font-weight:600}

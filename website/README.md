@@ -50,6 +50,12 @@ Edit `docs/sections/pyrce_events.csv` to update the Joseph and Sophie timeline.
 The full build, including `./preview_site.sh`, regenerates
 `docs/sections/joseph_sophie_timeline_vertical.svg` before building the website.
 
+The Current generations page uses the `reunion` mapping in `site.json`.
+Edit `docs/sections/reunion_2026.csv` to revise the photo index. Coordinates
+refer to the top 1313 × 1140 portion of the numbered sheet scaled to 1313 × 1700.
+Only `name` and `likely` matches link to registry IDs. Leave `person_id` empty
+for `unresolved` and `unmatched`. Keep research notes separate from this index.
+
 The Muszyna collection's `first_photo` setting selects the first gallery image;
 the remaining images keep their filename order. `photo_credits` records linked
 source credits shown in the gallery and on each credited image's detail page.
@@ -78,6 +84,9 @@ of its position in the gallery. Adding a new image preserves existing URLs;
 renaming an image changes its URL. `legacy_photo_urls` preserves the numbered
 links from published version 23. Keep those entries; an intentionally removed or
 renamed photo requires explicitly updating the corresponding mapping.
+To remove a photo from the site while retaining the original, list its filename
+in `collections.america.excluded_photos`. Set its numbered mapping to `null` to
+redirect that old link to the gallery.
 
 ## Build and validation
 

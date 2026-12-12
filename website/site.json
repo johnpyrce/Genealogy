@@ -82,6 +82,12 @@
       "output": "stories/index.html"
     }
   },
+  "reunion": {
+    "source": "docs/sections/reunion_2026.csv",
+    "output": "tree/current-generations/index.html",
+    "photo": "2026 - Poland-USA Muszyna - 2.jpg",
+    "companion": "2026 - Poland-USA Muszyna - 1.jpg"
+  },
   "tree_overview": {
     "source": "artifacts/interactive/generation_overview.html",
     "output": "tree/overview/app/index.html",
@@ -102,10 +108,12 @@
   "collections": {
     "america": {
       "directory": "media/SophieJoseph",
+      "excluded_photos": [
+        "1913 - Sophie on Kaiser Wilhelm III.jpg",
+        "1913 - Zofia Goscinska Manifest - line 2?.gif",
+        "1913 - Zofia Goscinska Page 2 Manifest?.gif"
+      ],
       "photo_captions": {
-        "1913 - Sophie on Kaiser Wilhelm III.jpg": "1913 — ship photograph captioned “Kaiser Wilhelm III”",
-        "1913 - Zofia Goscinska Manifest - line 2?.gif": "1913 - Zofia Gościńska Manifest - line 2?",
-        "1913 - Zofia Goscinska Page 2 Manifest?.gif": "1913 - Zofia Gościńska Page 2 Manifest?",
         "1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif": "1940s - Pyrce Bobbie Charlie Sophie Betty Ted",
         "1940s - Sohie Portrait.tif": "1940s - Sophie Portrait",
         "1940s - Ted, Sophie, Andrew Gocinski, Unknown.tif": "1940s — Ted, Sophie, Andrew (surname captioned “Gocinski”), and an unidentified person",
@@ -117,7 +125,6 @@
         "Sophie was from Muszyna, PO.tif": "Sophie was from Muszyna, Poland"
       },
       "photo_notes": {
-        "1913 - Sophie on Kaiser Wilhelm III.jpg": "The filename identifies Sophie and Kaiser Wilhelm III; the narrative discusses a possible 1913 manifest on Kaiser Wilhelm II. The ship and traveler identification remain unconfirmed.",
         "1920s - Pyrch Joseph, Ted, Betty, Charly, Sophie, Stanley - colorized.jpg": "Colorized version.",
         "1930s - Joseph Pyrce, Died 12-1939.tif": "The original filename gives December 1939 as Joseph’s death date. The family charts and timeline give 1940. This disagreement remains unresolved.",
         "1940s - Pyrce Bobbie Charlie Sophie Betty Ted - colored.tif": "Colorized version.",
@@ -180,9 +187,9 @@
     "01": "1905 - Josef Pyrc Pretoria Manifest? (line 5).gif",
     "02": "1905 - Pretoria Transported Josef?.jpg",
     "03": "1910 - Sophie & Joseph Wedding.jpg",
-    "04": "1913 - Sophie on Kaiser Wilhelm III.jpg",
-    "05": "1913 - Zofia Goscinska Manifest - line 2?.gif",
-    "06": "1913 - Zofia Goscinska Page 2 Manifest?.gif",
+    "04": null,
+    "05": null,
+    "06": null,
     "07": "1920s - Betty & Joseph.tif",
     "08": "1920s - Pyrch Joseph, Ted, Betty, Charly, Sophie, Stanley.jpg",
     "09": "1930 - Census as Puirch.jpg",

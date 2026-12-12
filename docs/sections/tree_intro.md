@@ -8,5 +8,6 @@ Choose the view that suits what you want to find:
 - [Family-tree viewer](/tree/viewer/): find a person and explore their parents, children, and family branch. Search accepts names with or without Polish accents.
 - [Relationship graph](/tree/graph/): see how the family branches connect. Circles represent people; squares connect recorded partners and children.
 - [Text family tree](/tree/text/): read or download a searchable outline of families and their descendants.
+- [Current generations](/tree/current-generations/) — find relatives in the 2026 Muszyna reunion photograph and help identify their family connections.
 
 The trees show what is recorded in the source charts. Blank dates and missing relationships mean that information has not been recorded here. Where sources disagree, the notes preserve the alternatives.

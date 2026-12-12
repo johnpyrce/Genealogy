@@ -482,7 +482,9 @@
       if (matches.length) selectPerson(matches[0].id);
     });
     searchPeople();
-    showDetails(byId.get(payload.root));
+    const requestedPerson = new URLSearchParams(location.search).get('person');
+    const startingPerson = byId.has(requestedPerson) ? requestedPerson : payload.root;
+    showDetails(byId.get(startingPerson));
     try {
       if (!window.f3 || !window.d3) throw new Error('Chart libraries could not be loaded. Connect to the internet and reload this file.');
       // The library mutates its data while building the tree; keep search records intact.
@@ -492,7 +494,7 @@
         .setSingleParentEmptyCard(false)
         .setAfterUpdate(updateLegend);
       configureCards(chart, (event, node) => selectPerson(node.data.id));
-      selectPerson(payload.root, true);
+      selectPerson(startingPerson, true);
       document.getElementById('fit').disabled = false;
       document.getElementById('home').disabled = false;
       document.getElementById('entire-tree').disabled = false;

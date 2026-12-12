@@ -24,3 +24,39 @@ if(relationshipGraph){
     }
   },{capture:true,passive:false});
 }
+
+const reunion = document.querySelector('.reunion');
+if (reunion) {
+  const filters = reunion.querySelector('.reunion-filters');
+  const search = filters.querySelector('input');
+  const status = filters.querySelector('select');
+  const rows = [...reunion.querySelectorAll('tbody tr')];
+  const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ł', 'l');
+  function filterGuests() {
+    const term = normalize(search.value.trim()).replace(/^#/, '');
+    let count = 0;
+    for (const row of rows) {
+      const matches = /^\d+$/.test(term) ? row.cells[0].textContent === term :
+        normalize(row.cells[1].textContent + ' ' + row.cells[3].textContent).includes(term);
+      row.hidden = !matches || !!status.value && row.dataset.match !== status.value;
+      if (!row.hidden) count++;
+    }
+    filters.querySelector('output').textContent = count ? count + ' of 52' : 'No matches';
+  }
+  filters.hidden = false;
+  filters.addEventListener('input', filterGuests);
+  filterGuests();
+  reunion.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor) return;
+    const number = anchor.hash.split('-')[1];
+    const row = document.getElementById('guest-' + number);
+    if (row.hidden) {
+      search.value = status.value = '';
+      filterGuests();
+    }
+    reunion.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
+    row.classList.add('selected');
+    document.getElementById('key-' + number).classList.add('selected');
+  });
+}

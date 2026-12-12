@@ -173,7 +173,7 @@ def main() -> None:
     finally:
         connection.close()
     existing.update({
-        "title": "The Muszyna genealogy has nine documented generations",
+        "title": "The family tree spans nine documented generations",
         "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "buildStatus": args.build_status,
         "status": "reviewed",
