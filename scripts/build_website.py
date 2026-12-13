@@ -26,6 +26,7 @@ from scripts.lib.website_dates import current_publication_date, publication_date
 CONFIG = json.loads((ROOT / "website/site.json").read_text(encoding="utf-8"))
 DIST = ROOT / "artifacts/website/dist"
 NAV = CONFIG["navigation"]
+REUNION_TITLE = "Current generations from 2026 Muszyna family reunion"
 
 
 def read(path: str) -> str:
@@ -202,22 +203,50 @@ def footer() -> str:
     return f'''<footer class="site-footer"><span>By John Pyrce · {date_html}</span><a href="mailto:rekarpyrce@gmail.com">Comments</a></footer>'''
 
 
-def page(title: str, body: str, description: str = "Our Polish Family History") -> str:
+def page_navigation(previous: str = "", following: str = "", *, gallery: str = "") -> str:
+    label = "Photograph navigation" if gallery else "Page sequence"
+    links = []
+    if previous:
+        links.append(f'<a href="{html.escape(previous, quote=True)}" rel="prev">Previous</a>')
+    if gallery:
+        links.append(f'<a href="{html.escape(gallery, quote=True)}">All photos</a>')
+    if following:
+        links.append(f'<a href="{html.escape(following, quote=True)}" rel="next">Next</a>')
+    return f'<nav class="page-navigation" aria-label="{label}">{"".join(links)}</nav>'
+
+
+def page(title: str, body: str, description: str = "Our Polish Family History", *,
+         navigation: str = "", browser_title: str | None = None) -> str:
     template = Template((ROOT / "website/templates/page.html").read_text(encoding="utf-8"))
     stylesheet_version = hashlib.sha256((ROOT / "website/templates/site.css").read_bytes()).hexdigest()[:12]
     script_version = hashlib.sha256((ROOT / "website/templates/site.js").read_bytes()).hexdigest()[:12]
     icon_version = hashlib.sha256((ROOT / "website/templates/favicon.svg").read_bytes()).hexdigest()[:12]
     site_title = "Our Polish Family History"
-    browser_title = site_title if not title or title == site_title else f"{title} · {site_title}"
+    if browser_title is None:
+        browser_title = site_title if not title or title == site_title else f"{title} · {site_title}"
     return template.substitute(description=html.escape(description, quote=True),
-                               title=html.escape(browser_title), header=header(), body=body, footer=footer(),
+                               title=html.escape(browser_title), header=header(), body=body,
+                               navigation=navigation, footer=footer(),
                                stylesheet_version=stylesheet_version, script_version=script_version,
                                icon_version=icon_version)
 
 
+def write_page(output: str, title: str, body: str, description: str, *,
+               browser_title: str | None = None, next_url: str | None = None) -> None:
+    children = CONFIG["navigation_children"]
+    routes = [route for href, _ in NAV for route in (href, *children.get(href, ()))]
+    route = "/" + output.removesuffix("index.html")
+    navigation = ""
+    if route in routes:
+        position = routes.index(route)
+        following = next_url if next_url is not None else routes[(position + 1) % len(routes)]
+        navigation = page_navigation(routes[position - 1], following)
+    write(output, page(title, body, description, navigation=navigation, browser_title=browser_title))
+
+
 def doc_page(source: str, output: str, *, link_map: dict[str, str] | None = None) -> None:
     title, body = markdown(read(source), link_map)
-    write(output, page(title, f'<article class="document">{body}</article>', title))
+    write_page(output, title, f'<article class="document">{body}</article>', title)
 
 
 def section_card(href: str, label: str) -> str:
@@ -242,7 +271,7 @@ def section_card(href: str, label: str) -> str:
 def card_index(title: str, links: list[tuple[str, str]], output: str, introduction: str = "") -> None:
     cards = "".join(section_card(href, label) for href, label in links)
     body = f'<section class="page-title"><h1>{html.escape(title)}</h1>{introduction}</section><nav class="section-grid" aria-label="{html.escape(title)}">{cards}</nav>'
-    write(output, page(title, body, title))
+    write_page(output, title, body, title)
 
 
 def copy_file(source: Path, target: Path) -> None:
@@ -264,7 +293,7 @@ def build_home() -> None:
     ]
     links = "".join(section_card(href, label) for href, label in sections)
     body = f'<article class="document intro">{intro}</article><section class="index"><nav class="section-grid" aria-label="Explore the archive">{links}</nav></section>'
-    write(CONFIG["documents"]["home"]["output"], page(title, body, title))
+    write_page(CONFIG["documents"]["home"]["output"], title, body, title)
 
 
 def build_sources() -> None:
@@ -284,7 +313,7 @@ def build_sources() -> None:
     images = f'<div class="media-grid">{"".join(cards)}</div>'
     report = report.replace(heading, heading + images, 1)
     body = f'<article class="document">{report}</article>'
-    write(CONFIG["documents"]["sources"]["output"], page(title, body, title))
+    write_page(CONFIG["documents"]["sources"]["output"], title, body, title)
 
 
 def build_names() -> None:
@@ -345,14 +374,13 @@ def build_reunion() -> None:
         f'<option value="{key}">{label} ({counts[key]})</option>'
         for key, label in labels.items()
     )
-    title = "2026 Muszyna family reunion"
     body = Template(read("website/templates/reunion.html")).substitute(
-        title=title, photo="/assets/photos/muszyna/" + quote(config["photo"]),
+        title=REUNION_TITLE, photo="/assets/photos/muszyna/" + quote(config["photo"]),
         original=f'/photos/{photo_slug(config["photo"])}/',
         companion=f'/photos/{photo_slug(config["companion"])}/',
         markers="".join(markers), rows="".join(rows), options=options, **counts,
     )
-    write(config["output"], page(title, body, title))
+    write_page(config["output"], REUNION_TITLE, body, REUNION_TITLE)
 
 
 def build_tree() -> None:
@@ -365,19 +393,19 @@ def build_tree() -> None:
     atlas_url = "/" + str(Path(atlas["page"]).parent) + "/"
     links = [
         (overview_url, "Overview"),
-        (surnames_url, "Surname streams"),
-        (atlas_url, "Generation Atlas"),
         ("/tree/viewer/", "Family-tree viewer"),
+        (reunion_url(), REUNION_TITLE),
         ("/tree/graph/", "Relationship graph"),
-        ("/tree/text/", "Text family tree"),
-        (reunion_url(), "Current generations"),
+        (atlas_url, "Generation atlas"),
+        (surnames_url, "Surname streams"),
+        ("/tree/text/", "Complete family tree"),
     ]
     cards = "".join(section_card(href, label) for href, label in links)
     body = (
         f'<article class="document">{introduction}</article>'
         f'<nav class="section-grid" aria-label="{html.escape(title)}">{cards}</nav>'
     )
-    write(CONFIG["documents"]["tree"]["output"], page(title, body, title))
+    write_page(CONFIG["documents"]["tree"]["output"], title, body, title)
     artifacts = ROOT / "artifacts/interactive"
     copy_file(ROOT / overview["source"], DIST / overview["output"])
     copy_file(ROOT / surnames["source"], DIST / surnames["output"])
@@ -393,7 +421,7 @@ def build_tree() -> None:
     for route, label, src in [
         (overview["page"], "Overview", "/" + overview["output"]),
         (surnames["page"], "Surname streams", "/" + surnames["output"]),
-        (atlas["page"], "Generation Atlas", "/" + atlas["output"]),
+        (atlas["page"], "Generation atlas", "/" + atlas["output"]),
         ("tree/viewer/index.html", "Family-tree viewer", "/tree/viewer/app/family_tree.html"),
         ("tree/graph/index.html", "Relationship graph", "/tree/graph/app/genealogy_relationship_graph.html"),
     ]:
@@ -412,7 +440,7 @@ def build_tree() -> None:
         elif route == surnames["page"]:
             related = f' · <a href="{overview_url}">Explore the generation overview</a>'
         elif route == "tree/viewer/index.html":
-            related = f' · <a href="{atlas_url}">Explore Generation Atlas</a>'
+            related = f' · <a href="{atlas_url}">Explore the generation atlas</a>'
         elif route == atlas["page"]:
             related = ' · <a href="/tree/viewer/">Explore the family-tree viewer</a>'
         body = (f'<section class="tool-page"><h1>{label}</h1>'
@@ -420,7 +448,7 @@ def build_tree() -> None:
                 f'{related}'
                 ' · <a href="/tree/">Choose another tree view</a></p>'
                 f'<iframe{frame_attributes} src="{html.escape(frame_src, quote=True)}" title="{label}"></iframe></section>')
-        write(route, page(label, body, label))
+        write_page(route, label, body, label)
     tree_document = read(CONFIG["documents"]["text_tree"]["source"])
     _, separator, remainder = tree_document.partition("```text\n")
     tree_text, closing, _ = remainder.partition("\n```")
@@ -433,7 +461,8 @@ def build_tree() -> None:
         'Download text tree (.txt)</a></p>'
     )
     text_body = text_body.replace("<pre><code>", download_link + "<pre><code>", 1)
-    write(CONFIG["documents"]["text_tree"]["output"], page(text_title, f'<article class="document">{text_body}</article>', text_title))
+    write_page(CONFIG["documents"]["text_tree"]["output"], text_title,
+               f'<article class="document">{text_body}</article>', text_title, browser_title=text_title)
 
 
 def build_analytics() -> None:
@@ -459,8 +488,8 @@ def build_analytics() -> None:
         snapshot = (ROOT / "apps/analytics-dashboard/src/data.json").read_text(encoding="utf-8")
     write("api/snapshot", snapshot)
     write("api/presentation", json.dumps({"presentation": {}, "revision": 0, "canEdit": False}) + "\n")
-    body = '''<section class="tool-page"><h1>Genealogy analytics</h1><iframe src="/analytics/app/index.html" title="Genealogy analytics dashboard"></iframe></section>'''
-    write("analytics/index.html", page("Genealogy analytics", body, "Genealogy analytics"))
+    body = '''<section class="tool-page"><h1>Genealogy analytics</h1><iframe src="/analytics/app/index.html?embed=1" title="Genealogy analytics dashboard"></iframe></section>'''
+    write_page("analytics/index.html", "Genealogy analytics", body, "Genealogy analytics")
 
 
 def build_download() -> None:
@@ -473,7 +502,7 @@ def build_download() -> None:
 <a class="section-card section-card--record" href="/tree/text/family_tree.txt" download>Download text family tree (.txt)</a>
 <a class="section-card section-card--record" href="/tree/text/">Read the text tree online</a>
 </nav>'''
-    write(CONFIG["documents"]["download"]["output"], page(title, body, title))
+    write_page(CONFIG["documents"]["download"]["output"], title, body, title)
 
 
 def build_stories() -> None:
@@ -491,7 +520,7 @@ def build_stories() -> None:
             link_map[original] = f"/{output}?v={version}"
         title, body = markdown(read(story["source"]), link_map)
         body = f'<article class="document">{body}<p><a href="/stories/">Back to Stories</a></p></article>'
-        write(story["output"], page(title, body, title))
+        write_page(story["output"], title, body, title)
 
 
 def photo_slug(filename: str) -> str:
@@ -542,6 +571,7 @@ def image_gallery(
     linked_videos: list[tuple[str, str]] | None = None,
     filenames: list[str] | None = None,
     excluded_photos: Collection[str] = (),
+    next_url: str | None = None,
 ) -> dict[str, str]:
     files = image_files(source_dir, excluded_photos)
     if filenames is not None:
@@ -628,15 +658,12 @@ def image_gallery(
         )
         cards = [card for _, card in sorted(catalog, key=lambda item: item[0])]
     body = f'<section class="page-title"><h1>{html.escape(title)}</h1></section><section class="collection">{description}<div class="{class_name}">{"".join(cards)}</div></section>'
-    write(output, page(title, body, title))
+    write_page(output, title, body, title, next_url=next_url)
     if detail_pages:
         for index, (source, url, _detail_url) in enumerate(photos):
-            links = []
-            if index > 0:
-                links.append(f'<a href="{photos[index - 1][2]}">Previous</a>')
-            links.append(f'<a href="{gallery_url}">All photos</a>')
-            if index + 1 < len(photos):
-                links.append(f'<a href="{photos[index + 1][2]}">Next</a>')
+            previous = photos[index - 1][2] if len(photos) > 1 else ""
+            following = photos[(index + 1) % len(photos)][2] if len(photos) > 1 else ""
+            navigation = page_navigation(previous, following, gallery=gallery_url)
             filename = html.escape(source.name)
             caption = html.escape(display_caption(source))
             credit = credit_for(source)
@@ -644,8 +671,9 @@ def image_gallery(
             note = photo_notes.get(source.name)
             note = f'<p class="photo-note">{html.escape(note)}</p>' if note else ""
             story_link = '<a href="/america/">Return to the America story</a>' if gallery_url == '/america/photos/' else '<a href="/america/photos/">Documents and photographs from America</a>'
-            detail = f'''<article class="photo-detail"><h1>{caption}</h1><figure><img src="{url}" alt="{html.escape(display_caption(source), quote=True)}"><figcaption><span>Original file</span>{filename}</figcaption></figure>{note}{credit}<p><a href="{url}" target="_blank" rel="noopener">Open full-size image</a> · <a href="{url}" download>Download image</a></p><nav class="photo-nav" aria-label="Photograph navigation">{"".join(links)}</nav><p>{story_link}</p></article>'''
-            write((gallery_path / photo_slug(source.name) / "index.html").as_posix(), page(display_caption(source), detail, title))
+            detail = f'''<article class="photo-detail"><h1>{caption}</h1><figure><img src="{url}" alt="{html.escape(display_caption(source), quote=True)}"><figcaption><span>Original file</span>{filename}</figcaption></figure>{note}{credit}<p><a href="{url}" target="_blank" rel="noopener">Open full-size image</a> · <a href="{url}" download>Download image</a></p><p>{story_link}</p></article>'''
+            write((gallery_path / photo_slug(source.name) / "index.html").as_posix(),
+                  page(display_caption(source), detail, title, navigation=navigation))
     return mapping
 
 
@@ -688,12 +716,15 @@ def build_legacy_photo_links() -> None:
 
 
 def build_america() -> None:
+    document = CONFIG["documents"]["america"]
+    archive_url = document["archive_url"]
     collection = CONFIG["collections"]["america"]
     image_gallery(ROOT / collection["directory"], "assets/photos/sophie-joseph", "Joseph and Sophie in America — documents and photographs", "america/photos/index.html", convert=True, detail_pages=True, gallery_class="america-photos",
                   description_html='<p><a href="/america/">Read the America story</a> · <a href="/photos/">Pictures from Muszyna</a>. Select an image to read its notes and open it full size.</p>',
                   photo_captions=collection.get("photo_captions"), photo_notes=collection.get("photo_notes"),
                   excluded_photos=collection.get("excluded_photos", ()),
-                  linked_videos=linked_video_files(ROOT / collection["directory"]))
+                  linked_videos=linked_video_files(ROOT / collection["directory"]),
+                  next_url=archive_url)
     for key, related in CONFIG["collections"].items():
         if not related.get("america_related"):
             continue
@@ -709,7 +740,7 @@ def build_america() -> None:
     copy_file(timeline, DIST / "assets/america" / timeline.name)
     link_map = america_link_map()
     link_map["./" + timeline.name] = "/assets/america/" + quote(timeline.name)
-    title, content = markdown(read(CONFIG["documents"]["america"]["source"]), link_map)
+    title, content = markdown(read(document["source"]), link_map)
     timeline_image = f'<figure class="document-image"><img src="{link_map["./" + timeline.name]}"'
     content = content.replace(
         timeline_image,
@@ -719,12 +750,12 @@ def build_america() -> None:
     gallery_link = (
         '<p class="gallery-entry gallery-entry--paired">'
         '<a class="section-card section-card--memory" href="/america/photos/">Family documents and photographs</a>'
-        '<a class="section-card section-card--memory" href="https://archive.pyrce.org" target="_blank" rel="noopener">Family archive</a>'
+        f'<a class="section-card section-card--memory" href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener">Family archive</a>'
         '</p>'
     )
     content = content.replace("</h1>", f"</h1>{gallery_link}", 1)
     body = f'''<article class="document">{content}</article>'''
-    write(CONFIG["documents"]["america"]["output"], page("Joseph and Sophie in America", body, title))
+    write_page(document["output"], "Joseph and Sophie in America", body, title)
 
 
 def build_assets() -> None:

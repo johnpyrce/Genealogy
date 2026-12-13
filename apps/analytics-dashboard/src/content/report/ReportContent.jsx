@@ -20,7 +20,10 @@ function EvidenceTable({ id, title, queryId, rows, columns, searchable = false, 
 }
 
 export function ReportContent() {
-  const { reviewedRows, visible, canEdit, mode, appTitle, setAppTitle } = useDataApp();
+  const { reviewedRows, visible, canEdit, mode, snapshot, appTitle, setAppTitle } = useDataApp();
+  const websiteEmbed = new URLSearchParams(globalThis.location?.search).get("embed") === "1";
+  const heading = websiteEmbed ? snapshot.title : appTitle;
+  const canEditHeading = !websiteEmbed && canEdit && mode === "edit";
   const summaryRows = reviewedRows("summary");
   const [summary] = summaryRows;
   const surnameRows = reviewedRows("distinct_surnames");
@@ -53,12 +56,12 @@ export function ReportContent() {
   return <article className="report-content" aria-label="Genealogy analytics report">
     <header className="report-hero">
       <p className="report-kicker">Our Polish Family History · Family statistics</p>
-      <h1 data-data-app-title contentEditable={canEdit && mode === "edit"} suppressContentEditableWarning
-        aria-label={canEdit && mode === "edit" ? "Edit report heading" : undefined}
-        onBlur={canEdit && mode === "edit" ? (event) => setAppTitle(event.currentTarget.textContent.trim() || appTitle) : undefined}
-        onKeyDown={canEdit && mode === "edit" ? (event) => {
+      <h1 data-data-app-title contentEditable={canEditHeading} suppressContentEditableWarning
+        aria-label={canEditHeading ? "Edit report heading" : undefined}
+        onBlur={canEditHeading ? (event) => setAppTitle(event.currentTarget.textContent.trim() || appTitle) : undefined}
+        onKeyDown={canEditHeading ? (event) => {
           if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); }
-        } : undefined}>{appTitle}</h1>
+        } : undefined}>{heading}</h1>
     </header>
 
     {visible("analytics-summary") && <ReportSection id="analytics-summary" title="Executive summary" queryId="summary"

@@ -23,21 +23,16 @@ from them.
 Run these commands from the repository root. Python 3.12 or newer is required;
 dependencies are managed with `uv` using `pyproject.toml` and `uv.lock`.
 
-| When you want to… | Command | Result |
-| --- | --- | --- |
-| Rebuild after changing registries or genealogy generation code | `./build.sh` | Validates registries and regenerates the tree, analytics, dashboard, GEDCOM, and interactive outputs. |
-| Work on dashboard data or presentation | `./build.sh dashboard --serve` | Rebuilds analytics and the dashboard, then serves it at `http://127.0.0.1:4175/?view=1`. |
-| Work on website content, layout, or photos | `./build.sh site --serve` | Runs the full build, checks its internal links, then serves the website at `http://127.0.0.1:4176/` and opens it in your default browser. |
+| Command | Result |
+| --- | --- |
+| `./build.sh` | Validates the registries, regenerates the tree, analytics dashboard, GEDCOM, and interactive outputs, then builds the website and checks its internal links. |
+| `./build.sh --serve` | Runs the same build, then opens the local website at `http://127.0.0.1:4176/` in your default browser. |
 
-Omit `--serve` to build without starting a server: `./build.sh dashboard` or
-`./build.sh site`. The site command **already runs the full build**, so there
-is no need to run `./build.sh` immediately before it. Use `--port 4177` after
-`site --serve` to choose another preview port.
+`--serve` is the only option. Starting a preview replaces any preview from
+this checkout on the same port. Press Ctrl-C to stop it. The analytics dashboard
+is available under **Analytics** in the website preview.
 
-`./preview_site.sh` remains available as a wrapper for `./build.sh site --serve`.
-Use `./build.sh` for the full build and `./build.sh dashboard --serve` to rebuild
-and preview the analytics dashboard. `./preview_site.sh --build-only` builds
-the site without starting a server.
+For a preview on another port, use `./preview_site.sh --port 4177`.
 
 ## Editing the registries manually
 
@@ -238,11 +233,11 @@ should not be edited by hand. Run focused regression suites with
 Edit a document, template, or photo mapping, then build and preview the website:
 
 ```sh
-./build.sh site --serve
+./build.sh --serve
 ```
 
 Open `http://127.0.0.1:4176/`. The build checks internal file links. The
-preview does not publish the site. Use `./build.sh site` to build and check
+preview does not publish the site. Use `./build.sh` to build and check
 without serving.
 
 The page mapping, timeline selection, and photo folders are configured in

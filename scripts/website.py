@@ -16,6 +16,7 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from scripts.lib.genealogy_data import ROOT
+from scripts.lib.preview_server import stop_preview
 from scripts.lib.website_dates import current_publication_date, stamp_publication_date
 
 OUTPUT = ROOT / "artifacts/website"
@@ -106,7 +107,22 @@ def build() -> None:
     from scripts.build_dashboard import resolve_builder
     resolve_builder()
     input_digest()
-    subprocess.run(["sh", str(ROOT / "build.sh")], cwd=ROOT, check=True)
+    for module in (
+        "validate_genealogy_data",
+        "build_box_drawing_tree",
+        "build_pyrce_timeline",
+        "build_genealogy_analytics",
+        "render_genealogy_analytics_report",
+        "sync_genealogy_analytics_dashboard",
+        "build_dashboard",
+        "export_gedcom",
+        "build_cytoscape_genealogy_graph",
+        "build_family_chart",
+        "build_generation_overview",
+        "build_surname_stream",
+        "build_generation_atlas_views",
+    ):
+        subprocess.run([sys.executable, "-m", f"scripts.{module}"], cwd=ROOT, check=True)
     from scripts import build_website
     OUTPUT.mkdir(parents=True, exist_ok=True)
     before = input_digest()
@@ -137,7 +153,7 @@ def stage(checkout: Path) -> None:
         raise ValueError("Use a separate Sites source checkout.")
     manifest = json.loads((OUTPUT / "build.json").read_text(encoding="utf-8"))
     if manifest["input_sha256"] != input_digest() or manifest["output_sha256"] != output_digest(DIST):
-        raise ValueError("The website build is stale or modified. Run ./preview_site.sh --build-only first.")
+        raise ValueError("The website build is stale or modified. Run ./build.sh first.")
     check_links(DIST)
     publication_date = current_publication_date()
     manifest = {**manifest, "publication_date": publication_date.isoformat()}
@@ -171,15 +187,19 @@ def main() -> None:
     sub.add_parser("check", help="Check local links in the last build")
     preview = sub.add_parser("preview", help="Build and serve locally; does not publish")
     preview.add_argument("--port", type=int, default=4176)
+    stop = sub.add_parser("stop-preview", help="Stop this checkout's preview on the given port")
+    stop.add_argument("--port", type=int, default=4176)
     staging = sub.add_parser("stage", help="Stage the last verified build in an opened Site checkout")
     staging.add_argument("--checkout", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.command in {"preview", "stop-preview"}:
+            stop_preview(args.port)
         if args.command in {"build", "preview"}:
             build()
         if args.command == "check":
             if not DIST.is_dir():
-                raise ValueError("No website build. Run ./preview_site.sh --build-only first.")
+                raise ValueError("No website build. Run ./build.sh first.")
             print(f"Checked {check_links(DIST)} internal links.")
         elif args.command == "stage":
             stage(args.checkout)

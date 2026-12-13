@@ -55,11 +55,11 @@ uv run python -m unittest discover -s tests
 uv run python -m unittest tests.test_genealogy_analytics
 uv run python -m unittest tests.test_family_chart
 
-# Regenerate all artifacts and build the dashboard.
+# Regenerate the artifacts, build the website, and check its links.
 ./build.sh
 
-# Rebuild analytics/dashboard and serve at http://127.0.0.1:4175/?view=1.
-./build.sh dashboard --serve
+# Build and preview the website at http://127.0.0.1:4176/.
+./build.sh --serve
 
 # Generate only the standalone family-chart viewer.
 uv run python -m scripts.build_family_chart
@@ -67,7 +67,7 @@ uv run python -m scripts.build_family_chart
 
 The shell workflows resolve the installed Data builder through
 `scripts.build_dashboard`. Do not replace the protected runtime or install app
-dependencies to bypass a missing builder. `./build.sh dashboard --serve` starts
+dependencies to bypass a missing builder. `./build.sh --serve` starts
 a long-running HTTP server.
 
 ## Website publishing
@@ -75,7 +75,7 @@ a long-running HTTP server.
 `website/site.json` is the explicit page/source and photo-collection mapping.
 Read `website/README.md` for preview and publication. The repository-owned builder
 is `scripts.build_website`; `scripts.website` coordinates a full build, local
-link checks, preview, and staging. Use `./preview_site.sh --build-only` before
+link checks, preview, and staging. Use `./build.sh` before
 publication, or reuse a verified build when its source fingerprint still matches.
 Stage it into an opened checkout of the existing Site with
 `uv run python -m scripts.website stage --checkout <path>`, then use the Sites

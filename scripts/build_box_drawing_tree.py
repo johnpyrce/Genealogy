@@ -71,7 +71,7 @@ def render_tree(
     rendered_families: set[int] = set()
 
     lines = [
-        "# Combined Muszyna and Wapienne family tree",
+        "# Complete family tree",
         "",
         "This outline follows the families recorded in the collection. Missing dates and relationships remain unknown.",
         "",

@@ -20,7 +20,10 @@ Jump to [S1](#s1), [S2](#s2), [S3](#s3), [S4](#s4), [S5](#s5), [S6](#s6), or [S7
 
 ## Current generations
 
-The numbered key to the second photograph from the 2026 Poland–USA reunion in Muszyna lists 52 people. It records the names used at the reunion. A matching name alone cannot establish identity or a family relationship.
+Photos were taken at the family trip to Muszyna in 2026 that included local Polish relatives and the American
+contingent.  This provides another source of information about the family tree.
+The key to the second photograph from the 2026 Poland–USA reunion in Muszyna lists 52 people. The legend to this photograph identifies the people who were present.  This confirms some information from the source documents, but also includes people who are
+not otherwise identified.
 
 [Explore Current generations](/tree/current-generations/) to compare the photograph with the family tree, see the original key and suggest a correction.
 

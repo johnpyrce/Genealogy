@@ -40,6 +40,34 @@
       "America"
     ]
   ],
+  "navigation_children": {
+    "/names/": [
+      "/names/goscinski/",
+      "/names/pyrc/",
+      "/names/pyrce/"
+    ],
+    "/tree/": [
+      "/tree/overview/",
+      "/tree/viewer/",
+      "/tree/current-generations/",
+      "/tree/graph/",
+      "/tree/atlas/",
+      "/tree/surnames/",
+      "/tree/text/"
+    ],
+    "/stories/": [
+      "/stories/bronislaw-goscinski/",
+      "/stories/stanley-pyrce/",
+      "/stories/ted-pyrce/",
+      "/stories/leona-pyrce/",
+      "/stories/why/"
+    ],
+    "/america/": [
+      "/america/photos/",
+      "/america/photos/ted/",
+      "/america/photos/stanley/"
+    ]
+  },
   "documents": {
     "home": {
       "source": "docs/sections/intro.md",
@@ -75,7 +103,8 @@
     },
     "america": {
       "source": "docs/sections/pyrce_history.md",
-      "output": "america/index.html"
+      "output": "america/index.html",
+      "archive_url": "https://archive.pyrce.org"
     },
     "stories": {
       "source": "docs/sections/stories.md",

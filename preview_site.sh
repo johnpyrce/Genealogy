@@ -3,6 +3,6 @@ set -eu
 cd "$(dirname "$0")"
 if [ "${1:-}" = "--build-only" ]; then
   shift
-  exec ./build.sh site "$@"
+  exec uv run python -m scripts.website build "$@"
 fi
-exec ./build.sh site --serve "$@"
+exec uv run python -m scripts.website preview "$@"

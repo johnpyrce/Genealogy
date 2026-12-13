@@ -8,13 +8,13 @@ pages.
 
 1. Edit the appropriate Markdown document or registry, or add an image to a photo
    folder.
-2. Run `./preview_site.sh` from the repository. It opens
+2. Run `./build.sh --serve` from the repository. It opens
    <http://127.0.0.1:4176/> in your default browser. Stop the preview with
    Ctrl-C.
 3. Ask Codex to **publish the latest site** when the preview is ready.
 
 Preview builds and checks the site but does not publish it. To build without
-starting a server, use `./preview_site.sh --build-only`. To use another port,
+starting a server, use `./build.sh`. To use another port,
 run `./preview_site.sh --port 4177`.
 
 The footer date is set automatically when staging each publication, using the
@@ -27,6 +27,11 @@ Edit `website/site.json` to select page source documents and their output paths,
 choose the timeline SVG, or change a photo collection's directory. Output paths
 are relative to the generated website. For example, `america/index.html` is the
 `/america/` page. Update navigation links too when changing a page's route.
+The Previous and Next links follow `navigation` order, with each section's
+`navigation_children` immediately after its landing page. The sequence loops
+back to Home. Next on the America story opens Family documents and photographs.
+Next on that gallery opens the family archive. Individual photo pages loop
+through their own gallery.
 
 | Content | Source |
 | --- | --- |
@@ -90,7 +95,7 @@ redirect that old link to the gallery.
 
 ## Build and validation
 
-`./preview_site.sh` validates registries, rebuilds the trees/export/analytics,
+`./build.sh` validates registries, rebuilds the trees/export/analytics,
 builds the dashboard with the installed Data plugin, generates the website, and
 checks internal HTML file links. It does not check remote URLs, page fragments,
 or links created at runtime by JavaScript. A successful build replaces
@@ -115,7 +120,7 @@ remain open and do not collect visitor information.
 
 1. Use the Sites hosting skill to open the existing Site's source checkout and
    retain the returned `source` result. Do not create another Site.
-2. Build with `./preview_site.sh --build-only` if content changed since preview.
+2. Build with `./build.sh` if content changed since preview.
 3. Run `uv run python -m scripts.website stage --checkout /absolute/site/checkout`.
    This checks the Site identity and build fingerprints, then copies the exact
    reviewed static output and gateway into that checkout. Stale or modified builds

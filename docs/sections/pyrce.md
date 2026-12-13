@@ -12,4 +12,5 @@ The conventional history of this surname group leads back to **Piers**, a mediev
 
 For this family, **Pyrce** is the spelling used in American records. Earlier documents use several spellings, including **Pyrć**, **Pyrc**, **Perc**, **Pirc**, **Puirch**, and **Pyrch**.
 
-Read [Joseph and Sophie in America](pyrce_history.md) for the timeline, linked records, and unresolved conflicts. See the [Pyrc](pyrc.md) name in its Polish forms.
+Read [Joseph and Sophie in America](pyrce_history.md) for a history of these changes and how they may have
+stopped at **Pyrce**. See the [Pyrc](pyrc.md) name in its Polish forms.

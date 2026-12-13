@@ -11,6 +11,46 @@ from scripts import build_website, website, visitor_access
 
 
 class WebsiteTests(unittest.TestCase):
+    def test_page_navigation_follows_section_order_and_wraps(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            cases = [
+                ("index.html", "/america/photos/stanley/", "/sources/"),
+                ("names/index.html", "/sources/", "/names/goscinski/"),
+                ("names/pyrce/index.html", "/names/pyrc/", "/analytics/"),
+                ("tree/viewer/index.html", "/tree/overview/", "/tree/current-generations/"),
+                ("tree/text/index.html", "/tree/surnames/", "/download/"),
+                ("america/photos/stanley/index.html", "/america/photos/ted/", "/"),
+            ]
+            with patch.object(build_website, "DIST", output):
+                for path, previous, following in cases:
+                    with self.subTest(path=path):
+                        build_website.write_page(path, "Example", "<p>Content</p>", "Example")
+                        content = (output / path).read_text(encoding="utf-8")
+                        navigation = (
+                            '<nav class="page-navigation" aria-label="Page sequence">'
+                            f'<a href="{previous}" rel="prev">Previous</a>'
+                            f'<a href="{following}" rel="next">Next</a></nav>'
+                        )
+                        self.assertIn(f"<p>Content</p>\n{navigation}</main>", content)
+
+    def test_america_next_leads_through_the_photo_gallery_to_the_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            photos = Path(directory) / "photos"
+            photos.mkdir()
+            output = Path(directory) / "site"
+            config = dict(build_website.CONFIG, collections={"america": {"directory": str(photos)}})
+            with patch.object(build_website, "DIST", output), \
+                 patch.object(build_website, "CONFIG", config):
+                build_website.build_america()
+            content = (output / "america/index.html").read_text(encoding="utf-8")
+            gallery = (output / "america/photos/index.html").read_text(encoding="utf-8")
+            self.assertIn('<a href="/photos/" rel="prev">Previous</a>', content)
+            self.assertIn('<a href="/america/photos/" rel="next">Next</a>', content)
+            self.assertIn('href="/america/photos/">Family documents and photographs</a>', content)
+            self.assertIn('<a href="/america/" rel="prev">Previous</a>', gallery)
+            self.assertIn('<a href="https://archive.pyrce.org" rel="next">Next</a>', gallery)
+
     def test_reunion_index_and_links(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
@@ -22,6 +62,12 @@ class WebsiteTests(unittest.TestCase):
             self.assertEqual(page.count('family_tree.html?person='), 37)
             self.assertIn('family_tree.html?person=169">Paweł Gościński', page)
             self.assertIn('href="/sources/#current-generations"', page)
+            title = "Current generations from 2026 Muszyna family reunion"
+            self.assertIn(f"<h1>{title}</h1>", page)
+            self.assertIn(f"<title>{title} · Our Polish Family History</title>", page)
+            intro = build_website.read(build_website.CONFIG["documents"]["home"]["source"])
+            trip_url = intro.split("[visit](", 1)[1].split(")", 1)[0]
+            self.assertIn(f'href="{trip_url}"', page)
             self.assertNotIn("Approximate age", page)
 
     def test_generated_tree_views_use_configured_routes_and_related_links(self):
@@ -46,23 +92,38 @@ class WebsiteTests(unittest.TestCase):
                  patch.object(build_website, 'copy_file', side_effect=copy_fixture):
                 build_website.build_tree()
             index = (output / 'tree/index.html').read_text(encoding='utf-8')
+            introduction, cards = index.split('<nav class="section-grid" aria-label="Family trees">', 1)
+            intro_links = website.Links()
+            intro_links.feed(introduction.split('<article class="document">', 1)[1])
+            card_links = website.Links()
+            card_links.feed(cards.split('</nav>', 1)[0])
+            expected_order = [
+                '/tree/overview/', '/tree/viewer/', '/tree/current-generations/', '/tree/graph/',
+                '/tree/atlas/', '/tree/surnames/', '/tree/text/',
+            ]
+            self.assertEqual(intro_links.links, expected_order)
+            expected_order[4:6] = ['/tree/atlas-test/', '/tree/surname-test/']
+            self.assertEqual(card_links.links, expected_order)
             stream = (output / config['tree_surnames']['page']).read_text(encoding='utf-8')
             overview = (output / config['tree_overview']['page']).read_text(encoding='utf-8')
-            self.assertIn('href="/tree/current-generations/">Current generations</a>', index)
+            self.assertIn('href="/tree/current-generations/">Current generations from 2026 Muszyna family reunion</a>', index)
             self.assertIn('href="/tree/surname-test/">Surname streams</a>', index)
             self.assertIn('src="/tree/surname-test/app/index.html" title="Surname streams"', stream)
             self.assertIn('href="/tree/overview/">Explore the generation overview</a>', stream)
-            self.assertIn('href="/tree/current-generations/">Current generations</a>', index)
+            self.assertIn('href="/tree/text/">Complete family tree</a>', index)
+            text_tree = (output / 'tree/text/index.html').read_text(encoding='utf-8')
+            self.assertIn('<h1>Complete family tree</h1>', text_tree)
+            self.assertIn('<title>Complete family tree</title>', text_tree)
             self.assertIn('href="/tree/surname-test/">Explore surname streams</a>', overview)
             self.assertEqual((output / config['tree_surnames']['output']).read_text(encoding='utf-8'),
                              'surname_stream.html')
             atlas = (output / config['tree_atlas']['page']).read_text(encoding='utf-8')
             viewer = (output / 'tree/viewer/index.html').read_text(encoding='utf-8')
             graph = (output / 'tree/graph/index.html').read_text(encoding='utf-8')
-            self.assertIn('href="/tree/atlas-test/">Generation Atlas</a>', index)
-            self.assertIn('src="/tree/atlas-test/app/index.html" title="Generation Atlas"', atlas)
+            self.assertIn('href="/tree/atlas-test/">Generation atlas</a>', index)
+            self.assertIn('src="/tree/atlas-test/app/index.html" title="Generation atlas"', atlas)
             self.assertIn('href="/tree/viewer/">Explore the family-tree viewer</a>', atlas)
-            self.assertIn('href="/tree/atlas-test/">Explore Generation Atlas</a>', viewer)
+            self.assertIn('href="/tree/atlas-test/">Explore the generation atlas</a>', viewer)
             self.assertEqual((output / config['tree_atlas']['output']).read_text(encoding='utf-8'),
                              'generation_atlas_views.html')
             graph_links = website.Links()
@@ -289,11 +350,11 @@ class WebsiteTests(unittest.TestCase):
                              .read_text(encoding='utf-8') for name in ordered]
                     for content in pages:
                         self.assertIn(f'<a href="/{route}/">All photos</a>', content)
-                    self.assertNotIn('>Previous</a>', pages[0])
-                    self.assertIn(f'<a href="{links[ordered[1]]}">Next</a>', pages[0])
-                    self.assertIn(f'<a href="{links[ordered[0]]}">Previous</a>', pages[1])
-                    self.assertIn(f'<a href="{links[ordered[2]]}">Next</a>', pages[1])
-                    self.assertNotIn('>Next</a>', pages[2])
+                    self.assertIn(f'<a href="{links[ordered[-1]]}" rel="prev">Previous</a>', pages[0])
+                    self.assertIn(f'<a href="{links[ordered[1]]}" rel="next">Next</a>', pages[0])
+                    self.assertIn(f'<a href="{links[ordered[0]]}" rel="prev">Previous</a>', pages[1])
+                    self.assertIn(f'<a href="{links[ordered[2]]}" rel="next">Next</a>', pages[1])
+                    self.assertIn(f'<a href="{links[ordered[0]]}" rel="next">Next</a>', pages[2])
 
     def test_link_check_handles_encoded_files_and_missing_targets(self):
         with tempfile.TemporaryDirectory() as directory:

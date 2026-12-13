@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Muszyna Genealogy Relationship Graph — Cytoscape</title>
+  <title>Muszyna genealogy relationship graph — Cytoscape</title>
   __CYTOSCAPE_SCRIPT__
   <style>
     :root { --ink:#173b3f; --muted:#5b6d71; --paper:#f7f4ed; --panel:#fff; --accent:#0f766e; --details-size:305px; }
@@ -1022,8 +1022,8 @@
   }
   document.querySelectorAll('[data-export]').forEach(button=>button.addEventListener('click',()=>downloadExport(button.dataset.export)));
   if(fromGedcom){
-    document.title='Relationship Graph';
-    document.getElementById('graph-title').textContent='Relationship Graph';
+    document.title='Relationship graph';
+    document.getElementById('graph-title').textContent='Relationship graph';
     document.getElementById('graph-filters').hidden=true;
     document.querySelectorAll('#person-colors option:not([value="uniform"])').forEach(option=>option.hidden=true);
     document.getElementById('person-colors').closest('label').hidden=true;
