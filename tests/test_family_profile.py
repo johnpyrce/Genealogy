@@ -104,6 +104,36 @@ class SegmentComputationTests(unittest.TestCase):
 
 
 class ProfileDataTests(unittest.TestCase):
+    def test_gap_eligibility_preserves_qualified_years_and_death_evidence(self):
+        text = GEDCOM.replace("2 DATE ABT 1930", "2 DATE ABT 1930\n2 PLAC Muszyna\n1 DEAT Y")
+        text = text.replace("1 NAME Maria /Rams/", "1 NAME Maria /Rams/\n1 DEAT N")
+        with TemporaryDirectory() as directory:
+            gedcom = Path(directory) / "gaps.ged"
+            gedcom.write_text(text, encoding="utf-8")
+            data = build_data(gedcom)
+        ids = {person["first"]: person["id"] for person in data["people"]}
+        gaps = data["coverage"]["sources"][0]["research_gaps"]
+        self.assertEqual(gaps["Birth year"]["qualified"], [ids["Anna"]])
+        self.assertIn(ids["Anna"], gaps["Birth year"]["recorded"])
+        self.assertEqual(gaps["Birthplace"]["recorded"], [ids["Anna"]])
+        self.assertEqual(gaps["Death year"]["eligible"], [ids["Anna"]])
+        self.assertEqual(gaps["Death year"]["recorded"], [])
+        self.assertEqual(gaps["Parent-family citation"]["eligible"], [ids["Anna"]])
+
+    def test_research_inventory_counts_sources_and_identifies_unused_types(self):
+        text = GEDCOM.replace("2 DATE 1900", "2 DATE 1900\n2 SOUR @S1@\n1 SOUR @S1@")
+        text = text.replace("1 CHIL @P2@", "1 CHIL @P2@\n1 SOUR @S1@")
+        text = text.replace("0 TRLR", "0 @S1@ SOUR\n1 TITL Parish baptism register\n"
+                            "0 @S2@ SOUR\n1 TITL Parish baptism register\n0 TRLR")
+        with TemporaryDirectory() as directory:
+            gedcom = Path(directory) / "research.ged"
+            gedcom.write_text(text, encoding="utf-8")
+            report = build_data(gedcom)["research"]
+        self.assertEqual([(s["kind"], s["links"]) for s in report["entries"]],
+                         [("Parish registers", 2), ("Parish registers", 0)])
+        self.assertEqual([s["people"] for s in report["entries"]], [[1, 2], []])
+        self.assertEqual([s["kind"] for s in report["suggestions"]], ["Civil birth records"])
+
     def test_geography_combines_unique_variants_and_keeps_conflicting_counties(self):
         text = GEDCOM.replace("2 DATE 1900", """2 DATE 1900
 2 PLAC Justice, , Illinois
@@ -240,6 +270,12 @@ class ProfileDataTests(unittest.TestCase):
             html = output.read_text(encoding="utf-8")
             data = json.loads(html.split("\nconst data=", 1)[1].split(";\n", 1)[0])
             self.assertEqual(data["gedcom"], "first.ged, second.ged")
+            original, additional = data["extractions"]
+            self.assertEqual(original["key"], build_data(first_path)["extractions"][0]["key"])
+            self.assertEqual(original["people"], [1, 2, 3])
+            self.assertEqual(additional["people"], [1, 2, 4])
+            self.assertEqual(original["families"], [{"parents": [1], "children": [2]}])
+            self.assertEqual(additional["families"][1], {"parents": [4], "children": [2]})
             self.assertEqual(len(data["people"]), 4)
             self.assertEqual(data["coverage"]["without_parents"], 3)
             self.assertEqual(data["coverage"]["years"], [1900, 1930])

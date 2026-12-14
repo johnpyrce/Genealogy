@@ -67,6 +67,8 @@ if __name__ == "__main__":
                 "family_profile_desktop.css",
                 "family_profile_export.js",
                 "family_profile_geography.js",
+                "family_profile_research.js",
+                "family_profile_planner.js",
                 "family_side_panel.css",
                 "generation_layers.js",
                 "surname_stream.html",

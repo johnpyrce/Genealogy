@@ -335,7 +335,53 @@ button.linked-mark:hover { border-color:#9eb6a9; }
 .linked-names-table th[aria-sort="ascending"] .linked-name-sort span::after { content:"▲"; }
 .linked-names-table th[aria-sort="descending"] .linked-name-sort span::after { content:"▼"; }
 @media(max-width:760px) { .linked-chart-grid { grid-template-columns:minmax(0,1fr); } }
-__PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
+__PROFILE_DESKTOP_STYLE__
+.research-panel .ltab { table-layout:auto; min-width:100%; }
+.research-panel .ltab :is(th:first-child, th:last-child) { width:auto; }
+.research-panel .ltab th { text-align:left; }
+.research-panel .research-table + h3 { margin-top:20px; }
+.research-panel select { max-width:min(19rem, 72vw); }
+.research-panel details { margin:0; font-size:inherit; }
+.research-panel details p { margin:6px 0; overflow-wrap:anywhere; }
+.research-panel button[aria-pressed="true"] { background:#e0ede5; border-color:#176b62; }
+.research-panel :is(details button, #research-matrix button) { cursor:pointer; }
+.research-panel p + button { margin-top:4px; }
+.usage-table td { background:rgba(23,107,98,var(--usage,0)); white-space:nowrap; }
+.usage-table .individual details p { white-space:normal; contain:inline-size; overflow-wrap:anywhere; }
+.usage-table .individual th { padding-left:1.5rem; }
+.usage-table button { border:0; background:none; color:inherit; cursor:pointer; padding:6px; text-align:left; }
+.usage-table button::before { content:"▸ "; }
+.usage-table button[aria-expanded="true"]::before { content:"▾ "; }
+.research-panel .research-table + details { margin:12px 0 20px; }
+.gaps-table th, .gaps-table td { padding:8px 10px; }
+.gaps-table td { background:rgba(199, 97, 43, var(--gap-shade, 0)); }
+.gaps-table td span { display:block; color:#526366; }
+.gaps-table button { padding:4px 7px; border:1px solid #ad724c; border-radius:5px; background:#fff; }
+.gaps-table button:hover { background:#fff4e9; }
+#gaps-source-control[hidden], #gaps-lineage-control[hidden] { display:none; }
+#planner-panel input:not([type=checkbox]) { padding:8px; border:1px solid #b8c7c1; border-radius:5px; color:inherit; }
+#planner-panel input[type=number] { width:5rem; }
+#planner-panel .panelhead { justify-content:space-between; }
+#planner-panel .clear { padding:7px 10px; }
+#planner-panel .ltab { table-layout:auto; min-width:640px; }
+#planner-panel .ltab :is(th,td) { width:auto; padding:8px; overflow-wrap:anywhere; }
+#planner-panel .stats { gap:24px; margin:16px 0; }
+#planner-panel .stat { min-width:110px; }
+#planner-panel .chart { max-height:420px; }
+#planner-panel .controls { align-items:center; }
+#planner-panel [hidden] { display:none; }
+#planner-panel input[name=start] { width:9rem; }
+#planner-panel .request { border-top:1px solid #dde3dd; padding-top:12px; }
+#planner-panel .request strong { flex:1 1 180px; overflow-wrap:anywhere; font-size:13px; }
+#planner-panel .request small { display:block; font-weight:400; margin-top:4px; }
+#planner-ranks tr:first-child { background:#e7f2ee; }
+#planner-panel .ltab td:last-child { white-space:nowrap; }
+#planner-panel .boundary { display:inline-block; padding:4px 7px; border-radius:4px; }
+#planner-panel .open { background:#fae3d8; color:#853c20; }
+#planner-panel .sampled { background:#dcefe6; color:#205b42; }
+#planner-panel .unknown { background:#edf0f1; }
+#planner-panel .sub { line-height:1.5; }
+</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <p class="eyebrow">Family profile</p>
 <h1>The shape of this family</h1>
 <p id="source" class="muted" hidden></p>
@@ -344,6 +390,7 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <button id="analytics-tab" type="button" role="tab" aria-selected="false" aria-controls="analytics-panel" tabindex="-1">Analytics</button>
 <button id="names-tab" type="button" role="tab" aria-selected="false" aria-controls="names-panel" tabindex="-1">People</button>
 <button id="coverage-tab" type="button" role="tab" aria-selected="false" aria-controls="coverage-panel" tabindex="-1">Data Coverage</button>
+<button id="planner-tab" type="button" role="tab" aria-selected="false" aria-controls="planner-panel" tabindex="-1">Extraction Planner</button>
 <button id="geography-tab" type="button" role="tab" aria-selected="false" aria-controls="geography-panel" tabindex="-1">Geography</button>
 <button id="stream-tab" type="button" role="tab" aria-selected="false" aria-controls="stream-panel" tabindex="-1">Surname stream</button>
 <button id="graph-tab" type="button" role="tab" aria-selected="false" aria-controls="graph-panel" tabindex="-1">Relationship Graph</button>
@@ -481,6 +528,74 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
   <p class="scope"><strong id="coverage-place-count"></strong> distinct geographical locations</p>
   <div id="coverage-groups"></div>
  </section>
+ <section class="panel research-panel" aria-labelledby="gaps-title">
+  <h2 id="gaps-title">Research gaps</h2>
+  <p class="sub">Darker cells have a higher share of missing information. Select a missing count to open those people.</p>
+  <div class="controls">
+   <label id="gaps-source-control">Source<select id="gaps-source"><option value="">All loaded sources</option></select></label>
+   <label id="gaps-lineage-control">Branch<select id="gaps-lineage"><option value="">All branches</option></select></label>
+   <label>Ancestors of<select id="gaps-ancestor"><option value="">Everyone in scope</option></select></label>
+  </div>
+  <p class="scope" id="gaps-count" role="status"></p>
+  <div class="chart research-table"><table class="ltab gaps-table" id="gaps-table" aria-labelledby="gaps-title">
+   <thead><tr><th scope="col">Generation</th></tr></thead><tbody></tbody>
+  </table></div>
+  <details>
+   <summary>How coverage is counted</summary>
+   <p>Each cell counts people once. Generation numbers come from Family Profile. The ancestor filter includes all recorded parent links, including alternatives. A qualified year is approximate, bounded, or a range. Death details use people with affirmative death, burial, or cremation evidence in the selected GEDCOMs. The project registry lacks a separate death indicator and place fields for this calculation.</p>
+   <p>Parent recorded means at least one linked parent. Parent-family citation counts people with a linked parent and a cited family or parent–child relationship. GEDCOM coverage checks for a citation on the family record. A citation can support a family without confirming every relationship in it.</p>
+  </details>
+ </section>
+ <section class="panel research-panel" aria-labelledby="research-title">
+  <h2 id="research-title">Source type usage</h2>
+  <p class="sub">Each cell shows how many people in a generation have a link to that source type. Darker green means a larger share. Expand a generation to see the sources linked to each person, including through family evidence.</p>
+  <div class="chart research-table"><table class="ltab usage-table" id="source-usage" aria-labelledby="research-title">
+   <thead><tr><th scope="col">Generation</th></tr></thead>
+  </table></div>
+  <details><summary>Source inventory</summary>
+  <p class="sub" id="source-counting"></p>
+  <div class="chart research-table"><table class="ltab" aria-labelledby="research-title">
+   <thead><tr><th scope="col">Source type</th><th scope="col">Sources present</th><th scope="col">Sources cited</th></tr></thead>
+   <tbody id="source-types"></tbody>
+  </table></div>
+  </details>
+  <h3>Source types to look for</h3>
+  <p class="sub">These leads have no identified citation of that type in this profile. Local record coverage and individual matches need checking.</p>
+  <ul id="source-suggestions"></ul>
+ </section>
+</div>
+<div id="planner-panel" role="tabpanel" aria-labelledby="planner-tab" hidden>
+ <section class="panel">
+  <h2>Extraction history</h2>
+  <p class="sub" id="planner-intro">Open your RootsMagic GEDCOM exports together. Enter each starting FamilySearch ID and the number of generations above and below it. Count the starting person as zero.</p>
+  <div id="planner-history"></div>
+  <div id="planner-backup" class="controls">
+   <button class="clear" id="planner-export">Export history</button>
+   <label>Restore history<input id="planner-import" type="file" accept=".json"></label>
+  </div>
+  <p class="scope" id="planner-status" role="status"></p>
+ </section>
+ <section class="panel">
+  <h2>Recommended RootsMagic imports</h2>
+  <div id="planner-stats" class="stats"></div>
+  <div class="controls">
+   <label>Ancestor generations<input id="planner-up" required type="number" min="0" max="100" value="6"></label>
+   <label>Descendant generations<input id="planner-down" required type="number" min="0" max="100" value="6"></label>
+   <label><span><input id="planner-spouses" type="checkbox"> Assume descendant imports include spouses of interior people</span></label>
+  </div>
+  <p class="sub">The planner follows direct lines up and down from each starting person. A boundary is one person’s unchecked parents, children or spouses. Each suggestion adds the most remaining boundaries at these depths. Overlap counts people already in the profile who fall in that slice.</p>
+  <p class="scope" id="planner-message" role="status"></p>
+  <div class="chart"><table class="ltab"><thead><tr><th>Starting person</th><th>FamilySearch ID</th><th>Up / down</th><th>Additional boundaries</th><th>Known overlap</th><th>Action</th></tr></thead><tbody id="planner-ranks"></tbody></table></div>
+  <details><summary>How estimates work</summary>
+   <p>Each file models one import. Only people inside the requested depth count as checked in that direction. The last generation stays open. Spouses are optional and their lines are separate. A known link missing from a file leaves that direction open. Extra people outside the modeled slice may indicate collateral relatives or a combined export.</p>
+   <p>Ranks use the loaded relationships. Ties favor more remaining generations at open boundaries, then less overlap. Recalculate after every import. FamilySearch may have additional relatives. Only people with a unique, valid FamilySearch ID can start a request.</p>
+  </details>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>Boundary coverage</h2><label>Show<select id="planner-filter"><option value="all">Everyone</option><option value="parents">Open parents</option><option value="children">Open children</option><option value="spouses">Unchecked spouses</option><option value="unknown">Missing or conflicting ID</option></select></label></div>
+  <p class="sub">Use Relationship Graph → Appearance → Color people by → Extraction coverage to see these estimates on the graph.</p>
+  <div class="chart"><table class="ltab"><thead><tr><th>Person</th><th>FamilySearch ID</th><th>Parents</th><th>Children</th><th>Spouses</th></tr></thead><tbody id="planner-boundaries"></tbody></table></div>
+ </section>
 </div>
 <div id="geography-panel" role="tabpanel" aria-labelledby="geography-tab" tabindex="0" hidden>
  <section class="panel">
@@ -582,20 +697,27 @@ __PROFILE_DESKTOP_STYLE__</style></head><body__PROFILE_BODY_ATTRIBUTES__><main>
 <script id="graph-document" type="application/json">__PROFILE_GRAPH__</script>
 <script id="stream-document" type="application/json">__PROFILE_STREAM__</script>
 <script>
+const desktopPlanner=__PLANNER_DESKTOP__;
 const data=__PROFILE_DATA__;
 const el=id=>document.getElementById(id);
 __CIRCULAR_TREE_JS__
 __GENERATION_LAYERS_JS__
 __PROFILE_COVERAGE_JS__
+__PROFILE_RESEARCH_JS__
+__PLANNER_JS__
 __PROFILE_GEOGRAPHY_JS__
 __PROFILE_EXPORT_JS__
 __PROFILE_ANALYTICS_JS__
 renderProfileCoverage(data,pickPeople);
+renderProfileResearch(data.research, Boolean(data.gedcom), data.people);
 const updateGeographySelection=renderProfileGeography(data,pickPeople);
 const viewTabs=[...document.querySelectorAll('.view-tabs [role="tab"]')];
 const treeSection=el('layers-panel').firstElementChild;
 let treeViewer=null;
+let extractionPlanner;
 function selectTab(index){
+ if (['planner-tab','graph-tab'].includes(viewTabs[index].id)) extractionPlanner ??= initExtractionPlanner(data, desktopPlanner);
+
  viewTabs.forEach((tab,i)=>{
   tab.setAttribute('aria-selected',String(i===index));
   tab.tabIndex=i===index?0:-1;
@@ -977,6 +1099,7 @@ el('relationship-graph').addEventListener('load',()=>{
  const graph=el('relationship-graph');
  if(!graph.hasAttribute('srcdoc'))return;
  graph.contentWindow.postMessage({type:'profile-data',people:data.people,families:data.families},'*');
+ extractionPlanner?.publish();
  publishGraphSelection(focusSet());
 });
 const validProfileIds=new Set(data.people.map(p=>p.id));
@@ -1042,6 +1165,15 @@ function applyFocus(){
  publishGraphSelection(set);
  if(activeChartBar?.isConnected&&!activeChartBar.closest('[hidden]'))showChartLabel(activeChartBar);
 }
+renderProfileGaps(data, (ids, label) => {
+ el('linked-names-search').value = '';
+ el('linked-names-search').dispatchEvent(new Event('input'));
+ if (selectionMode !== 'replace') focusBar.querySelector('[data-mode="replace"]').click();
+ pickPeople(ids,label,{mode:'replace'});
+ showProfileView('names-tab');
+ window.pywebview?.api?.select_people_tab?.();
+ el('names-panel').focus({preventScroll:true});
+});
 function setFocus(kind,value){
  const ids=kind==='segment'?segMembers[value]:kind==='surname'?groups[value].ids:genMembers[value];
  const label=kind==='segment'?overviewGroups[value].label:kind==='surname'?value:value===0?'Unaligned':`Generation ${value}`;

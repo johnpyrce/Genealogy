@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -22,8 +23,9 @@ from scripts.build_cytoscape_genealogy_graph import (
     render_html as render_graph_html,
 )
 from scripts.build_generation_overview import generation_layout
-from scripts.family_profile_coverage import build_coverage
+from scripts.family_profile_coverage import build_coverage, profile_source_records
 from scripts.family_profile_geography import build_geography
+from scripts.family_profile_research import gedcom_research, registry_research
 from scripts.family_profile_export import build_export_facts
 from scripts.import_gedcom import Node, incoming_person, parse_gedcom, parse_records
 from scripts.lib.genealogy_data import FAMILY_REGISTRY, ROOT, load_people, load_person_source_evidence, load_registry_csv
@@ -288,6 +290,23 @@ def build_data(gedcom: Path | None = None) -> dict:
     return profile_data(people, families, references, gedcom.name, [(gedcom.name, records)])
 
 
+def extraction_files(people, sources):
+    """Keep each export's own edges so later imports cannot extend an earlier request."""
+    files = []
+    for label, records, ids in profile_source_records(people, sources):
+        digest = hashlib.sha256()
+        families = []
+        for record in records:
+            digest.update(record.raw().encode("utf-8") + b"\n")
+            if record.tag == "FAM":
+                parents = [ids[node.value] for node in record.children
+                           if node.tag in {"HUSB", "WIFE"} and node.value in ids]
+                children = [ids[node.value] for node in record.all("CHIL") if node.value in ids]
+                families.append(dict(parents=parents, children=children))
+        files.append(dict(label=label, key=digest.hexdigest(), people=list(ids.values()), families=families))
+    return files
+
+
 def profile_data(
     people: list[dict], families: list[tuple], references: list[str], source_name: str | None,
     coverage_sources: list[tuple[str, list[Node]]] | None = None,
@@ -346,6 +365,9 @@ def profile_data(
     return {
         "gedcom": source_name,
         "coverage": coverage,
+        "extractions": extraction_files(people, coverage_sources or []),
+        "research": (gedcom_research(people, coverage_sources or [])
+                     if source_name is not None else registry_research(out_families)),
         "geography": build_geography(coverage["sources"]),
         "people": out_people,
         "segments": segments,
@@ -429,6 +451,10 @@ def render_html(payload: str, graph_html: str, *, desktop: bool = False) -> str:
     after = after.replace("__PROFILE_GEOGRAPHY_JS__", TEMPLATE.with_name("family_profile_geography.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_EXPORT_JS__", TEMPLATE.with_name("family_profile_export.js").read_text(encoding="utf-8"), 1)
     after = after.replace("__PROFILE_ANALYTICS_JS__", ANALYTICS_SCRIPT.read_text(encoding="utf-8"), 1)
+    after = after.replace("__PROFILE_RESEARCH_JS__",
+                          TEMPLATE.with_name("family_profile_research.js").read_text(encoding="utf-8"), 1)
+    before = before.replace("__PLANNER_DESKTOP__", json.dumps(desktop), 1)
+    after = after.replace("__PLANNER_JS__", TEMPLATE.with_name("family_profile_planner.js").read_text(encoding="utf-8"), 1)
     stream = STREAM_TEMPLATE.read_text(encoding="utf-8").replace("__STREAM_DATA__", "null")
     stream_payload = json.dumps(stream, ensure_ascii=False).replace("<", "\\u003c")
     return (before.replace("__PROFILE_GRAPH__", graph_payload, 1)
