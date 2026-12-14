@@ -1,4 +1,5 @@
 """Regressions for photo link stability and publication integrity."""
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -48,8 +49,35 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn('<a href="/photos/" rel="prev">Previous</a>', content)
             self.assertIn('<a href="/america/photos/" rel="next">Next</a>', content)
             self.assertIn('href="/america/photos/">Family documents and photographs</a>', content)
+            self.assertIn('href="/america/timeline/">Illustrated family timeline</a>', content)
             self.assertIn('<a href="/america/" rel="prev">Previous</a>', gallery)
             self.assertIn('<a href="https://archive.pyrce.org" rel="next">Next</a>', gallery)
+
+    def test_illustrated_america_timeline_copies_editable_content_and_previews(self):
+        config = build_website.CONFIG["america_timeline"]
+        content = build_website.ROOT / config["content"]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            with (content / "photos.tsv").open(encoding="utf-8", newline="") as catalog:
+                photos = list(csv.DictReader(catalog, delimiter="\t", quoting=csv.QUOTE_NONE))
+            for photo in photos:
+                for url in (photo["preview"], photo["source"]):
+                    if url.startswith("/"):
+                        target = output / url.lstrip("/")
+                        if url.endswith("/"):
+                            target /= "index.html"
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.touch()
+            with patch.object(build_website, "DIST", output):
+                build_website.build_america_timeline()
+            route = (output / config["output"]).parent
+            self.assertEqual((route / "stories.md").read_bytes(), (content / "stories.md").read_bytes())
+            self.assertEqual((route / "photos.tsv").read_bytes(), (content / "photos.tsv").read_bytes())
+            previews = {photo["preview"] for photo in photos if photo["preview"] and not photo["preview"].startswith("/")}
+            self.assertEqual({file.name for file in (route / "images").iterdir()}, previews)
+            page = (route / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<a href="/america/">Read the original story</a>', page)
+            self.assertIn('<script type="module" src="timeline.js"></script>', page)
 
     def test_reunion_index_and_links(self):
         with tempfile.TemporaryDirectory() as directory:

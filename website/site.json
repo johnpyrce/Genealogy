@@ -133,6 +133,11 @@
     "page": "tree/atlas/index.html"
   },
   "timeline": "docs/sections/joseph_sophie_timeline_vertical.svg",
+  "america_timeline": {
+    "content": "docs/sections/america-timeline",
+    "previews": "media/photos/america-timeline",
+    "output": "america/timeline/index.html"
+  },
   "coat_of_arms": "docs/sections/doliwa_coat_of_arms.svg",
   "collections": {
     "america": {

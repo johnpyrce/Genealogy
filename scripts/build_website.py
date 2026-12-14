@@ -216,7 +216,7 @@ def page_navigation(previous: str = "", following: str = "", *, gallery: str = "
 
 
 def page(title: str, body: str, description: str = "Our Polish Family History", *,
-         navigation: str = "", browser_title: str | None = None) -> str:
+         navigation: str = "", browser_title: str | None = None, head: str = "") -> str:
     template = Template((ROOT / "website/templates/page.html").read_text(encoding="utf-8"))
     stylesheet_version = hashlib.sha256((ROOT / "website/templates/site.css").read_bytes()).hexdigest()[:12]
     script_version = hashlib.sha256((ROOT / "website/templates/site.js").read_bytes()).hexdigest()[:12]
@@ -226,7 +226,7 @@ def page(title: str, body: str, description: str = "Our Polish Family History", 
         browser_title = site_title if not title or title == site_title else f"{title} · {site_title}"
     return template.substitute(description=html.escape(description, quote=True),
                                title=html.escape(browser_title), header=header(), body=body,
-                               navigation=navigation, footer=footer(),
+                               navigation=navigation, footer=footer(), head=head,
                                stylesheet_version=stylesheet_version, script_version=script_version,
                                icon_version=icon_version)
 
@@ -753,9 +753,45 @@ def build_america() -> None:
         f'<a class="section-card section-card--memory" href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener">Family archive</a>'
         '</p>'
     )
+    timeline_url = "/" + CONFIG["america_timeline"]["output"].removesuffix("index.html")
+    gallery_link += (
+        '<p class="gallery-entry">'
+        f'<a class="section-card section-card--passage" href="{timeline_url}">Illustrated family timeline</a>'
+        '</p>'
+    )
     content = content.replace("</h1>", f"</h1>{gallery_link}", 1)
     body = f'''<article class="document">{content}</article>'''
     write_page(document["output"], "Joseph and Sophie in America", body, title)
+
+
+def build_america_timeline() -> None:
+    config = CONFIG["america_timeline"]
+    output = Path(config["output"])
+    destination = DIST / output.parent
+    template = ROOT / "website/america-timeline"
+    content = ROOT / config["content"]
+    previews = ROOT / config["previews"]
+    for name in ("stories.md", "photos.tsv"):
+        copy_file(content / name, destination / name)
+    for name in ("timeline.css", "timeline.js"):
+        copy_file(template / name, destination / name)
+    with (content / "photos.tsv").open(encoding="utf-8", newline="") as catalog:
+        for row in csv.DictReader(catalog, delimiter="\t", quoting=csv.QUOTE_NONE):
+            preview = row["preview"]
+            if preview.startswith("/"):
+                if not (DIST / preview.lstrip("/")).is_file():
+                    raise FileNotFoundError(f"Timeline preview is missing: {preview}")
+            elif preview:
+                if Path(preview).name != preview or Path(preview).suffix != ".webp":
+                    raise ValueError(f"Expected a WebP filename for timeline photo {row['id']}: {preview}")
+                copy_file(previews / preview, destination / "images" / preview)
+            source = row["source"]
+            if source.startswith("/") and not (DIST / source.lstrip("/") / "index.html").is_file():
+                raise FileNotFoundError(f"Timeline photo page is missing: {source}")
+    title = "Sophie & Joseph in America"
+    head = '<link rel="stylesheet" href="timeline.css"><script type="module" src="timeline.js"></script>'
+    body = (template / "body.html").read_text(encoding="utf-8")
+    write(output.as_posix(), page(title, body, "An illustrated family timeline", head=head))
 
 
 def build_assets() -> None:
@@ -808,6 +844,7 @@ def main() -> None:
     )
     build_america()
     build_legacy_photo_links()
+    build_america_timeline()
     print(f"Built {sum(1 for path in DIST.rglob('*') if path.is_file())} files in {DIST}")
 
 

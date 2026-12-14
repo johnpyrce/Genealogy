@@ -55,6 +55,35 @@ Edit `docs/sections/pyrce_events.csv` to update the Joseph and Sophie timeline.
 The full build, including `./preview_site.sh`, regenerates
 `docs/sections/joseph_sophie_timeline_vertical.svg` before building the website.
 
+## Illustrated America timeline
+
+The America page links to a separate illustrated timeline at `/america/timeline/`.
+The timeline keeps its own editable content under `docs/sections/america-timeline/`.
+
+- Edit `stories.md` in a text editor to revise the narrative, add events, or
+  reorder sections. A chapter starts with `# date | location | title | photo groups`.
+  An event starts with `## year | title | people | photo groups | date or location`.
+  Keep the pipes between fields, leave unused fields blank, and put each
+  paragraph on its own line. Lines starting with `> ` refer to the beginning of
+  a heading in the America article for the expandable evidence panels.
+- Edit `photos.tsv` in a spreadsheet or text editor. Change the `caption`
+  column for the gallery label, the `date` column to move a photo, and the
+  `people` column to change its family-member filters. Save as UTF-8
+  tab-separated text, with no tabs or line breaks inside a field. Separate
+  people with spaces and use an underscore within a multiword name.
+- Keep each photo group's first row as its primary item, with matching
+  `group` and `id` values. Put alternate versions below it with the same
+  group and date and distinct IDs. A date must match a chapter or event
+  heading. Use `undated` for uncertain dates. If a group is featured in
+  `stories.md`, update that reference when moving the group.
+- Add local WebP previews to `media/photos/america-timeline/` and refer to
+  them by filename in the `preview` column. The `source` column points
+  to the original archive item or an existing website photo page. The
+  preview images are an imported snapshot of the seven archive albums.
+
+Rebuild with `./build.sh --serve` to preview your edits. The page loads the
+story and photo files directly, so content edits require no code changes.
+
 The Current generations page uses the `reunion` mapping in `site.json`.
 Edit `docs/sections/reunion_2026.csv` to revise the photo index. Coordinates
 refer to the top 1313 × 1140 portion of the numbered sheet scaled to 1313 × 1700.
