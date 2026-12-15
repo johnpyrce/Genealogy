@@ -289,7 +289,7 @@ def build_home() -> None:
         ("/download/", "Download"),
         ("/stories/", "Stories"),
         ("/photos/", "Pictures from Muszyna"),
-        ("/america/", "Joseph and Sophie in America"),
+        ("/" + CONFIG["america_timeline"]["output"].removesuffix("index.html"), "The Pyrce family in America"),
     ]
     links = "".join(section_card(href, label) for href, label in sections)
     body = f'<article class="document intro">{intro}</article><section class="index"><nav class="section-grid" aria-label="Explore the archive">{links}</nav></section>'
@@ -572,6 +572,7 @@ def image_gallery(
     filenames: list[str] | None = None,
     excluded_photos: Collection[str] = (),
     next_url: str | None = None,
+    photo_items: list[dict[str, str]] | None = None,
 ) -> dict[str, str]:
     files = image_files(source_dir, excluded_photos)
     if filenames is not None:
@@ -631,6 +632,11 @@ def image_gallery(
         detail_url = f"{gallery_url}{photo_slug(source.name)}/" if detail_pages else url
         mapping[source.name] = detail_url
         photos.append((source, url, detail_url))
+        if photo_items is not None:
+            photo_items.append({
+                "filename": source.name, "caption": display_caption(source),
+                "preview": url, "source": detail_url,
+            })
         caption = html.escape(display_caption(source))
         if note := photo_notes.get(source.name):
             caption += f'<br><span class="photo-note">{html.escape(note)}</span>'
@@ -715,16 +721,17 @@ def build_legacy_photo_links() -> None:
         redirect_photo(photo_slug(filename), gallery_url, "Photograph removed", "View gallery")
 
 
-def build_america() -> None:
+def build_america() -> list[dict[str, str]]:
     document = CONFIG["documents"]["america"]
     archive_url = document["archive_url"]
     collection = CONFIG["collections"]["america"]
+    photo_items = []
     image_gallery(ROOT / collection["directory"], "assets/photos/sophie-joseph", "Joseph and Sophie in America — documents and photographs", "america/photos/index.html", convert=True, detail_pages=True, gallery_class="america-photos",
                   description_html='<p><a href="/america/">Read the America story</a> · <a href="/photos/">Pictures from Muszyna</a>. Select an image to read its notes and open it full size.</p>',
                   photo_captions=collection.get("photo_captions"), photo_notes=collection.get("photo_notes"),
                   excluded_photos=collection.get("excluded_photos", ()),
                   linked_videos=linked_video_files(ROOT / collection["directory"]),
-                  next_url=archive_url)
+                  next_url=archive_url, photo_items=photo_items)
     for key, related in CONFIG["collections"].items():
         if not related.get("america_related"):
             continue
@@ -762,35 +769,126 @@ def build_america() -> None:
     content = content.replace("</h1>", f"</h1>{gallery_link}", 1)
     body = f'''<article class="document">{content}</article>'''
     write_page(document["output"], "Joseph and Sophie in America", body, title)
+    return photo_items
 
 
-def build_america_timeline() -> None:
+def render_timeline_evidence(text: str, story: str, link_map: dict[str, str]) -> str:
+    blocks = {}
+    for block in re.split(r"(?m)^## ", text)[1:]:
+        heading, _, body = block.partition("\n")
+        key, separator, title = (part.strip() for part in heading.partition("|"))
+        if not re.fullmatch(r"[a-z0-9-]+", key) or not separator or not title or key in blocks:
+            raise ValueError(f"Invalid or duplicate timeline evidence heading: {heading}")
+        blocks[key] = markdown(f"#### {title}\n{body}", link_map)[1]
+
+    panels = []
+    used = set()
+    for line in story.splitlines():
+        if line.startswith("> "):
+            key = line[2:].strip()
+            if key not in blocks or key in used:
+                raise ValueError(f"Unknown or repeated timeline evidence reference: {key}")
+            used.add(key)
+            panels.append(f'<template id="evidence-{key}">{blocks[key]}</template>')
+    return "\n".join(panels)
+
+
+def timeline_document_tile(photo: dict[str, str]) -> str:
+    href = html.escape(photo["source"], quote=True)
+    preview = html.escape(photo["preview"], quote=True)
+    caption = html.escape(photo["caption"])
+    return (
+        f'<li><a href="{href}" data-gallery-photo><img src="{preview}" alt="" loading="lazy">'
+        f'<span>{caption}</span></a></li>'
+    )
+
+
+def render_timeline_family_documents(
+    photos: Collection[dict[str, str]], story: str, config: dict,
+) -> str:
+    chapters = {line[2:].split("|", 1)[0].strip() for line in story.splitlines() if line.startswith("# ")}
+    remaining = {photo["filename"]: photo for photo in photos}
+    for filename in config.get("family_document_omissions", ()):
+        remaining.pop(filename, None)
+    features: dict[str, list[str]] = {}
+    shelves: dict[str, list[str]] = {}
+    for key, placements in (("family_document_features", features), ("family_document_shelves", shelves)):
+        for date, filenames in config.get(key, {}).items():
+            tiles = []
+            for filename in filenames:
+                if photo := remaining.pop(filename, None):
+                    tiles.append(timeline_document_tile(photo))
+            if tiles:
+                placements[date] = tiles
+    destinations = config["family_document_chapters"]
+    for filename, photo in remaining.items():
+        year = re.match(r"\d{4}", filename)
+        decade = year[0][:3] + "0" if year else "default"
+        chapter = destinations.get(filename, destinations.get(decade, destinations["default"]))
+        if chapter not in chapters:
+            raise ValueError(f"Unknown timeline chapter for family document {filename}: {chapter}")
+        shelves.setdefault(chapter, []).append(timeline_document_tile(photo))
+    templates = []
+    for date in dict.fromkeys([*features, *shelves]):
+        feature_tiles = "".join(features.get(date, []))
+        items = shelves.get(date, [])
+        feature = f'<ul class="document-tiles featured-documents">{feature_tiles}</ul>' if feature_tiles else ""
+        shelf = (
+            f'<details class="chapter-documents"><summary>View {len(items)} more</summary>'
+            f'<ul class="document-tiles">{"".join(items)}</ul></details>'
+        ) if items else ""
+        templates.append(
+            f'<template id="featured-documents-{html.escape(date, quote=True)}">'
+            f'<div class="timeline-media">{feature}{shelf}</div></template>'
+        )
+    return "\n".join(templates)
+
+
+def build_america_timeline(family_documents: Collection[dict[str, str]] = ()) -> None:
     config = CONFIG["america_timeline"]
     output = Path(config["output"])
     destination = DIST / output.parent
     template = ROOT / "website/america-timeline"
     content = ROOT / config["content"]
-    previews = ROOT / config["previews"]
-    for name in ("stories.md", "photos.tsv"):
-        copy_file(content / name, destination / name)
+    copy_file(content / "stories.md", destination / "stories.md")
     for name in ("timeline.css", "timeline.js"):
         copy_file(template / name, destination / name)
-    with (content / "photos.tsv").open(encoding="utf-8", newline="") as catalog:
-        for row in csv.DictReader(catalog, delimiter="\t", quoting=csv.QUOTE_NONE):
-            preview = row["preview"]
-            if preview.startswith("/"):
-                if not (DIST / preview.lstrip("/")).is_file():
-                    raise FileNotFoundError(f"Timeline preview is missing: {preview}")
-            elif preview:
-                if Path(preview).name != preview or Path(preview).suffix != ".webp":
-                    raise ValueError(f"Expected a WebP filename for timeline photo {row['id']}: {preview}")
-                copy_file(previews / preview, destination / "images" / preview)
-            source = row["source"]
-            if source.startswith("/") and not (DIST / source.lstrip("/") / "index.html").is_file():
-                raise FileNotFoundError(f"Timeline photo page is missing: {source}")
     title = "Sophie & Joseph in America"
-    head = '<link rel="stylesheet" href="timeline.css"><script type="module" src="timeline.js"></script>'
-    body = (template / "body.html").read_text(encoding="utf-8")
+    digest = hashlib.sha256()
+    for path in (template / "timeline.css", template / "timeline.js", content / "stories.md"):
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    version = digest.hexdigest()[:12]
+    head = (
+        f'<link rel="stylesheet" href="timeline.css?v={version}">'
+        f'<script type="module" src="timeline.js?v={version}"></script>'
+    )
+    link_map = america_link_map()
+    story = (content / "stories.md").read_text(encoding="utf-8")
+    evidence = render_timeline_evidence(
+        (content / "evidence.md").read_text(encoding="utf-8"),
+        story, link_map,
+    )
+    references = []
+    for key in ("birth-dates", "addresses", "pyrce-name"):
+        source = (content / f"{key}.md").read_text(encoding="utf-8")
+        introduction, _, details = source.partition("\n<!-- evidence -->\n")
+        reference = markdown(introduction, link_map)[1]
+        if details.strip():
+            details_html = markdown(details, link_map)[1]
+            reference += (
+                '<details class="research"><summary>Explore the evidence</summary>'
+                f'<div>{details_html}</div></details>'
+            )
+        references.append(f'<section id="{key}" class="timeline-reference">{reference}</section>')
+    photos = list(family_documents)
+    for original, photo in config["additional_photos"].items():
+        path = ROOT / original
+        copy_file(path, destination / "images" / path.name)
+        photos.append({**photo, "filename": path.name, "preview": f"images/{quote(path.name)}"})
+    body = Template((template / "body.html").read_text(encoding="utf-8")).substitute(
+        references="\n".join(references), evidence=evidence,
+        family_documents=render_timeline_family_documents(photos, story, config),
+    )
     write(output.as_posix(), page(title, body, "An illustrated family timeline", head=head))
 
 
@@ -842,9 +940,9 @@ def main() -> None:
         photo_captions=CONFIG["collections"]["muszyna"].get("photo_captions"),
         photo_notes=CONFIG["collections"]["muszyna"].get("photo_notes"),
     )
-    build_america()
+    family_documents = build_america()
     build_legacy_photo_links()
-    build_america_timeline()
+    build_america_timeline(family_documents)
     print(f"Built {sum(1 for path in DIST.rglob('*') if path.is_file())} files in {DIST}")
 
 

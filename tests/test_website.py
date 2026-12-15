@@ -1,5 +1,4 @@
 """Regressions for photo link stability and publication integrity."""
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -46,38 +45,82 @@ class WebsiteTests(unittest.TestCase):
                 build_website.build_america()
             content = (output / "america/index.html").read_text(encoding="utf-8")
             gallery = (output / "america/photos/index.html").read_text(encoding="utf-8")
-            self.assertIn('<a href="/photos/" rel="prev">Previous</a>', content)
+            self.assertIn('<a href="/america/timeline/" rel="prev">Previous</a>', content)
             self.assertIn('<a href="/america/photos/" rel="next">Next</a>', content)
             self.assertIn('href="/america/photos/">Family documents and photographs</a>', content)
             self.assertIn('href="/america/timeline/">Illustrated family timeline</a>', content)
             self.assertIn('<a href="/america/" rel="prev">Previous</a>', gallery)
             self.assertIn('<a href="https://archive.pyrce.org" rel="next">Next</a>', gallery)
 
-    def test_illustrated_america_timeline_copies_editable_content_and_previews(self):
+    def test_illustrated_america_timeline_copies_editable_story_and_renders_collection(self):
         config = build_website.CONFIG["america_timeline"]
         content = build_website.ROOT / config["content"]
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
-            with (content / "photos.tsv").open(encoding="utf-8", newline="") as catalog:
-                photos = list(csv.DictReader(catalog, delimiter="\t", quoting=csv.QUOTE_NONE))
-            for photo in photos:
-                for url in (photo["preview"], photo["source"]):
-                    if url.startswith("/"):
-                        target = output / url.lstrip("/")
-                        if url.endswith("/"):
-                            target /= "index.html"
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        target.touch()
-            with patch.object(build_website, "DIST", output):
-                build_website.build_america_timeline()
+            photo = {"filename": "1933 - Citizenship Petition.png", "caption": "Citizenship papers",
+                     "preview": "/assets/photos/sophie-joseph/petition.jpg", "source": "/america/photos/petition/"}
+            with patch.object(build_website, "DIST", output), \
+                 patch.object(build_website, "america_link_map", return_value={}):
+                build_website.build_america_timeline([photo])
             route = (output / config["output"]).parent
             self.assertEqual((route / "stories.md").read_bytes(), (content / "stories.md").read_bytes())
-            self.assertEqual((route / "photos.tsv").read_bytes(), (content / "photos.tsv").read_bytes())
-            previews = {photo["preview"] for photo in photos if photo["preview"] and not photo["preview"].startswith("/")}
-            self.assertEqual({file.name for file in (route / "images").iterdir()}, previews)
             page = (route / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="featured-documents-1933"', page)
+            self.assertIn('href="/america/photos/petition/" data-gallery-photo', page)
+            self.assertEqual(page.count("/assets/photos/sophie-joseph/petition.jpg"), 1)
+            self.assertTrue((route / "images/Be1.webp").is_file())
             self.assertIn('<a href="/america/">Read the original story</a>', page)
-            self.assertIn('<script type="module" src="timeline.js"></script>', page)
+            self.assertRegex(page, r'<script type="module" src="timeline\.js\?v=[a-f0-9]{12}"></script>')
+            self.assertNotIn('aria-label="Follow a family member"', page)
+            self.assertEqual(page.count('<template id="evidence-stanley-records">'), 1)
+            self.assertIn('<h2>Birth dates by source</h2>', page)
+            self.assertIn('<h2>How did &quot;Pyrć&quot; become &quot;Pyrce&quot;?</h2>', page)
+            self.assertLess(page.index('id="chapters"'), page.index('id="birth-dates"'))
+            self.assertLess(page.index('id="birth-dates"'), page.index('id="addresses"'))
+            self.assertLess(page.index('id="addresses"'), page.index('id="pyrce-name"'))
+            self.assertIn("<td>2406 South Spaulding Avenue, Chicago</td>", page)
+            for section in ("birth-dates", "pyrce-name"):
+                reference = page.split(f'<section id="{section}"', 1)[1].split("</section>", 1)[0]
+                self.assertIn('<details class="research"><summary>Explore the evidence</summary>', reference)
+                self.assertLess(reference.index("<p>"), reference.index("<details"))
+                self.assertLess(reference.index("<details"), reference.index("<table>"))
+            story = (route / "stories.md").read_text(encoding="utf-8")
+            last_heading = [line for line in story.splitlines() if line.startswith("# ") or line.startswith("## ")][-1]
+            self.assertTrue(last_heading.startswith("## 1964 | Sophie’s death |"))
+
+    def test_timeline_evidence_rejects_repeated_and_missing_references(self):
+        evidence = "## arrival | Arrival in the US\n\nEditable evidence."
+        html = build_website.render_timeline_evidence(evidence, "> arrival", {})
+        self.assertIn("<h4>Arrival in the US</h4>", html)
+        self.assertIn("<p>Editable evidence.</p>", html)
+        for story in ("> arrival\n> arrival", "> missing"):
+            with self.subTest(story=story), self.assertRaises(ValueError):
+                build_website.render_timeline_evidence(evidence, story, {})
+
+    def test_timeline_family_documents_use_decades_and_file_overrides(self):
+        source = "/america/photos/census/"
+        photo = {
+            "filename": "1940 - Census.jpg",
+            "caption": "Sophie & family",
+            "preview": "/assets/census.jpg",
+            "source": source,
+        }
+        story = "# Origins | Muszyna | Before the crossing\n# 1940s | Chicago | The war years"
+        config = {
+            "family_document_chapters": {"default": "Origins", "1940": "1940s"},
+            "family_document_features": {"1940s": [photo["filename"]]},
+            "family_document_shelves": {"1940s": ["Family portrait.jpg"]},
+            "family_document_omissions": ["Crop.jpg"],
+        }
+        photos = [photo, dict(photo, filename="Family portrait.jpg"), dict(photo, filename="Undated.jpg")]
+        result = build_website.render_timeline_family_documents(
+            [*photos, dict(photo, filename="Crop.jpg")], story, config,
+        )
+        self.assertIn('id="featured-documents-1940s"', result)
+        self.assertEqual(result.count("View 1 more"), 2)
+        self.assertIn('id="featured-documents-Origins"', result)
+        self.assertEqual(result.count(f'href="{source}"'), len(photos))
+        self.assertIn("Sophie &amp; family", result)
 
     def test_reunion_index_and_links(self):
         with tempfile.TemporaryDirectory() as directory:

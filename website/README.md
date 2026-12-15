@@ -61,28 +61,32 @@ The America page links to a separate illustrated timeline at `/america/timeline/
 The timeline keeps its own editable content under `docs/sections/america-timeline/`.
 
 - Edit `stories.md` in a text editor to revise the narrative, add events, or
-  reorder sections. A chapter starts with `# date | location | title | photo groups`.
-  An event starts with `## year | title | people | photo groups | date or location`.
+  reorder sections. A chapter starts with `# date | location | title`.
+  An event starts with `## year | title | people | date or location`.
+  When two events share a year, add a fifth field with a unique key to the new
+  event. The key identifies its page anchor and photo placements.
   Keep the pipes between fields, leave unused fields blank, and put each
-  paragraph on its own line. Lines starting with `> ` refer to the beginning of
-  a heading in the America article for the expandable evidence panels.
-- Edit `photos.tsv` in a spreadsheet or text editor. Change the `caption`
-  column for the gallery label, the `date` column to move a photo, and the
-  `people` column to change its family-member filters. Save as UTF-8
-  tab-separated text, with no tabs or line breaks inside a field. Separate
-  people with spaces and use an underscore within a multiword name.
-- Keep each photo group's first row as its primary item, with matching
-  `group` and `id` values. Put alternate versions below it with the same
-  group and date and distinct IDs. A date must match a chapter or event
-  heading. Use `undated` for uncertain dates. If a group is featured in
-  `stories.md`, update that reference when moving the group.
-- Add local WebP previews to `media/photos/america-timeline/` and refer to
-  them by filename in the `preview` column. The `source` column points
-  to the original archive item or an existing website photo page. The
-  preview images are an imported snapshot of the seven archive albums.
+  paragraph on its own line. Use a Markdown link such as
+  `[Stanley Pyrce and Monte Battaglia](/stories/stanley-pyrce/)` for a site page.
+- Edit `evidence.md` for the expandable **Explore the evidence** panels.
+  Start each entry with `## key | Title` and write the details below in
+  Markdown. Place `> key` below the event heading in `stories.md` to attach
+  that evidence. Each key can appear under one event. Keep the key when
+  changing the title.
+- Edit `birth-dates.md`, `addresses.md`, and `pyrce-name.md` for the reference
+  sections after the chronology. Text after `<!-- evidence -->` goes inside
+  an **Explore the evidence** panel.
+- The chapter grids show all images from Family documents. Edit captions in
+  `website/site.json` under `collections.america.photo_captions`.
+  `america_timeline.family_document_chapters` assigns images by filename decade,
+  with overrides for individual filenames. Use `family_document_features`
+  to choose images to highlight at a chapter or event and
+  `family_document_shelves` to place related images beneath them. The timeline
+  uses each file once and leaves out the images listed in
+  `family_document_omissions`. Betty’s goat photo comes from the imported
+  archive snapshot.
 
-Rebuild with `./build.sh --serve` to preview your edits. The page loads the
-story and photo files directly, so content edits require no code changes.
+Rebuild with `./build.sh --serve` to preview your edits.
 
 The Current generations page uses the `reunion` mapping in `site.json`.
 Edit `docs/sections/reunion_2026.csv` to revise the photo index. Coordinates

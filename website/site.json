@@ -36,7 +36,7 @@
       "Photos"
     ],
     [
-      "/america/",
+      "/america/timeline/",
       "America"
     ]
   ],
@@ -62,7 +62,8 @@
       "/stories/leona-pyrce/",
       "/stories/why/"
     ],
-    "/america/": [
+    "/america/timeline/": [
+      "/america/",
       "/america/photos/",
       "/america/photos/ted/",
       "/america/photos/stanley/"
@@ -135,8 +136,85 @@
   "timeline": "docs/sections/joseph_sophie_timeline_vertical.svg",
   "america_timeline": {
     "content": "docs/sections/america-timeline",
-    "previews": "media/photos/america-timeline",
-    "output": "america/timeline/index.html"
+    "output": "america/timeline/index.html",
+    "family_document_chapters": {
+      "default": "Origins",
+      "1910": "1910s",
+      "1920": "1920s",
+      "1930": "1930s",
+      "1940": "1940s",
+      "1950": "1949–1950",
+      "1960": "1960s",
+      "Andrew Goscinski, Sophie brother, also came to America.tif": "1949–1950"
+    },
+    "family_document_features": {
+      "Origins": ["Early Muszyna Reimagined.png"],
+      "1905": ["1905 - Pretoria Transported Josef?.jpg", "1905 - Josef Pyrc Pretoria Manifest? (line 5).gif"],
+      "1910s": ["1910 - Sophie & Joseph Wedding.jpg"],
+      "1912": ["1912 - SS Konigin Luise, later HMS Omar.jpg", "1912 - Entry Manifest line 5 Sophie-Stanley.jpg"],
+      "1913": ["1913 - Bernice Baptism Certificate.jpg"],
+      "1916": ["Be1.webp"],
+      "1920s": ["1920s - Pyrch Joseph, Ted, Betty, Charly, Sophie, Stanley - colorized.jpg"],
+      "1920": ["1920 - Census as Porch.jpg"],
+      "1920-thaddeus-birth": ["1920 - Thaddeus Birth Certificate.jpg"],
+      "1930s": ["1930s - Joseph Pyrce Detail.tif", "1940s - Sohie Portrait.tif"],
+      "1930": ["1930 - Census as Puirch.jpg"],
+      "1933": ["1933 - Citizenship Petition.png"],
+      "1936": ["St3.webp"],
+      "1938": ["1938 - Naturalization - Front.tif", "1938 - Naturalization - Back.tif"],
+      "1940s": ["1940s - Sophie.tif"],
+      "1940": ["1940 - Census as Pyrce.jpg"],
+      "1941": ["1941 - Stanley Pyrce Court Naturalization Card.jpg"],
+      "1943": ["St27.webp"],
+      "1944": ["St54.webp"],
+      "1949–1950": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted - colored.tif"],
+      "1950": ["1950 - Census as Pyrce.jpg"],
+      "1960s": ["1960 - Charlie, Betty, Sophie at Betty Wedding.jpg"],
+      "1964": ["1964 - Sophie Funeral Card.tif", "1964 - Death Certificate.tif"]
+    },
+    "family_document_shelves": {
+      "1940s": ["St7.webp", "Be26.webp"],
+      "Origins": ["Sophie was from Muszyna, PO.tif"],
+      "1912": ["1912 - Entry Manifest page 2.jpg"],
+      "1920s": [
+        "1920s - Betty & Joseph.tif",
+        "1920s - Pyrch Joseph, Ted, Betty, Charly, Sophie, Stanley.jpg"
+      ],
+      "1930s": ["1930s - Joseph-Josef Pyrc-Pyrce.tif"],
+      "1938": ["1938 - Sophie Pyrce Court Naturalization Card.jpg"],
+      "1949–1950": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif", "1960s - Sophie.tif"]
+    },
+    "family_document_omissions": ["1930s - Joseph Pyrce, Died 12-1939.tif"],
+    "additional_photos": {
+      "media/photos/america-timeline/St7.webp": {
+        "caption": "Stanley, Ted and Charlie",
+        "source": "https://archive.pyrce.org/#album=1BBN0wvrVgRiKfmurPiiYDShYqHR3hoyI&photo=1ix2gOU8xHOkquXlWxjBhLTZYTd0tVfOf"
+      },
+      "media/photos/america-timeline/Be26.webp": {
+        "caption": "Betty and Bobbie",
+        "source": "https://archive.pyrce.org/#album=1rNsZKT82ikF0vKqPPBvqUKF9kCEG3a3M&photo=1dJX-n1RnlPpmBUB5ciYngjsRUx4OwNXw"
+      },
+      "media/Ted/1920 - Thaddeus Birth Certificate.jpg": {
+        "caption": "Thaddeus Pyrce’s 1920 birth certificate",
+        "source": "/america/photos/ted/1920-thaddeus-birth-certificate-b3538f15f1f6/"
+      },
+      "media/photos/america-timeline/Be1.webp": {
+        "caption": "Betty at three with a goat",
+        "source": "https://archive.pyrce.org/#album=1rNsZKT82ikF0vKqPPBvqUKF9kCEG3a3M&photo=1_Z-1cfGCS6A3RoRxjcbu7m2qrGU6cijf"
+      },
+      "media/photos/america-timeline/St3.webp": {
+        "caption": "Stanley’s 1936 Declaration of Intention",
+        "source": "/america/photos/stanley/1936-stanley-declaration-63f503cfb037/"
+      },
+      "media/photos/america-timeline/St27.webp": {
+        "caption": "Stanley Pyrc’s 1943 Crane Company pay envelope",
+        "source": "https://archive.pyrce.org/#album=1BBN0wvrVgRiKfmurPiiYDShYqHR3hoyI&photo=10HQtPhZwFYl8vx0noPVCKYZDoxo55ji1"
+      },
+      "media/photos/america-timeline/St54.webp": {
+        "caption": "Sophie at the cemetery in Rock Island",
+        "source": "https://archive.pyrce.org/#album=1BBN0wvrVgRiKfmurPiiYDShYqHR3hoyI&photo=1DZzzwdCJ28J7e-zhBdNtQb655CmfVbXa"
+      }
+    }
   },
   "coat_of_arms": "docs/sections/doliwa_coat_of_arms.svg",
   "collections": {

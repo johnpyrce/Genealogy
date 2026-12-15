@@ -78,8 +78,7 @@ def input_digest() -> str:
     for story in config.get("stories", {}).values():
         for original in story.get("assets", {}):
             paths.append((ROOT / story["source"]).parent / original)
-    if timeline := config.get("america_timeline"):
-        paths.extend((ROOT / timeline["previews"]).glob("*.webp"))
+    paths.extend(ROOT / name for name in config.get("america_timeline", {}).get("additional_photos", {}))
     for collection in config["collections"].values():
         directory = ROOT / collection["directory"]
         if not directory.is_dir():
