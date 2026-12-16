@@ -70,6 +70,12 @@ class WebsiteTests(unittest.TestCase):
             self.assertEqual(page.count("/assets/photos/sophie-joseph/petition.jpg"), 1)
             self.assertTrue((route / "images/Be1.webp").is_file())
             self.assertIn('<a href="/america/">Read the original story</a>', page)
+            navigation = (
+                '<nav class="page-navigation" aria-label="Page sequence">'
+                '<a href="/photos/" rel="prev">Previous</a>'
+                '<a href="https://archive.pyrce.org" rel="next">Next</a></nav>'
+            )
+            self.assertIn(navigation, page)
             self.assertRegex(page, r'<script type="module" src="timeline\.js\?v=[a-f0-9]{12}"></script>')
             self.assertNotIn('aria-label="Follow a family member"', page)
             self.assertEqual(page.count('<template id="evidence-stanley-records">'), 1)
@@ -87,6 +93,10 @@ class WebsiteTests(unittest.TestCase):
             story = (route / "stories.md").read_text(encoding="utf-8")
             last_heading = [line for line in story.splitlines() if line.startswith("# ") or line.startswith("## ")][-1]
             self.assertTrue(last_heading.startswith("## 1964 | Sophie’s death |"))
+
+    def test_naturalization_evidence_gives_name_column_more_width(self):
+        stylesheet = (build_website.ROOT / "website/america-timeline/timeline.css").read_text(encoding="utf-8")
+        self.assertIn("#year-1935 .research th:first-child {width:28%}", stylesheet)
 
     def test_timeline_evidence_rejects_repeated_and_missing_references(self):
         evidence = "## arrival | Arrival in the US\n\nEditable evidence."

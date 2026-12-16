@@ -31,6 +31,9 @@ Bernice, known as Betty, was the first child born in America. Her baptism at St.
 ## 1916 | Betty at three | Betty
 Betty with a goat at age 3.
 
+## 1916 | Emil did not live long | Emil | | emil-short-life
+A child Emil was born but did not survive long.  The date of his birth is not recorded, but given the long gap between Bernice and Charles, he was probably born during those years.
+
 ## 1919 | Charles Louis | Charlie Sophie Joseph
 Sophie gave 1919 as Charles’s birth year in her citizenship statement. The family tree gives 1917 for Karol.
 

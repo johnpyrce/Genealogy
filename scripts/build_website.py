@@ -232,7 +232,8 @@ def page(title: str, body: str, description: str = "Our Polish Family History", 
 
 
 def write_page(output: str, title: str, body: str, description: str, *,
-               browser_title: str | None = None, next_url: str | None = None) -> None:
+               browser_title: str | None = None, next_url: str | None = None,
+               head: str = "") -> None:
     children = CONFIG["navigation_children"]
     routes = [route for href, _ in NAV for route in (href, *children.get(href, ()))]
     route = "/" + output.removesuffix("index.html")
@@ -241,7 +242,8 @@ def write_page(output: str, title: str, body: str, description: str, *,
         position = routes.index(route)
         following = next_url if next_url is not None else routes[(position + 1) % len(routes)]
         navigation = page_navigation(routes[position - 1], following)
-    write(output, page(title, body, description, navigation=navigation, browser_title=browser_title))
+    write(output, page(title, body, description, navigation=navigation,
+                       browser_title=browser_title, head=head))
 
 
 def doc_page(source: str, output: str, *, link_map: dict[str, str] | None = None) -> None:
@@ -572,6 +574,7 @@ def image_gallery(
     filenames: list[str] | None = None,
     excluded_photos: Collection[str] = (),
     next_url: str | None = None,
+    photo_return_url: str | None = None,
     photo_items: list[dict[str, str]] | None = None,
 ) -> dict[str, str]:
     files = image_files(source_dir, excluded_photos)
@@ -676,7 +679,13 @@ def image_gallery(
             credit = f'<p class="photo-credit">{credit}</p>' if credit else ""
             note = photo_notes.get(source.name)
             note = f'<p class="photo-note">{html.escape(note)}</p>' if note else ""
-            story_link = '<a href="/america/">Return to the America story</a>' if gallery_url == '/america/photos/' else '<a href="/america/photos/">Documents and photographs from America</a>'
+            if photo_return_url:
+                story_link = (f'<a href="{html.escape(photo_return_url, quote=True)}">'
+                              'Return to the illustrated timeline</a>')
+            elif gallery_url == '/america/photos/':
+                story_link = '<a href="/america/">Return to the America story</a>'
+            else:
+                story_link = '<a href="/america/photos/">Documents and photographs from America</a>'
             detail = f'''<article class="photo-detail"><h1>{caption}</h1><figure><img src="{url}" alt="{html.escape(display_caption(source), quote=True)}"><figcaption><span>Original file</span>{filename}</figcaption></figure>{note}{credit}<p><a href="{url}" target="_blank" rel="noopener">Open full-size image</a> · <a href="{url}" download>Download image</a></p><p>{story_link}</p></article>'''
             write((gallery_path / photo_slug(source.name) / "index.html").as_posix(),
                   page(display_caption(source), detail, title, navigation=navigation))
@@ -724,6 +733,7 @@ def build_legacy_photo_links() -> None:
 def build_america() -> list[dict[str, str]]:
     document = CONFIG["documents"]["america"]
     archive_url = document["archive_url"]
+    timeline_url = "/" + CONFIG["america_timeline"]["output"].removesuffix("index.html")
     collection = CONFIG["collections"]["america"]
     photo_items = []
     image_gallery(ROOT / collection["directory"], "assets/photos/sophie-joseph", "Joseph and Sophie in America — documents and photographs", "america/photos/index.html", convert=True, detail_pages=True, gallery_class="america-photos",
@@ -731,7 +741,8 @@ def build_america() -> list[dict[str, str]]:
                   photo_captions=collection.get("photo_captions"), photo_notes=collection.get("photo_notes"),
                   excluded_photos=collection.get("excluded_photos", ()),
                   linked_videos=linked_video_files(ROOT / collection["directory"]),
-                  next_url=archive_url, photo_items=photo_items)
+                  next_url=archive_url, photo_return_url=timeline_url,
+                  photo_items=photo_items)
     for key, related in CONFIG["collections"].items():
         if not related.get("america_related"):
             continue
@@ -742,6 +753,7 @@ def build_america() -> list[dict[str, str]]:
             description_html='<p><a href="/america/">Read the America story</a> · '
                              '<a href="/america/photos/">Family documents and photographs</a></p>',
             photo_captions=related.get("photo_captions"), photo_notes=related.get("photo_notes"),
+            photo_return_url=timeline_url,
         )
     timeline = ROOT / CONFIG["timeline"]
     copy_file(timeline, DIST / "assets/america" / timeline.name)
@@ -760,7 +772,6 @@ def build_america() -> list[dict[str, str]]:
         f'<a class="section-card section-card--memory" href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener">Family archive</a>'
         '</p>'
     )
-    timeline_url = "/" + CONFIG["america_timeline"]["output"].removesuffix("index.html")
     gallery_link += (
         '<p class="gallery-entry">'
         f'<a class="section-card section-card--passage" href="{timeline_url}">Illustrated family timeline</a>'
@@ -889,7 +900,9 @@ def build_america_timeline(family_documents: Collection[dict[str, str]] = ()) ->
         references="\n".join(references), evidence=evidence,
         family_documents=render_timeline_family_documents(photos, story, config),
     )
-    write(output.as_posix(), page(title, body, "An illustrated family timeline", head=head))
+    archive_url = CONFIG["documents"]["america"]["archive_url"]
+    write_page(output.as_posix(), title, body, "An illustrated family timeline",
+               head=head, next_url=archive_url)
 
 
 def build_assets() -> None:

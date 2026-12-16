@@ -35,6 +35,8 @@ section+section {border-top:2px solid var(--ink);margin-top:1.2rem}
 .research h4 {font:1.5rem Georgia,serif;margin:1.4rem 0 .6rem}
 .research table {font-size:.88rem;border-collapse:collapse}
 .research td,.research th {padding:.5rem;border-bottom:1px solid #d3cdbc;text-align:left}
+#year-1935 .research th:first-child {width:28%}
+#year-1935 .research th:nth-child(2) {width:31%}
 .timeline-reference {border-top:2px solid var(--ink);margin-top:1.5rem;padding:2.25rem 0 1rem}
 .timeline-reference h3 {margin-top:1.5rem}
 .timeline-media {min-width:0}
