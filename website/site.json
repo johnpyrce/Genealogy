@@ -154,6 +154,7 @@
       "1912": ["1912 - SS Konigin Luise, later HMS Omar.jpg", "1912 - Entry Manifest line 5 Sophie-Stanley.jpg"],
       "1913": ["1913 - Bernice Baptism Certificate.jpg"],
       "1916": ["Be1.webp"],
+      "1916-emil": ["1916 - Edward Pyrch Cemetary Location.jpg"],
       "1920s": ["1920s - Pyrch Joseph, Ted, Betty, Charly, Sophie, Stanley - colorized.jpg"],
       "1920": ["1920 - Census as Porch.jpg"],
       "1920-thaddeus-birth": ["1920 - Thaddeus Birth Certificate.jpg"],
@@ -162,6 +163,7 @@
       "1933": ["1933 - Citizenship Petition.png"],
       "1936": ["St3.webp"],
       "1938": ["1938 - Naturalization - Front.tif", "1938 - Naturalization - Back.tif"],
+      "1939": ["1939 - Joseph Pyrch Death Certificate.jpg"],
       "1940s": ["1940s - Sophie.tif"],
       "1940": ["1940 - Census as Pyrce.jpg"],
       "1941": ["1941 - Stanley Pyrce Court Naturalization Card.jpg"],
@@ -226,6 +228,8 @@
         "1913 - Zofia Goscinska Page 2 Manifest?.gif"
       ],
       "photo_captions": {
+        "1916 - Edward Pyrch Cemetary Location.jpg": "Edward Pyrch’s cemetery location",
+        "1939 - Joseph Pyrch Death Certificate.jpg": "Joseph Pyrch’s death certificate",
         "1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif": "1940s - Pyrce Bobbie Charlie Sophie Betty Ted",
         "1940s - Sohie Portrait.tif": "1940s - Sophie Portrait",
         "1940s - Ted, Sophie, Andrew Gocinski, Unknown.tif": "1940s — Ted, Sophie, Andrew (surname captioned “Gocinski”), and an unidentified person",

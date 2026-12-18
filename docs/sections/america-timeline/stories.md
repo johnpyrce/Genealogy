@@ -2,27 +2,31 @@
 Zofia Gościńska grew up in Muszyna, a town in the mountains of southern Poland. In America, her family would know her as Sophie.
 
 ## 1879 | Joseph’s early years | Joseph
-Family accounts give different birth years for Józef Pyrć, including 1879 and 1881.  The Polish genealogical records do not have a significant lineage for Pyrć so he may have come from another nearby town in Southern Poland. 
+Records give different birth years for Józef Pyrć, including 1879 and 1881.  Sophie's Citizenship Petition in 1933 says that Joseph was born in Muszyna, but the Polish genealogical records do not have a significant lineage for Pyrć: they identify his parents and two sisters.  Other unconfirmed records imply an origin from other small southern Polish towns.
 
 ## 1883 | When was Sophie born? | Sophie
 Sophie gave 1883 on her citizenship papers. Three censuses point to 1890, and her death certificate gives 1893.
 
-## 1905 | A possible first crossing | Joseph
-> immigration
-A Josef Pyrc appears on the SS Pretoria passenger list. The name fits, but Sophie later said Joseph came in 1911. The identity of this passenger is uncertain.
+## 1912 | Doppelgangers | Joseph Sophie 
+> doppelgangers
+There are records that are tantalizingly close to Sophie and Joseph but differ in significant ways that make it unlikely that they are the same people.  These may be other relatives who also journeyed to America that we now know nothing about
 
 # 1910s | Muszyna to Chicago | Across the Atlantic
 Joseph went ahead. Sophie followed with their infant son, carrying a family name that American clerks would spell many different ways. 
 
 ## 1910 | A wedding in Muszyna | Sophie Joseph
-In 1933 Sophie recalled marrying Joseph in Muszyna in 1910. One family chart places their marriage in Chicago instead, but that seems unlikely.
+In 1933 Sophie recalled marrying Joseph in Muszyna on November 12, 1910 (although the handwritten month name is uncertain). One family chart places their marriage in Chicago instead.
+
+## 1911 | Joseph arrives | Joseph
+Joseph arrived in the US at New York in 1911 according to the 1933 Citizenship Petition.  No definite record of his arrival has been identified in the Ellis Island archives.
+
 
 ## 1911 | Their first child | Stanley Sophie Joseph
 Stanisław was born on November 5 in Muszyna, according to his later declaration. His family would call him Stanley.
 
 ## 1912 | Sophie and Stanley arrive | Sophie Stanley | June 5 · New York
 > arrival
-Mother and son arrived aboard the SS Königin Luise ("Queen Luisa", Queen of Prussia 1776-1810). The passenger list records them under the surname Perc. Decades later, Stanley’s Certificate of Arrival helped find the right lines on that list.
+Mother and infant son arrived aboard the German Empire ship SS Königin Luise ("Queen Luisa", the Queen of Prussia from 1776-1810). The passenger list records them under the surname Perc. Sophie had traveled alone with a young infant from the small rural town of Muszyna in southern Poland north to Germany, then across the Atlantic to New York, and finally across to Chicago.
 
 ## 1913 | Bernice is born in Chicago | Betty Sophie Joseph | August 7 · Chicago
 > bernice-baptism
@@ -31,8 +35,8 @@ Bernice, known as Betty, was the first child born in America. Her baptism at St.
 ## 1916 | Betty at three | Betty
 Betty with a goat at age 3.
 
-## 1916 | Emil did not live long | Emil | | emil-short-life
-A child Emil was born but did not survive long.  The date of his birth is not recorded, but given the long gap between Bernice and Charles, he was probably born during those years.
+## 1916 | Emil died at birth | Emil | September 17 · Chicago | 1916-emil
+A child named Emil is listed in the Polish genealogy for Sophie and Joseph.  His birth (or death) certificate has not been found, but a cemetary record gives an "Edward Pyrch", died September 17, 1916, place of death St Anthony Hospital. It is believed that Emil is this Edward, although Emil and Edward are not related names in Polish.
 
 ## 1919 | Charles Louis | Charlie Sophie Joseph
 Sophie gave 1919 as Charles’s birth year in her citizenship statement. The family tree gives 1917 for Karol.
@@ -42,14 +46,14 @@ A studio portrait shows six members of the family: Joseph, Ted, Betty, Charlie, 
 
 ## 1920 | Census as "Porch" | Ted Sophie Joseph Stanley Charlie Betty
 > census-1920
-The 1920 Census entry for the family does not use any of the expected name variations:  Pyrc, Perc, Puirch. Ted’s February, 1920 birth certificate lists 2127 South Fairfield Avenue as the family's address. At that address the January census shows a family that seems to match, even though the handwritten surname looks like “Porch.”
+The 1920 Census entry for the family does not use any of the expected name variations:  Pyrc, Pyrch, Perc, Puirch. Ted’s February, 1920 birth certificate lists 2127 South Fairfield Avenue as the family's address. At that address the January census shows a family that seems to match, even though the handwritten surname looks like “Porch.”
 
-## 1920 | Thaddeus Pyrce is born | Ted Sophie Joseph | February · Chicago | 1920-thaddeus-birth
+## 1920 | Taddeus is born | Ted Sophie Joseph | February · Chicago | 1920-thaddeus-birth
 > ted-birth
-Thaddeus, known as Ted, was born in Chicago in February 1920. Sophie’s 1933 citizenship statement gives February 19, while his gravestone gives February 17. His birth certificate records him as Tadeuss Joseph Pyrc.
+Taddeus, known as Ted or Thaddeus, was born in Chicago in February 1920. Sophie’s 1933 citizenship statement gives February 19, while his gravestone gives February 17. His birth certificate records him as Tadeuss Joseph Pyrc.
 
 ## 1923 | Stella is born | Bobbie Sophie Joseph
-Sophie’s statement gives June 16 as Stella’s birthday. In later records Stella appears as Stephanie. She was typically called Bobbie.
+Sophie’s statement gives June 16 as Stella’s birthday. In later records Stella appears as Stephanie. She was later called Bobbie.
 
 # 1930s | Chicago | The 1930s
 In one decade, the family appears in records as Puirch, Pyrch and Pyrce.
@@ -60,22 +64,23 @@ The 1930 census taker recorded the family as “Puirch.” Joseph worked in a st
 
 ## 1933 | Sophie files her papers | Sophie Joseph Stanley Betty Charlie Ted Bobbie
 > sophie-citizenship
-Sophie applied for citizenship in 1933.  Her citizenship statement lists the children. That same year, Stanley appears in a team photograph.
+Sophie applied for citizenship in 1933.  Her citizenship statement lists the children and gives dates for major events. 
 
 ## 1935 | Possible naturalization records for Joseph | Joseph
 > joseph-naturalization
-Two entries in the Cook County naturalization index could be Joseph’s, but neither has been confirmed.
+The 1930 Census 
+identified Joseph as having filed for citizenship, but his application and grant of citizenship papers have not been found.  There are two entries in the Cook County naturalization index could be Joseph’s, but neither has been confirmed.
 
 ## 1936 | An application and a clue | Stanley Sophie Ted Joseph
 > stanley-records
 Stanley applied for citizenship.  As part of this process, there is a Certificate of Arrival that gives the ship, date and surname that helped locate the family on the 1912 passenger list. That year a correction to Ted’s birth certificate changed Pyrc to Pyrch for him.
 
 ## 1938 | Sophie becomes a citizen | Sophie Stanley Ted Charlie | March 22 · Chicago
-The reverse of her naturalization record also changes her name from Pyrch to Pyrce. The family now lived on Sawyer Avenue. The picture of the three brothers is dated only to the year.
+The reverse of her naturalization record also changes her name from Pyrch to Pyrce. The family now lived on Sawyer Avenue. 
 
-## 1939 | Joseph dies in Chicago | Joseph Sophie | December 16
+## 1939 | Joseph dies | Joseph Sophie | December 16
 > joseph-death
-The Cook County death record gives Joseph’s surname as Pyrch. His gravestone reads Pyrce.
+Joseph's Cook County death certificate gives his surname as Pyrch, but his gravestone reads Pyrce.  His trade is listed as "fruit peddler", and he has his own business.  His cause of death is given as "infected traumatic laceration of the perineum" which occurred November 10. The manner of the injury is given as  "Deceased was riding on fender of Dodge Truck that struck a Ford Truck", an accidental death.
 
 # 1940s | Chicago and Italy | The war years
 Sophie’s household on Sawyer Avenue included five grown children. All three sons served during the Second World War.
@@ -94,7 +99,6 @@ A pay envelope from the Crane Company still carries the name Stanley Pyrc.  This
 Stanley was killed while serving in the US Army in Italy.  His body was returned and buried at the Rock Island cemetary after the war. Read [Stanley Pyrce and Monte Battaglia](/stories/stanley-pyrce/) in Stories.
 
 # 1949–1950 | Chicago | Post war
-The albums hold pictures from both sides of the Atlantic, including the house on Sawyer Avenue and a Gościński family wedding in Poland.
 
 ## 1950 | The 1950 census | Sophie Betty Charlie Ted Bobbie
 > census-1950
@@ -104,4 +108,4 @@ The 1950 census lists Sophie with four children at 4309 South Sawyer Avenue. The
 
 ## 1964 | Sophie’s death | Sophie
 > sophie-death
-Sophie died in 1964, more than half a century after she and Stanley crossed the Atlantic. Her funeral card and death certificate survive in the family archive.
+Sophie died in 1964, more than half a century after she and Stanley crossed the Atlantic. She died from a "cerebro-vascular accident" caused by "hypertensive cardiovascular disease". Effective treatments for hypertension were first being introduced in the early 1960s at the time of her death.

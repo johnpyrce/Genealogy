@@ -1,8 +1,16 @@
-## immigration | Immigration records and unresolved conflicts
+## doppelgangers | Immigration records and unresolved conflicts
 
 - The 1913 passenger manifest for the S.S. *Kaiser Wilhelm II* at Ellis Island, sailing from Bremen and arriving February 4, 1913, has an entry for Zofia Goscinska, age 18. It gives Muszyna as her last residence, names Jozef Goscinski as the husband she was joining, and gives Sioux City, Iowa, as her destination.  Muszyna was a small community of about 3,000 in 1913, so it is surprising that there should be another couple with such similar names.  The Polish records in the Goscinski family tree indicate that Sophie had a brother named Jozef, although those records do not indicate that he immigrated. It is possible that this was his wife joining him in America. Sophie had another brother, Andrew, who is recorded in the Polish family tree as having emigrated to Chicago at an unknown date, and there are photos of him in the collection. See the [passenger manifest](https://archive.pyrce.org/#album=1ZySaS6FF30TT-69qnids5b5V9Z0LIJTI&photo=1fBZtyuWIZXgNGDUIfaxNfnrT0Iw0h79i), [its second page](https://archive.pyrce.org/#album=1ZySaS6FF30TT-69qnids5b5V9Z0LIJTI&photo=1gUa-JjFkwg2E9dscob6fQZQ5UMV554Cn), and [the ship](https://archive.pyrce.org/#album=1ZySaS6FF30TT-69qnids5b5V9Z0LIJTI&photo=1UEdZFjQwwkive1QtsQe5H6Dh6vxohrwu).
 
-- A separate Ellis Island manifest records a Josef Pyrc, age 23, arriving in New York aboard the S.S. *Pretoria* on December 13, 1905. The name and approximate age make him a possible match for Joseph, but the 1933 statement gives Joseph’s arrival as 1911. The 1905 entry should therefore remain a possible earlier arrival, not be assigned to him as fact. View the [1905 manifest, line 5](../../media/SophieJoseph/1905%20-%20Josef%20Pyrc%20Pretoria%20Manifest%3F%20%28line%205%29.gif).
+- An Ellis Island manifest records a Josef Pyrc, age 23, arriving in New York aboard the S.S. *Pretoria* on December 13, 1905. The name and approximate age make him a possible match for Joseph, but the 1933 statement gives Joseph’s arrival as 1911. The 1905 entry should therefore remain a possible earlier arrival, not be assigned to him as fact. View the [1905 manifest, line 5](../../media/SophieJoseph/1905%20-%20Josef%20Pyrc%20Pretoria%20Manifest%3F%20%28line%205%29.gif).
+
+- There is a US District of Chicago court record of the naturalization for a "Jozef Pyrc" on January 13, 1928.  This card documents 
+a country of birth of Poland and arrival on November 25, 1912 at New York.  This date is close to what is indicated by other records, but it differs from the 1911 that
+Sophie attested in her citizenship application in 1933.  This person was born April 15, 1876 and naturalized Jan. 13, 1928.  
+The date of arrival allows the ship to be identified as the George Washington arriving from Bremen Germany, and Jozef as being 37 and arriving from Kozedrca, Galicia
+([Manifest](https://www.ellisisland.org/arrival-details/?id=Q23P-G29H)).
+This identified a wife of Katarzyna Pyrc.  Jozef Pyrc's Chicago naturalization petition was found based on it petition number (45203) from the FamilySearch repository, by searching through the recorded images.  The petition is available, and it also identifies the same spouse (in Chicago) and four children, three of which were born in America.  So the mismatched family makes it unlikely that this Jozef Pyrc is our Joseph Pyrce.
+
 
 ## arrival | Arrival in the US
 
@@ -16,7 +24,7 @@ as **Stanislaw Perc**.
 
 The identifying number on this form, along with the date and ship, allowed the manifest to be found on Ellis Island.
 The name on the entry manifest appears to be "Thanislav Perc" and Sophie was identified as "Sofia Perc".
-He was age 1 in 1912, so he was born in 1911.  The origin of "Galicia, Muszyna" was misspelled as "Galiera, Muskyne".
+He was age 1 in 1912, so he was born in 1911.  Their origin of "Galicia, Muszyna" was misspelled as "Galiera, Muskyne".
 
 View the [ship manifest](../../media/SophieJoseph/1912%20-%20Entry%20Manifest%20line%205%20Sophie-Stanley.jpg) page 1
 and [page 2](../../media/SophieJoseph/1912%20-%20Entry%20Manifest%20page%202.jpg) on
@@ -153,13 +161,7 @@ and places of birth (some handwriting is difficult to read):
 | Taddeus Matthew | February 19, 1920, Chicago | Tadeusz |
 | Stella | June 16, 1923, Chicago | Stefania |
 
-The statement uses Americanized forms alongside the Polish names. Some dates differ from the charts: Karol’s birth year is 1917 in the tree but 1919 for Charles in this statement; Bronisława’s is 1913 in the tree but 1914 for Bernice here.
-
-Sophie became a [citizen on March 22, 1938](../../media/SophieJoseph/1938%20-%20Naturalization%20-%20Front.tif).
-The [reverse of her naturalization record](../../media/SophieJoseph/1938%20-%20Naturalization%20-%20Back.tif)
-records a name change to **Sophie Pyrce**. The
-family lived at 2406 S. Spaulding when Sophie filed her 1933 statement but was living at
-4307 South Sawyer Ave. in 1938.
+The statement uses Americanized forms of the children's names that are given with Polish forms in the Polish genealogical records. Some dates differ from the charts: Karol’s birth year is 1917 in the tree but 1919 for Charles in this statement; Bronisława’s is 1913 in the tree but 1914 for Bernice here.
 
 ## joseph-naturalization | Possible naturalization records for Joseph
 
@@ -171,7 +173,7 @@ Copies of these documents have not been obtained.
 | Frank Pyrch | “Musina,” “Poland - Austria”; born 1884; arrived 1897; declaration dated 1917 | The birthplace and surname may be relevant, but the given name, birth year, and arrival year differ from the family accounts. |
 | Josef Pyrcioch | “Lagorzany,” “Austria”; born 1894; arrived 1911; declaration dated 1915 | The given name and reported arrival year match, but the surname, birth year, and birthplace differ. “Lagorzany” does not exist, but it may be a reading of “Zagorzany”, a small town in southern Poland. |
 
-The second entry gave an address of 1346 Walton St., Chicago.
+The second entry gave a residence address of 1346 Walton St., Chicago.
 
 ## stanley-records | Stanley Pyrce records:  Perc, Pyrc, Pirc, Pyrch, Pyrce
 
@@ -187,9 +189,9 @@ Stanley, the first child, was born in Poland.  His recorded names vary widely.
 
 ## joseph-death | Joseph's death
 
-Joseph died on December 16, 1939.  His death certificate is in the name "Joseph Pyrch", and is certificate number 0034623
-in Cook County, Illinois.  (I have not been able to obtain a copy of the death certificate from
-the county.)
+In his death certificate, Joseph's birthplace is given as "Muchyna, Poland", his father is "John Pyrch", and his mother "Anna Skworczewcki" (the handwriting on this last name is difficult to read). Both parents are listed as being born in "Muchyna, Poland".  The Polish genealogies
+give the same first names (although his father has the Polish "Jan", equivalent to the English "John").  Sophie translated the last name of his father to the americanized "Pyrch".  Although his mother's first name is "Anna" in the genealogy and here, the last names differ.  Sophie signed the form "Sophie Pyrch", even though she had changed her last name to "Pyrce" when naturalized in 1938.  The certificate lists Joseph's residence as 1642 S. Fairfield in Chicago, but Sophie's as 4307 S. Sawyer, Chicago. 
+
 Joseph's [tombstone](https://www.findagrave.com/memorial/270123521/joseph-pyrce) gives his name as "Joseph Pyrce".
 
 Curiously, the birth date on his tombstone appears altered.

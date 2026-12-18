@@ -1,6 +1,6 @@
 ## Birth dates by source
 
-The censuses give approximate birth years. Citizenship papers, certificates, and gravestones sometimes give different dates for the same person.
+The censuses give approximate birth years. Citizenship papers, certificates, and gravestones often give multiple dates for the same person.
 
 <!-- evidence -->
 

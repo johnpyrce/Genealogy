@@ -30,13 +30,16 @@ For such a simple name, Pyrć had many incarnations.
 I suspect that the pronunciation of the Polish diacritic "ć" in the original name posed a challenge from the
 time of immigration.  The Polish pronunciation of the [name](/names/pyrc/) **Pyrć** is **pirts**, but that is not how this is pronounced in English once
 the nonexistent diacritic is removed.
-It seems like variations were tried or invented that tried to duplicate the pronunciation.
-"Puirch" and "Pyrch" modified the name to sound more like the Polish pronunciation.
+It appears that variations were invented that tried to duplicate the correct pronunciation, especially "Pyrce".
 Finally a minimal change that didn't sound foreign (or at least not Polish) was settled on.
 
 It is notable how fluid names were for the family, both first names and surnames.
 All of these changed a number of times.
-This is understandable in the early 1900s when there was less bureaucracy, records
+The family name was recorded differently in every census.
+Although sometimes the current world is called "post truth", the early 1900s truly were a time
+where information was easily corrupted by vagaries of memory, translation between languages,
+illegible handwriting, and indifferent clerical recorders.
+This may be understandable in the early 1900s when there was less bureaucracy, records
 were handwritten, and there were few, if any, robust error-correction procedures.
 
 Ted Pyrce attributed the final name change to embarrassment over the name sounding “like the fish.” This is a family recollection.

@@ -291,7 +291,7 @@ def build_home() -> None:
         ("/download/", "Download"),
         ("/stories/", "Stories"),
         ("/photos/", "Pictures from Muszyna"),
-        ("/" + CONFIG["america_timeline"]["output"].removesuffix("index.html"), "The Pyrce family in America"),
+        ("/" + CONFIG["america_timeline"]["output"].removesuffix("index.html"), "Sophie and Joseph in America"),
     ]
     links = "".join(section_card(href, label) for href, label in sections)
     body = f'<article class="document intro">{intro}</article><section class="index"><nav class="section-grid" aria-label="Explore the archive">{links}</nav></section>'
