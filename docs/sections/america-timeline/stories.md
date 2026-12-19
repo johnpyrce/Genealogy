@@ -2,31 +2,30 @@
 Zofia Gościńska grew up in Muszyna, a town in the mountains of southern Poland. In America, her family would know her as Sophie.
 
 ## 1879 | Joseph’s early years | Joseph
-Records give different birth years for Józef Pyrć, including 1879 and 1881.  Sophie's Citizenship Petition in 1933 says that Joseph was born in Muszyna, but the Polish genealogical records do not have a significant lineage for Pyrć: they identify his parents and two sisters.  Other unconfirmed records imply an origin from other small southern Polish towns.
+Records give different birth years for Józef Pyrć, including 1879 and 1881.  Sophie's Citizenship Petition in 1933 says that Joseph was born in Muszyna, but the Polish genealogical records do not have a significant lineage for Pyrć: they only identify his parents and two sisters.
 
 ## 1883 | When was Sophie born? | Sophie
 Sophie gave 1883 on her citizenship papers. Three censuses point to 1890, and her death certificate gives 1893.
 
-## 1912 | Doppelgängers | Joseph Sophie | | 1912-doppelgangers
-> doppelgangers
-There are records that are tantalizingly close to Sophie and Joseph but differ in significant ways that make it unlikely that they are the same people.  These may be other relatives who also journeyed to America that we now know nothing about
-
 # 1910s | Muszyna to Chicago | Across the Atlantic
 Joseph went ahead. Sophie followed with their infant son, carrying a family name that American clerks would spell many different ways. 
 
-## 1910 | A wedding in Muszyna | Sophie Joseph
+## 1910 | A wedding in Muszyna | Sophie Joseph | November 12 · Muszyna
 In 1933 Sophie recalled marrying Joseph in Muszyna on November 12, 1910 (although the handwritten month name is uncertain). One family chart places their marriage in Chicago instead.
 
-## 1911 | Joseph arrives | Joseph
-Joseph arrived in the US at New York in 1911 according to the 1933 Citizenship Petition.  No definite record of his arrival has been identified in the Ellis Island archives.
-
-
-## 1911 | Their first child | Stanley Sophie Joseph
+## 1911 | Their first child | Stanley Sophie Joseph | November 5 · Muszyna
 Stanisław was born on November 5 in Muszyna, according to his later declaration. His family would call him Stanley.
+
+## 1911 | Joseph arrives | Joseph | New York to Chicago
+Joseph arrived in the US at New York in 1911 according to the 1933 Citizenship Petition.  No definite record of his arrival has been identified in the Ellis Island archives.
 
 ## 1912 | Sophie and Stanley arrive | Sophie Stanley | June 5 · New York
 > arrival
 Mother and infant son arrived aboard the German Empire ship SS Königin Luise ("Queen Luisa", the Queen of Prussia from 1776-1810). The passenger list records them under the surname Perc. Sophie had traveled alone with a young infant from the small rural town of Muszyna in southern Poland north to Germany, then across the Atlantic to New York, and finally across to Chicago.
+
+## 1912 | Doppelgängers | Joseph Sophie | Other stories | 1912-doppelgangers
+> doppelgangers
+There are records that are tantalizingly close to Sophie and Joseph but differ in significant ways that make it unlikely that they are the same people.  These may be other relatives who also journeyed to America that we now know nothing about.
 
 ## 1913 | Bernice is born in Chicago | Betty Sophie Joseph | August 7 · Chicago
 > bernice-baptism
@@ -36,7 +35,7 @@ Bernice, known as Betty, was the first child born in America. Her baptism at St.
 Betty with a goat at age 3.
 
 ## 1916 | Emil died at birth | Emil | September 17 · Chicago | 1916-emil
-A child named Emil is listed in the Polish genealogy for Sophie and Joseph.  His birth (or death) certificate has not been found, but a cemetary record gives an "Edward Pyrch", died September 17, 1916, place of death St Anthony Hospital. Emil may be this Edward, although Emil and Edward are not related names in Polish.
+A child Emil is listed in the Polish genealogy for Sophie and Joseph.  His birth (and death) certificate has not been found, but a cemetary record gives an "Edward Pyrch", died September 17, 1916, place of death St Anthony Hospital. Emil may be this Edward, although Emil and Edward are not related names in Polish.
 
 ## 1919 | Charles Louis | Charlie Sophie Joseph
 Sophie gave 1919 as Charles’s birth year in her citizenship statement. The family tree gives 1917 for Karol.
