@@ -7,7 +7,7 @@ Records give different birth years for Józef Pyrć, including 1879 and 1881.  S
 ## 1883 | When was Sophie born? | Sophie
 Sophie gave 1883 on her citizenship papers. Three censuses point to 1890, and her death certificate gives 1893.
 
-## 1912 | Doppelgangers | Joseph Sophie 
+## 1912 | Doppelgängers | Joseph Sophie | | 1912-doppelgangers
 > doppelgangers
 There are records that are tantalizingly close to Sophie and Joseph but differ in significant ways that make it unlikely that they are the same people.  These may be other relatives who also journeyed to America that we now know nothing about
 
@@ -36,7 +36,7 @@ Bernice, known as Betty, was the first child born in America. Her baptism at St.
 Betty with a goat at age 3.
 
 ## 1916 | Emil died at birth | Emil | September 17 · Chicago | 1916-emil
-A child named Emil is listed in the Polish genealogy for Sophie and Joseph.  His birth (or death) certificate has not been found, but a cemetary record gives an "Edward Pyrch", died September 17, 1916, place of death St Anthony Hospital. It is believed that Emil is this Edward, although Emil and Edward are not related names in Polish.
+A child named Emil is listed in the Polish genealogy for Sophie and Joseph.  His birth (or death) certificate has not been found, but a cemetary record gives an "Edward Pyrch", died September 17, 1916, place of death St Anthony Hospital. Emil may be this Edward, although Emil and Edward are not related names in Polish.
 
 ## 1919 | Charles Louis | Charlie Sophie Joseph
 Sophie gave 1919 as Charles’s birth year in her citizenship statement. The family tree gives 1917 for Karol.
@@ -68,8 +68,7 @@ Sophie applied for citizenship in 1933.  Her citizenship statement lists the chi
 
 ## 1935 | Possible naturalization records for Joseph | Joseph
 > joseph-naturalization
-The 1930 Census 
-identified Joseph as having filed for citizenship, but his application and grant of citizenship papers have not been found.  There are two entries in the Cook County naturalization index could be Joseph’s, but neither has been confirmed.
+The 1930 Census identified Joseph as having filed for citizenship, but his application and grant of citizenship papers have not been found.  There are two entries in the Cook County naturalization index could be Joseph’s, but neither has been confirmed.
 
 ## 1936 | An application and a clue | Stanley Sophie Ted Joseph
 > stanley-records
