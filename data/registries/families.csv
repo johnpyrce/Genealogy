@@ -76,7 +76,7 @@ id,father_id,mother_id,children_ids,branch_role,note
 75,180,204,199;198;205,collateral,S7 @F13@: GEDCOM family account; full record retained in relationship evidence.
 76,209,187,208;206,collateral,S7 @F14@: GEDCOM family account; full record retained in relationship evidence.
 77,217,188,213;212,collateral,S7 @F15@: GEDCOM family account; full record retained in relationship evidence.
-78,189,228,231;211;216;220;214,collateral,S7 @F16@: GEDCOM family account; full record retained in relationship evidence.
+78,189,228,231;216;220;214,collateral,S7 @F16@: GEDCOM family account; full record retained in relationship evidence.
 79,190,218,,collateral,S7 @F17@: GEDCOM family account; full record retained in relationship evidence.
 80,223,192,,collateral,S7 @F18@: GEDCOM family account; full record retained in relationship evidence.
 81,215,193,222,collateral,S7 @F19@: GEDCOM family account; full record retained in relationship evidence.

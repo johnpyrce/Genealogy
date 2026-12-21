@@ -12,15 +12,18 @@ input into this genealogy.
 
 ## Current import (9 November 2026)
 
-The 9 November export has been reconciled and applied: 74 GEDCOM people
-(9 existing matches and 65 additions) and 26 families (2 reused and 24 additions).
-The combined registries contain 236 people and 88 families. Repeating the same
-import is idempotent. The current match file is fingerprinted to this export;
-older exports can have different person numbers.
+The 9 November export has been reconciled and applied. The locally corrected
+working export contains 73 GEDCOM people (9 existing matches and 64 additions)
+and 26 families (2 reused and 24 additions). The user confirmed that Jennifer
+Pyrce (@I49@, former registry ID 211) was a duplicate. Jennifer (@I54@, ID 216)
+and her child are retained. The original export is preserved in GEDCOM history.
+The combined registries contain 235 people and 88 families. Repeating the same
+import is idempotent. The current match file is fingerprinted to the corrected
+export; older exports can have different person numbers.
 
 See the [research and complete GEDCOM definition](PyrceFamily-2026-11-09-research.md)
 for the missing-date checklist, two recovered chart birth years, three unresolved
-surnames, possible duplicate Jennifer profiles, and retained date conflict.
+surnames, the original duplicate Jennifer profiles, and retained date conflict.
 The commands below remain available for previewing or repeating the import.
 
 ## Refresh an existing source

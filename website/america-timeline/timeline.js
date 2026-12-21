@@ -15,7 +15,7 @@ async function read(url) {
 function paragraph(line) {
   const element = dom('p');
   let offset = 0;
-  for (const match of line.matchAll(/\[([^\]]+)\]\((\/[a-z0-9][a-z0-9/_-]*\/?)\)/gi)) {
+  for (const match of line.matchAll(/\[([^\]]+)\]\((\/[a-z0-9][a-z0-9/_.%-]*)\)/gi)) {
     element.append(line.slice(offset, match.index));
     const link = dom('a', match[1]);
     link.href = match[2];

@@ -12,7 +12,8 @@ But "Pyrć" uses a Polish diacritic which is a feature not present in English.
 |Pyrc|1913|Bernice's baptismal certificate|
 |Pyrcioch?|1915|Possible Naturalization Declaration of Intention for Joseph|
 |Pyrc|1920|Ted's birth certificate|
-|Puirch|1930|Census record; may be an error|
+|Porch|1920|Census record|
+|Puirch|1930|Census record|
 |Pyrch|1933|Sophie's Citizenship application|
 |Pyrch|1936|Ted’s birth certificate correction|
 |Pyrc|1936|Stanley’s Declaration of Intent alternative|
@@ -30,8 +31,8 @@ For such a simple name, Pyrć had many incarnations.
 I suspect that the pronunciation of the Polish diacritic "ć" in the original name posed a challenge from the
 time of immigration.  The Polish pronunciation of the [name](/names/pyrc/) **Pyrć** is **pirts**, but that is not how this is pronounced in English once
 the nonexistent diacritic is removed.
-It appears that variations were invented that tried to duplicate the correct pronunciation, especially "Pyrce".
-Finally a minimal change that didn't sound foreign (or at least not Polish) was settled on.
+It seems that variations were invented that tried to duplicate the sound of the Polish name, settling on "Pyrch".
+But then one final change was made, settling on the not-Polish-at-all "Pyrce".
 
 It is notable how fluid names were for the family, both first names and surnames.
 All of these changed a number of times.

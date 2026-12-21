@@ -656,16 +656,6 @@ person_id,source_id,location,transcription,confidence,note
 2 PLAC River Forest, Cook, Illinois, United States
 1 FAMS @F23@
 1 FAMC @F11@",probable,"Identity: new person. Existing registry facts retained. Original GEDCOM values, dates, qualifiers, places and notes preserved verbatim."
-211,S7,GEDCOM @I49@,"0 @I49@ INDI
-1 NAME Jennifer /Pyrce/
-2 GIVN Jennifer
-2 SURN Pyrce
-1 SEX F
-1 _UID A8454B9859DCF11193DBDEA6E55C2F1E872B
-1 _FSFTID PN7Q-TZ4
-1 CHAN
-2 DATE 9 NOV 2026
-1 FAMC @F16@",probable,"Identity: new person. Existing registry facts retained. Original GEDCOM values, dates, qualifiers, places and notes preserved verbatim."
 212,S7,GEDCOM @I50@,"0 @I50@ INDI
 1 NAME Mia /Ortiz/
 2 GIVN Mia
@@ -720,7 +710,7 @@ person_id,source_id,location,transcription,confidence,note
 1 CHAN
 2 DATE 9 NOV 2026
 1 FAMS @F24@
-1 FAMC @F16@",probable,"Identity: new person. Existing registry facts retained. Original GEDCOM values, dates, qualifiers, places and notes preserved verbatim."
+1 FAMC @F16@",probable,"Identity: new person. Existing registry facts retained. Original GEDCOM values, dates, qualifiers, places and notes preserved verbatim. User confirmed @I49@ was a duplicate; retained @I54@, which records her child."
 217,S7,GEDCOM @I55@,"0 @I55@ INDI
 1 NAME Michael /Ortiz/
 2 GIVN Michael

@@ -586,90 +586,65 @@ E171,78,spouse,189,228,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E172,78,parent-child,189,231,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
-E173,78,parent-child,189,211,S7,GEDCOM @F16@,"0 @F16@ FAM
-1 HUSB @I27@
-1 WIFE @I66@
-1 CHIL @I69@
-1 CHIL @I49@
-1 CHIL @I54@
-1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E174,78,parent-child,189,216,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E175,78,parent-child,189,220,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E176,78,parent-child,189,214,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E177,78,parent-child,228,231,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
-E178,78,parent-child,228,211,S7,GEDCOM @F16@,"0 @F16@ FAM
-1 HUSB @I27@
-1 WIFE @I66@
-1 CHIL @I69@
-1 CHIL @I49@
-1 CHIL @I54@
-1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E179,78,parent-child,228,216,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E180,78,parent-child,228,220,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E181,78,parent-child,228,214,S7,GEDCOM @F16@,"0 @F16@ FAM
 1 HUSB @I27@
 1 WIFE @I66@
 1 CHIL @I69@
-1 CHIL @I49@
 1 CHIL @I54@
 1 CHIL @I58@
-1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage.
+1 CHIL @I52@",probable,GEDCOM assertion; source family membership does not establish biological parentage. Duplicate child record @I49@ removed by user-confirmed correction; original transcription preserved in prior GEDCOM snapshot.
 E182,79,spouse,190,218,S7,GEDCOM @F17@,"0 @F17@ FAM
 1 HUSB @I28@
 1 WIFE @I56@",probable,GEDCOM assertion; source family membership does not establish biological parentage.

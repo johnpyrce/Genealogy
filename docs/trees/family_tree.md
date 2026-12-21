@@ -115,7 +115,6 @@ Tree 1
         │           │   │       │           │           │           │           │       └── Children:
         │           │   │       │           │           │           │           │           ├── Person 235 · Charlie Albano
         │           │   │       │           │           │           │           │           └── Person 234 · Robbie Albano
-        │           │   │       │           │           │           │           ├── Person 211 · Jennifer Pyrce
         │           │   │       │           │           │           │           ├── Person 216 · Jennifer Pyrce
         │           │   │       │           │           │           │           │   └── Family 86 · collateral · sources: S7
         │           │   │       │           │           │           │           │       ├── Partner 1: not recorded

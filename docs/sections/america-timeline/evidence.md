@@ -1,3 +1,29 @@
+## sophie-family | Sophie's family
+
+### Parents
+
+| Parent | Born | Died | Approximate lifespan | Age at Sophia's birth |
+| --- | ---: | ---: | ---: | ---: |
+| Franciszek Gościński | 1852 | 1902 | 50 | 31 |
+| Józefa Szost | 1853 | 1926 | 73 | 30 |
+
+Sophia was approximately 43 when her mother died.
+
+### Siblings
+
+| Name | Birth–death | Approximate lifespan | Recorded children |
+| --- | --- | ---: | ---: |
+| Wiktoria Gościńska | Unknown | Unknown | Unknown |
+| Zofia Gościńska | 1883–1964 | 81 | 6 |
+| Jan Gościński | 1888–1970 | 82 | 7 |
+| Józef Gościński | 1895–unknown | Unknown | Unknown |
+| Andrzej Gościński | 1885-1955 | 70 | Unknown |
+| Franciszek Gościński | Unknown | Unknown | Unknown |
+
+Andrzej/Andrew emigrated to the Chicago area as well.  This is noted in the Polish genealogical [records](/sources/).  A burial record has been found for him, but no other records.  There appears to be an obituary for him in a Polish language newspaper in Chicago, but it is not available online. Some of the unidentified pictures in the collection may be of him.
+
+Sophie's brother Jan also had a large family in Muszyna.  He and his wife Marianna (Miczulska) are pictured [here](/photos/jan-marianna-goscinski-son-bronislaw-wife-children-family-cb3bbb25dd06/).  There is also an unattributed [photo](/photos/1950s-jan-marianna-goscinski-family-wedding-17b3fda6d8e0/) in the "Pictures from Muszyna" section of a wedding where he and his wife appear to be standing next to the bridal couple. One of them is perhaps one of their children, but this is conjecture. This photo is likely from the late 1940s or early 1950s.
+
 ## doppelgangers | Immigration records and unresolved conflicts
 
 - The 1913 passenger manifest for the S.S. *Kaiser Wilhelm II* at Ellis Island, sailing from Bremen and arriving February 4, 1913, has an entry for Zofia Goscinska, age 18. It gives Muszyna as her last residence, names Jozef Goscinski as the husband she was joining, and gives Sioux City, Iowa, as her destination.  Muszyna was a small community of about 3,000 in 1913, so it is surprising that there should be another couple with such similar names.  The Polish records in the Goscinski family tree indicate that Sophie had a brother named Jozef, although those records do not indicate that he immigrated. It is possible that this was his wife joining him in America. Sophie had another brother, Andrew, who is recorded in the Polish family tree as having emigrated to Chicago at an unknown date, and there are photos of him in the collection. See the [passenger manifest](https://archive.pyrce.org/#album=1ZySaS6FF30TT-69qnids5b5V9Z0LIJTI&photo=1fBZtyuWIZXgNGDUIfaxNfnrT0Iw0h79i), [its second page](https://archive.pyrce.org/#album=1ZySaS6FF30TT-69qnids5b5V9Z0LIJTI&photo=1gUa-JjFkwg2E9dscob6fQZQ5UMV554Cn), and [the ship](https://archive.pyrce.org/#album=1ZySaS6FF30TT-69qnids5b5V9Z0LIJTI&photo=1UEdZFjQwwkive1QtsQe5H6Dh6vxohrwu).
@@ -7,8 +33,6 @@
 - There is a US District of Chicago court record of the naturalization for a "Jozef Pyrc" on January 13, 1928.  This card documents a country of birth of Poland and arrival on November 25, 1912 at New York.  This date is close to what is indicated by other records, but it differs from the 1911 that Sophie attested in her citizenship application in 1933.  This person was born April 15, 1876 and naturalized Jan. 13, 1928.  The date of arrival allows the ship to be identified as the George Washington arriving from Bremen Germany, and Jozef as being 37 and arriving from Kozedrca, Galicia ([Manifest](https://www.ellisisland.org/arrival-details/?id=Q23P-G29H)). This identified a wife, Katarzyna Pyrc.  Jozef Pyrc's Chicago naturalization petition was found based on it petition number (45203) from the FamilySearch repository, by searching through the recorded images.  This petition identifies the same spouse in Chicago and four children, three of which were born in America.  So the mismatched family makes it unlikely that this Jozef Pyrc is our Joseph Pyrce.
 
 ## arrival | Arrival in the US
-
-Records indicate that Sophie and Joseph were wed in Muszyna, Poland.  Joseph came to America first, and Sophie followed a year later with their newborn son, named "Stanisław" but later called "Stanley".
 
 A
 [Certificate of Arrival](../../media/StanleyPyrce/1936%20-%20Stanley%20Cert%20of%20Arrival.jpg)
@@ -24,10 +48,8 @@ View the [ship manifest](../../media/SophieJoseph/1912%20-%20Entry%20Manifest%20
 and [page 2](../../media/SophieJoseph/1912%20-%20Entry%20Manifest%20page%202.jpg) on
 lines 5 and 6.
 They voyaged on the German liner [SS Königin Luise](../../media/SophieJoseph/1912%20-%20SS%20Konigin%20Luise,%20later%20HMS%20Omar.jpg) ("Queen Louise").
-(The Königin Luise was ceded to the United Kingdom after World War I as war reparations and renamed the HMS Omar.
-There are food menus from the Königin Luise [available](https://commons.wikimedia.org/wiki/Category:Food_menus_of_the_Königin_Luise_%28ship,_1896%29), although I suspect these are for first or second class, not for steerage where Sophie and Stanley likely traveled.)
-
-The [family chart S2, “Gościńscy z Wapiennego,”](/sources/#s2) says "Zofia née Gościńska emigrated to Chicago and married there". That conflicts with Sophie’s 1933 statement of a 1910 marriage in Muszyna in her citizenship papers.
+The Königin Luise was ceded to the United Kingdom after World War I as war reparations and renamed the HMS Omar.
+There are food menus from the Königin Luise [available](https://commons.wikimedia.org/wiki/Category:Food_menus_of_the_Königin_Luise_%28ship,_1896%29), although these may be for first or second class, not for steerage where Sophie and Stanley likely traveled.
 
 ## bernice-baptism | Bernice’s baptism: 1913
 
@@ -63,7 +85,7 @@ General searches in the 1920 Census with possible names (e.g., Perc, Pyrc, Pyrch
 find a match.  However, an address for the family was identified from Thaddeus Pyrce’s birth certificate
 that lists the family as living on 2127 South Fairfield Ave in Chicago at his birth in February 1920.  Using
 that address, a five-person household was identified in unit 188 at that address that looks like a reasonable match.
-The surname appears to read **Porch** but the handwriting is not completely legible.
+The surname appears to read **Porch** (or maybe **Borch**) but the handwriting is not completely legible.
 
 View the [1920 Census](../../media/SophieJoseph/1920%20-%20Census%20as%20Porch.jpg) image.
 
@@ -88,7 +110,7 @@ The exact address, two Polish-born parents, the given names Joe/Sophia/Stanley, 
 
 - **Joe/Joseph:** age 40 is close to the family’s conflicting 1879/1881 birth accounts. Immigration in 1911 agrees with Sophie's later citizenship statement.
 - **Sophia/Sophie:** age 30 agrees with the approximate 1890 birth year in the 1930 and 1940 censuses, while differing from the 1883 account. The immigration year 1910 conflicts with her later statement of continuous residence beginning in May 1912.
-- **Stanley:** age 8 agrees with November 5, 1911, but **Illinois is explicitly recorded**, conflicting with his Poland birthplace.
+- **Stanley:** age 8 agrees with November 5, 1911, but **Illinois is explicitly recorded** as his birth place, conflicting with his Poland birthplace.
 - **Bertha/Bernice:** age 6 is compatible with the August 1913 family birth date. The different given name remains unexplained; the image does not say Bernice.
 - **Louis/Charles Lewis:** Louis is a plausible name connection to Charles Louis in Sophie's citizenship statement, but the image does not call him Charles. His age is written as 1 plus a fraction of a year.
 - **Thaddeus:** the family's February 17/19, 1920 birth accounts place him after the official census date, so his absence is expected.

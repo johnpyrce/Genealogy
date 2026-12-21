@@ -1,6 +1,6 @@
 {
-  "description": "Identity matches reviewed against names, dates, spouses, parents and sibling groups for the 9 November 2026 GEDCOM. Original registry spellings and conflicting dates are preserved; omitted people are added separately. The two Jennifer Pyrce records remain distinct pending evidence.",
-  "gedcom_sha256": "a465b760aae163e50d4c0ce46afcce346a91b83300ca0739a41027dca20b7e99",
+  "description": "Identity matches reviewed against names, dates, spouses, parents and sibling groups for the 9 November 2026 GEDCOM. Original registry spellings and conflicting dates are preserved; omitted people are added separately. User confirmed duplicate Jennifer Pyrce @I49@ removed from the local working export; @I54@ retained.",
+  "gedcom_sha256": "e7720918f19e3ae96dcd2a483a408eb264924c0d0997e09eebbf52cfe8a803bd",
   "rationale": {
     "@I1@": "Sophie Goscinski → Zofia Gościńska (22): spouse Josef/Pyrć and five children align; birth 1883 and death 1964 agree. Preserve Polish registry spelling.",
     "@I2@": "Franciscus Goscinski → Franciszek Gościński (10): spouse Josepha/Józefa Szost and daughter Sophie/Zofia identify the couple. GEDCOM dates blank; existing S2 chart birth 1852 and death 1902 retained.",

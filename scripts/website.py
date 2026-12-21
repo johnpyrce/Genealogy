@@ -24,6 +24,13 @@ DIST = OUTPUT / "dist"
 CONFIG_PATH = ROOT / "website/site.json"
 
 
+class PreviewRequestHandler(SimpleHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        if isinstance(code, int) and code < 400:
+            return
+        super().log_request(code, size)
+
+
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -205,7 +212,7 @@ def main() -> None:
         elif args.command == "stage":
             stage(args.checkout)
         elif args.command == "preview":
-            handler = partial(SimpleHTTPRequestHandler, directory=str(DIST))
+            handler = partial(PreviewRequestHandler, directory=str(DIST))
             with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
                 url = f"http://127.0.0.1:{args.port}/"
                 print(f"Preview: {url} (Ctrl-C to stop)", flush=True)

@@ -64,7 +64,7 @@ class GedcomImportTests(unittest.TestCase):
         report = plan["report"]
         self.assertTrue(report["ready"])
         self.assertEqual(len(report["people_matched"]), 9)
-        self.assertEqual(len(report["people_added"]), 65)
+        self.assertEqual(len(report["people_added"]), 64)
         self.assertEqual(len(report["families_added"]), 24)
         self.assertEqual([row["id"] for row in report["families_matched"]], [6, 25])
         self.assertEqual(len(report["conflicts"]), 1)
@@ -82,7 +82,7 @@ class GedcomImportTests(unittest.TestCase):
         _, families = load_registry_csv(self.registries / "families.csv")
         self.assertEqual(people[:len(before_people)], before_people)
         self.assertEqual(families[:len(before_families)], before_families)
-        self.assertEqual(len(people), len(before_people) + 65)
+        self.assertEqual(len(people), len(before_people) + 64)
         self.assertEqual(len(families), len(before_families) + 24)
         self.assertEqual([row["id"] for row in families], [str(i) for i in range(1, len(families) + 1)])
         # Importing a subset must not attribute all existing siblings to this GEDCOM.
@@ -112,7 +112,7 @@ class GedcomImportTests(unittest.TestCase):
     def test_current_project_import_is_idempotent_and_keeps_unknown_surnames(self):
         plan = make_plan(DEFAULT_INPUT, self.registries, self.decisions)
         self.assertEqual(plan["changed"], {})
-        self.assertEqual(len(plan["report"]["people_matched"]), 74)
+        self.assertEqual(len(plan["report"]["people_matched"]), 73)
         _, evidence = load_registry_csv(self.registries / "person_source_evidence.csv")
         _, people = load_registry_csv(self.registries / "people.csv")
         by_id = {row["id"]: row for row in people}

@@ -79,11 +79,11 @@ class GenealogyAnalyticsTests(unittest.TestCase):
             connection = duckdb.connect(str(database))
             try:
                 create_tables(connection)
-                self.assertEqual(connection.execute("SELECT COUNT(*) FROM people").fetchone()[0], 236)
-                self.assertEqual(connection.execute("SELECT COUNT(*) FROM family_children").fetchone()[0], 152)
-                self.assertEqual(connection.execute("SELECT COUNT(*) FROM parent_child").fetchone()[0], 293)
-                self.assertEqual(connection.execute("SELECT COUNT(*) FROM person_generation").fetchone()[0], 236)
-                self.assertEqual(connection.execute("SELECT COUNT(*) FROM person_component").fetchone()[0], 236)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM people").fetchone()[0], 235)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM family_children").fetchone()[0], 151)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM parent_child").fetchone()[0], 291)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM person_generation").fetchone()[0], 235)
+                self.assertEqual(connection.execute("SELECT COUNT(*) FROM person_component").fetchone()[0], 235)
                 self.assertEqual(
                     connection.execute(
                         "SELECT family_id, list_sort(list(child_id)) "

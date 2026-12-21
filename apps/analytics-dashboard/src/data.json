@@ -1,7 +1,7 @@
 {
   "surface": "report",
   "title": "The family tree spans nine documented generations",
-  "generatedAt": "2026-12-19T10:15:57-06:00",
+  "generatedAt": "2026-12-21T16:05:04-06:00",
   "buildStatus": "complete",
   "status": "reviewed",
   "queries": {
@@ -38,11 +38,11 @@
     "summary": {
       "rows": [
         {
-          "people": 236,
+          "people": 235,
           "families": 88,
-          "familyChildMemberships": 152,
-          "parentChildEdges": 293,
-          "evidenceRecords": 204,
+          "familyChildMemberships": 151,
+          "parentChildEdges": 291,
+          "evidenceRecords": 202,
           "sourceCharts": 7,
           "maximumGeneration": 9,
           "components": 29
@@ -79,7 +79,7 @@
       "rows": [
         {
           "measure": "People",
-          "value": 236
+          "value": 235
         },
         {
           "measure": "Families",
@@ -91,11 +91,11 @@
         },
         {
           "measure": "Family-child memberships",
-          "value": 152
+          "value": 151
         },
         {
           "measure": "Directed parent-child links",
-          "value": 293
+          "value": 291
         },
         {
           "measure": "Source charts",
@@ -103,7 +103,7 @@
         },
         {
           "measure": "Evidence records",
-          "value": 204
+          "value": 202
         }
       ],
       "source": {
@@ -135,20 +135,20 @@
         {
           "field": "Birth year",
           "known": 108,
-          "total": 236,
-          "coverage_pct": 45.8
+          "total": 235,
+          "coverage_pct": 46.0
         },
         {
           "field": "Both birth and death",
           "known": 47,
-          "total": 236,
-          "coverage_pct": 19.9
+          "total": 235,
+          "coverage_pct": 20.0
         },
         {
           "field": "Death year",
           "known": 47,
-          "total": 236,
-          "coverage_pct": 19.9
+          "total": 235,
+          "coverage_pct": 20.0
         },
         {
           "field": "Family evidence",
@@ -158,38 +158,38 @@
         },
         {
           "field": "Family-name group",
-          "known": 236,
-          "total": 236,
+          "known": 235,
+          "total": 235,
           "coverage_pct": 100.0
         },
         {
           "field": "First name",
-          "known": 236,
-          "total": 236,
+          "known": 235,
+          "total": 235,
           "coverage_pct": 100.0
         },
         {
           "field": "Generation assigned",
-          "known": 236,
-          "total": 236,
+          "known": 235,
+          "total": 235,
           "coverage_pct": 100.0
         },
         {
           "field": "Named parent",
-          "known": 148,
-          "total": 236,
-          "coverage_pct": 62.7
+          "known": 147,
+          "total": 235,
+          "coverage_pct": 62.6
         },
         {
           "field": "Recorded partner",
           "known": 162,
-          "total": 236,
-          "coverage_pct": 68.6
+          "total": 235,
+          "coverage_pct": 68.9
         },
         {
           "field": "Surname",
-          "known": 231,
-          "total": 236,
+          "known": 230,
+          "total": 235,
           "coverage_pct": 97.9
         }
       ],
@@ -474,11 +474,11 @@
         {
           "familyName": "Pyrce",
           "generation": "8",
-          "people": 10,
-          "completenessPct": 50.0,
+          "people": 9,
+          "completenessPct": 51.9,
           "birthKnown": 5,
           "deathKnown": 0,
-          "parentKnown": 10
+          "parentKnown": 9
         },
         {
           "familyName": "Rams",
@@ -563,12 +563,12 @@
         {
           "confidence": "confirmed",
           "evidence_records": 72,
-          "share_pct": 35.3
+          "share_pct": 35.6
         },
         {
           "confidence": "probable",
-          "evidence_records": 130,
-          "share_pct": 63.7
+          "evidence_records": 128,
+          "share_pct": 63.4
         },
         {
           "confidence": "uncertain",
@@ -603,7 +603,7 @@
       "rows": [
         {
           "sourceId": "S7",
-          "evidenceRecords": 119
+          "evidenceRecords": 117
         },
         {
           "sourceId": "S2",
@@ -665,7 +665,7 @@
         },
         {
           "measure": "Terminal lines",
-          "value": 114
+          "value": 113
         },
         {
           "measure": "Maximum generation",
@@ -711,7 +711,7 @@
         },
         {
           "measure": "Mean children per family with children",
-          "value": 2.38
+          "value": 2.36
         },
         {
           "measure": "Median children per family with children",
@@ -867,7 +867,7 @@
         },
         {
           "familyName": "Pyrce",
-          "people": 17
+          "people": 16
         },
         {
           "familyName": "Pyrc",
@@ -1185,11 +1185,11 @@
         },
         {
           "family_size": 4,
-          "families": 5
+          "families": 6
         },
         {
           "family_size": 5,
-          "families": 2
+          "families": 1
         },
         {
           "family_size": 6,
@@ -1526,37 +1526,37 @@
         {
           "id": 2,
           "founder": "Teresa Bartmanowicz",
-          "documentedDescendants": 123
+          "documentedDescendants": 122
         },
         {
           "id": 1,
           "founder": "Wawrzyniec Gościński",
-          "documentedDescendants": 123
+          "documentedDescendants": 122
         },
         {
           "id": 155,
           "founder": "Zofia Matusiewicz",
-          "documentedDescendants": 120
+          "documentedDescendants": 119
         },
         {
           "id": 147,
           "founder": "Józef Szost",
-          "documentedDescendants": 118
+          "documentedDescendants": 117
         },
         {
           "id": 148,
           "founder": "Maria Matusiewicz",
-          "documentedDescendants": 118
+          "documentedDescendants": 117
         },
         {
           "id": 8,
           "founder": "Maria Sasała",
-          "documentedDescendants": 118
+          "documentedDescendants": 117
         },
         {
           "id": 150,
           "founder": "Zofia Wilczyńska",
-          "documentedDescendants": 117
+          "documentedDescendants": 116
         },
         {
           "id": 131,
@@ -1591,12 +1591,12 @@
         {
           "id": 77,
           "founder": "Anna Bukowska",
-          "documentedDescendants": 52
+          "documentedDescendants": 51
         },
         {
           "id": 76,
           "founder": "Jan Pyrc",
-          "documentedDescendants": 52
+          "documentedDescendants": 51
         }
       ],
       "source": {
