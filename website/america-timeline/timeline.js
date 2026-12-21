@@ -1,5 +1,35 @@
 const $ = id => document.getElementById(id);
 const file = name => new URL(name, import.meta.url);
+// The browser cannot restore the scroll position until the asynchronous timeline exists.
+history.scrollRestoration = 'manual';
+
+const panels = () => [...document.querySelectorAll('main details')];
+let timelineReady = false;
+
+function saveView() {
+  if (!timelineReady) return;
+  history.replaceState({
+    ...history.state,
+    timelineView: {
+      scrollY: window.scrollY,
+      openPanels: panels().map(panel => panel.open),
+    },
+  }, '');
+}
+
+function restoreView() {
+  const view = history.state?.timelineView;
+  if (!view) return false;
+  panels().forEach((panel, index) => { panel.open = !!view.openPanels[index]; });
+  window.scrollTo({top: view.scrollY, behavior: 'instant'});
+  return true;
+}
+
+window.addEventListener('pagehide', saveView);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && timelineReady) restoreView();
+});
+
 const dom = (tag, text, style) => {
   const el = document.createElement(tag);
   if (text) el.textContent = text;
@@ -123,7 +153,8 @@ async function start() {
   };
   resize();
   window.addEventListener('resize',resize);
-  $(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+  timelineReady = true;
+  if (!restoreView()) $(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
 }
 start().catch(err=>{
   $('status').textContent='The timeline could not load. Please open the original story.';
