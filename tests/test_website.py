@@ -19,7 +19,7 @@ class WebsiteTests(unittest.TestCase):
                 ("names/index.html", "/sources/", "/names/goscinski/"),
                 ("names/pyrce/index.html", "/names/pyrc/", "/analytics/"),
                 ("tree/viewer/index.html", "/tree/overview/", "/tree/current-generations/"),
-                ("tree/text/index.html", "/tree/surnames/", "/download/"),
+                ("tree/text/index.html", "/tree/surnames/", "/stories/"),
                 ("america/photos/stanley/index.html", "/america/photos/ted/", "/"),
             ]
             with patch.object(build_website, "DIST", output):
@@ -235,7 +235,7 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn('?v=', before_script)
             self.assertNotEqual(before_script, after_script)
 
-    def test_sources_include_gedcom_description_and_download_without_image(self):
+    def test_sources_include_gedcom_description_without_publishing_file(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             with patch.object(build_website, "DIST", output):
@@ -246,10 +246,9 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn('href="/tree/current-generations/"', page)
             self.assertIn('GEDCOM-formatted export from a manually created family tree in FamilySearch.org', page)
             self.assertIn('<td>S7</td>', page)
-            self.assertIn('href="/assets/charts/PyrceFamily.ged"', page)
+            self.assertNotIn('href="/assets/charts/PyrceFamily.ged"', page)
             self.assertNotIn('src="/assets/charts/PyrceFamily.ged"', page)
-            self.assertEqual((output / "assets/charts/PyrceFamily.ged").read_bytes(),
-                             (build_website.ROOT / "data/source-material/PyrceFamily.ged").read_bytes())
+            self.assertFalse((output / "assets/charts/PyrceFamily.ged").exists())
 
     def test_stories_index_and_individual_pages(self):
         with tempfile.TemporaryDirectory() as directory:

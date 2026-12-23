@@ -259,7 +259,6 @@ def section_card(href: str, label: str) -> str:
         "/names/": "lineage",
         "/analytics/": "insight",
         "/tree/": "tree",
-        "/download/": "record",
         "/stories/": "story",
         "/photos/": "memory",
         "/america/": "passage",
@@ -289,7 +288,6 @@ def build_home() -> None:
         ("/names/", "Names"),
         ("/analytics/", "Genealogy analytics"),
         ("/tree/", "Interactive family tree"),
-        ("/download/", "Download"),
         ("/stories/", "Stories"),
         ("/photos/", "Pictures from Muszyna"),
         ("/" + CONFIG["america_timeline"]["output"].removesuffix("index.html"), "Sophie and Joseph in America"),
@@ -305,10 +303,10 @@ def build_sources() -> None:
     cards = []
     for row in rows:
         source = ROOT / row["file_name"]
+        if source.suffix.lower() in {".ged", ".gedcom"}:
+            continue
         copy_file(source, DIST / "assets/charts" / source.name)
         url = "/assets/charts/" + quote(source.name)
-        if source.suffix.lower() == ".ged":
-            continue  # Linked from the source description; GEDCOM is not an image.
         cards.append(f'''<figure class="media-card"><a href="{url}"><img src="{url}" alt="{html.escape(row['display_name'], quote=True)}" loading="lazy"></a><figcaption>{html.escape(row['source_id'])} · {html.escape(row['display_name'])}</figcaption></figure>''')
     heading = "<h2>Original chart images</h2>"
     if heading not in report:
@@ -492,19 +490,6 @@ def build_analytics() -> None:
     write("api/presentation", json.dumps({"presentation": {}, "revision": 0, "canEdit": False}) + "\n")
     body = '''<section class="tool-page"><h1>Genealogy analytics</h1><iframe src="/analytics/app/index.html?embed=1" title="Genealogy analytics dashboard"></iframe></section>'''
     write_page("analytics/index.html", "Genealogy analytics", body, "Genealogy analytics")
-
-
-def build_download() -> None:
-    source = ROOT / "artifacts/exports/merged_muszyna_family_tree.ged"
-    copy_file(source, DIST / "download/merged_muszyna_family_tree.ged")
-    title, introduction = markdown(read(CONFIG["documents"]["download"]["source"]))
-    body = f'''<article class="document">{introduction}</article>
-<nav class="section-grid" aria-label="Download and reading options">
-<a class="section-card section-card--record" href="/download/merged_muszyna_family_tree.ged" download>Download GEDCOM (.ged)</a>
-<a class="section-card section-card--record" href="/tree/text/family_tree.txt" download>Download text family tree (.txt)</a>
-<a class="section-card section-card--record" href="/tree/text/">Read the text tree online</a>
-</nav>'''
-    write_page(CONFIG["documents"]["download"]["output"], title, body, title)
 
 
 def build_stories() -> None:
@@ -904,7 +889,6 @@ def main() -> None:
     build_tree()
     build_reunion()
     build_analytics()
-    build_download()
     build_stories()
     muszyna_description = (
         '<p>Muszyna, where Sophie and Joseph Pyrce emigrated from, is today a delightful small Polish spa town near Poland’s southern border with Slovakia. '

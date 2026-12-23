@@ -194,13 +194,18 @@ function mountProfileAnalytics(data, onPick, onNamePick) {
  const exportCsv = document.getElementById('people-export-csv');
  const exportGedcom = document.getElementById('people-export-gedcom');
  const selectedPeople = () => data.people.filter(p => selection?.has(p.id)).sort(comparePeople);
- const exportPeople = () => exportScope.value === 'selected' ? selectedPeople() : visiblePeople;
+ const exportPeople = () => {
+  if (exportScope.value === 'all') return [...data.people].sort(comparePeople);
+  if (exportScope.value === 'selected') return selectedPeople();
+  return visiblePeople;
+ };
  const displayValues = p => Object.entries(valueOf).map(([key, read]) =>
   String(read(p) ?? (key === 'generation' ? 'Unaligned' : '—')));
  function updateExport() {
-  const [shown, chosen] = exportScope.options;
+  const [shown, chosen, all] = exportScope.options;
   shown.textContent = `People shown (${format.format(visiblePeople.length)})`;
   chosen.textContent = `Selected people (${format.format(selection?.size || 0)})`;
+  all.textContent = `All people (${format.format(data.people.length)})`;
   chosen.disabled = !selection?.size;
   if (chosen.disabled && exportScope.value === 'selected') exportScope.value = 'shown';
   exportCsv.disabled = exportGedcom.disabled = !exportPeople().length;

@@ -24,10 +24,6 @@
       "Tree"
     ],
     [
-      "/download/",
-      "Download"
-    ],
-    [
       "/stories/",
       "Stories"
     ],
@@ -96,10 +92,6 @@
     "text_tree": {
       "source": "docs/trees/family_tree.md",
       "output": "tree/text/index.html"
-    },
-    "download": {
-      "source": "docs/sections/gedcom.md",
-      "output": "download/index.html"
     },
     "stories": {
       "source": "docs/sections/stories.md",

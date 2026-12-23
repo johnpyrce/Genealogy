@@ -303,7 +303,7 @@ roster. Clear the selection from any tab to restore all names. In **Generation
 layers**, use Shift-drag to select people while keeping ordinary drag for rotation.
 
 On the **People** tab, open **Export** to download the visible rows in table order
-or the full selection across tabs. CSV uses the People table columns. GEDCOM
+the full selection across tabs, or all people in the current tree. CSV uses the People table columns. GEDCOM
 includes the exported people, their recorded facts and source references, and
 family links between exported people.
 
