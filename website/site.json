@@ -63,7 +63,6 @@
       "/stories/why/"
     ],
     "/america/timeline/": [
-      "/america/",
       "/america/photos/",
       "/america/photos/ted/",
       "/america/photos/stanley/"
@@ -102,11 +101,6 @@
       "source": "docs/sections/gedcom.md",
       "output": "download/index.html"
     },
-    "america": {
-      "source": "docs/sections/pyrce_history.md",
-      "output": "america/index.html",
-      "archive_url": "https://archive.pyrce.org"
-    },
     "stories": {
       "source": "docs/sections/stories.md",
       "output": "stories/index.html"
@@ -133,9 +127,9 @@
     "output": "tree/atlas/app/index.html",
     "page": "tree/atlas/index.html"
   },
-  "timeline": "docs/sections/joseph_sophie_timeline_vertical.svg",
   "america_timeline": {
     "content": "docs/sections/america-timeline",
+    "archive_url": "https://archive.pyrce.org",
     "output": "america/timeline/index.html",
     "family_document_chapters": {
       "default": "Origins",
@@ -151,6 +145,7 @@
       "Origins": ["Early Muszyna Reimagined.png"],
       "1905": ["1905 - Pretoria Transported Josef?.jpg", "1905 - Josef Pyrc Pretoria Manifest? (line 5).gif"],
       "1910s": ["1910 - Sophie & Joseph Wedding.jpg"],
+      "1911-joseph-arrival": ["1911 - Joseph Pyrce Ellis Island manifest Ln 5 Pg 1.jpg", "1911 - Joseph Pyrce Ellis Island manifest Ln 5 Pg 2.jpg"],
       "1912": ["1912 - SS Konigin Luise, later HMS Omar.jpg", "1912 - Entry Manifest line 5 Sophie-Stanley.jpg"],
       "1913": ["1913 - Bernice Baptism Certificate.jpg"],
       "1916": ["Be1.webp"],
@@ -161,6 +156,7 @@
       "1930s": ["1930s - Joseph Pyrce Detail.tif", "1940s - Sohie Portrait.tif"],
       "1930": ["1930 - Census as Puirch.jpg"],
       "1933": ["1933 - Citizenship Petition.png"],
+      "1936-joseph-naturalization": ["1936 - Joseph Declaration of Intention.jpg"],
       "1936": ["St3.webp"],
       "1938": ["1938 - Naturalization - Front.tif", "1938 - Naturalization - Back.tif"],
       "1939": ["1939 - Joseph Pyrch Death Certificate.jpg"],
@@ -182,11 +178,15 @@
         "1920s - Betty & Joseph.tif",
         "1920s - Pyrch Joseph, Ted, Betty, Charly, Sophie, Stanley.jpg"
       ],
-      "1930s": ["1930s - Joseph-Josef Pyrc-Pyrce.tif"],
+      "1936-joseph-naturalization": ["1930s - Joseph-Josef Pyrc-Pyrce.tif"],
       "1938": ["1938 - Sophie Pyrce Court Naturalization Card.jpg"],
       "1949–1950": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif", "1960s - Sophie.tif"]
     },
-    "family_document_omissions": ["1930s - Joseph Pyrce, Died 12-1939.tif"],
+    "family_document_omissions": [
+      "1930s - Joseph Pyrce, Died 12-1939.tif",
+      "1936 - Joseph Pyrce Declaration of Intention.jpg",
+      "1939 - Joseph Pyrch Death Cert Temporary.jpg"
+    ],
     "additional_photos": {
       "media/photos/america-timeline/St7.webp": {
         "caption": "Stanley, Ted and Charlie",
@@ -228,7 +228,10 @@
         "1913 - Zofia Goscinska Page 2 Manifest?.gif"
       ],
       "photo_captions": {
+        "1911 - Joseph Pyrce Ellis Island manifest Ln 5 Pg 1.jpg": "Joseph’s 1911 Ellis Island manifest — page 1, line 5",
+        "1911 - Joseph Pyrce Ellis Island manifest Ln 5 Pg 2.jpg": "Joseph’s 1911 Ellis Island manifest — page 2, line 5",
         "1916 - Edward Pyrch Cemetary Location.jpg": "Edward Pyrch’s cemetery location",
+        "1936 - Joseph Declaration of Intention.jpg": "Joseph’s 1936 Declaration of Intention",
         "1939 - Joseph Pyrch Death Certificate.jpg": "Joseph Pyrch’s death certificate",
         "1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif": "1940s - Pyrce Bobbie Charlie Sophie Betty Ted",
         "1940s - Sohie Portrait.tif": "1940s - Sophie Portrait",

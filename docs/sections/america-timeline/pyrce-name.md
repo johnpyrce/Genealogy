@@ -8,14 +8,16 @@ But "Pyrć" uses a Polish diacritic which is a feature not present in English.
 |Name|Date|Record|
 |----|----|------|
 |Pyrć|1910s|Polish records|
+|Perc|1911|Joseph’s Ellis Island passenger manifest and 1936 declaration|
 |Perc|1912|Ellis Island ship's manifest for US entry for Sophie and Stanley|
 |Pyrc|1913|Bernice's baptismal certificate|
-|Pyrcioch?|1915|Possible Naturalization Declaration of Intention for Joseph|
 |Pyrc|1920|Ted's birth certificate|
 |Porch|1920|Census record|
 |Puirch|1930|Census record|
 |Pyrch|1933|Sophie's Citizenship application|
 |Pyrch|1936|Ted’s birth certificate correction|
+|Pych|1936|Joseph’s Declaration of Intention|
+|Pyuch|1936|Joseph’s Declaration of Intention|
 |Pyrc|1936|Stanley’s Declaration of Intent alternative|
 |Pirc|1936|Stanley’s Declaration of Intent alternative|
 |Perc|1936|Stanley’s Declaration of Intent alternative|
@@ -37,6 +39,7 @@ But then one final change was made, settling on the not-Polish-at-all "Pyrce".
 It is notable how fluid names were for the family, both first names and surnames.
 All of these changed a number of times.
 The family name was recorded differently in every census.
+Both Stanley and Joseph used multiple spellings on their citizenship applications.
 Although sometimes the current world is called "post truth", the early 1900s truly were a time
 where information was easily corrupted by vagaries of memory, translation between languages,
 illegible handwriting, and indifferent clerical recorders.

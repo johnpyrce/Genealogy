@@ -241,7 +241,8 @@ def write_page(output: str, title: str, body: str, description: str, *,
     if route in routes:
         position = routes.index(route)
         following = next_url if next_url is not None else routes[(position + 1) % len(routes)]
-        navigation = page_navigation(routes[position - 1], following)
+        previous = routes[position - 1] if position > 0 else ""
+        navigation = page_navigation(previous, following)
     write(output, page(title, body, description, navigation=navigation,
                        browser_title=browser_title, head=head))
 
@@ -333,9 +334,8 @@ def build_names() -> None:
     doc_page(CONFIG["documents"]["pyrc"]["source"], CONFIG["documents"]["pyrc"]["output"])
     documents = CONFIG["documents"]
     pyrce_links = america_link_map()
-    for key in ("america", "pyrc"):
-        target = documents[key]
-        pyrce_links[Path(target["source"]).name] = f'/{Path(target["output"]).parent.as_posix()}/'
+    target = documents["pyrc"]
+    pyrce_links[Path(target["source"]).name] = f'/{Path(target["output"]).parent.as_posix()}/'
     doc_page(documents["pyrce"]["source"], documents["pyrce"]["output"], link_map=pyrce_links)
 
 
@@ -683,7 +683,7 @@ def image_gallery(
                 story_link = (f'<a href="{html.escape(photo_return_url, quote=True)}">'
                               'Return to the illustrated timeline</a>')
             elif gallery_url == '/america/photos/':
-                story_link = '<a href="/america/">Return to the America story</a>'
+                story_link = '<a href="/america/timeline/">Return to the America story</a>'
             else:
                 story_link = '<a href="/america/photos/">Documents and photographs from America</a>'
             detail = f'''<article class="photo-detail"><h1>{caption}</h1><figure><img src="{url}" alt="{html.escape(display_caption(source), quote=True)}"><figcaption><span>Original file</span>{filename}</figcaption></figure>{note}{credit}<p><a href="{url}" target="_blank" rel="noopener">Open full-size image</a> · <a href="{url}" download>Download image</a></p><p>{story_link}</p></article>'''
@@ -731,13 +731,12 @@ def build_legacy_photo_links() -> None:
 
 
 def build_america() -> list[dict[str, str]]:
-    document = CONFIG["documents"]["america"]
-    archive_url = document["archive_url"]
+    archive_url = CONFIG["america_timeline"]["archive_url"]
     timeline_url = "/" + CONFIG["america_timeline"]["output"].removesuffix("index.html")
     collection = CONFIG["collections"]["america"]
     photo_items = []
     image_gallery(ROOT / collection["directory"], "assets/photos/sophie-joseph", "Joseph and Sophie in America — documents and photographs", "america/photos/index.html", convert=True, detail_pages=True, gallery_class="america-photos",
-                  description_html='<p><a href="/america/">Read the America story</a> · <a href="/photos/">Pictures from Muszyna</a>. Select an image to read its notes and open it full size.</p>',
+                  description_html='<p><a href="/america/timeline/">Read the America story</a> · <a href="/photos/">Pictures from Muszyna</a>. Select an image to read its notes and open it full size.</p>',
                   photo_captions=collection.get("photo_captions"), photo_notes=collection.get("photo_notes"),
                   excluded_photos=collection.get("excluded_photos", ()),
                   linked_videos=linked_video_files(ROOT / collection["directory"]),
@@ -750,36 +749,11 @@ def build_america() -> list[dict[str, str]]:
             ROOT / related["directory"], f"assets/photos/{key}", related["title"],
             f"america/photos/{key}/index.html", convert=True, detail_pages=True,
             filenames=related["files"],
-            description_html='<p><a href="/america/">Read the America story</a> · '
+            description_html='<p><a href="/america/timeline/">Read the America story</a> · '
                              '<a href="/america/photos/">Family documents and photographs</a></p>',
             photo_captions=related.get("photo_captions"), photo_notes=related.get("photo_notes"),
             photo_return_url=timeline_url,
         )
-    timeline = ROOT / CONFIG["timeline"]
-    copy_file(timeline, DIST / "assets/america" / timeline.name)
-    link_map = america_link_map()
-    link_map["./" + timeline.name] = "/assets/america/" + quote(timeline.name)
-    title, content = markdown(read(document["source"]), link_map)
-    timeline_image = f'<figure class="document-image"><img src="{link_map["./" + timeline.name]}"'
-    content = content.replace(
-        timeline_image,
-        timeline_image.replace('class="document-image"', 'class="document-image document-image--timeline"'),
-        1,
-    )
-    gallery_link = (
-        '<p class="gallery-entry gallery-entry--paired">'
-        '<a class="section-card section-card--memory" href="/america/photos/">Family documents and photographs</a>'
-        f'<a class="section-card section-card--memory" href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener">Family archive</a>'
-        '</p>'
-    )
-    gallery_link += (
-        '<p class="gallery-entry">'
-        f'<a class="section-card section-card--passage" href="{timeline_url}">Illustrated family timeline</a>'
-        '</p>'
-    )
-    content = content.replace("</h1>", f"</h1>{gallery_link}", 1)
-    body = f'''<article class="document">{content}</article>'''
-    write_page(document["output"], "Joseph and Sophie in America", body, title)
     return photo_items
 
 
@@ -900,9 +874,7 @@ def build_america_timeline(family_documents: Collection[dict[str, str]] = ()) ->
         references="\n".join(references), evidence=evidence,
         family_documents=render_timeline_family_documents(photos, story, config),
     )
-    archive_url = CONFIG["documents"]["america"]["archive_url"]
-    write_page(output.as_posix(), title, body, "An illustrated family timeline",
-               head=head, next_url=archive_url)
+    write_page(output.as_posix(), title, body, "An illustrated family timeline", head=head)
 
 
 def build_assets() -> None:

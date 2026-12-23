@@ -24,22 +24,22 @@ an older saved version retains that version's original publication date.
 ## Content mapping
 
 Edit `website/site.json` to select page source documents and their output paths,
-choose the timeline SVG, or change a photo collection's directory. Output paths
-are relative to the generated website. For example, `america/index.html` is the
-`/america/` page. Update navigation links too when changing a page's route.
+or change a photo collection's directory. Output paths
+are relative to the generated website. For example, `america/timeline/index.html` is the
+`/america/timeline/` page. Update navigation links too when changing a page's route.
 The Previous and Next links follow `navigation` order, with each section's
-`navigation_children` immediately after its landing page. The sequence loops
-back to Home. Next on the America story opens Family documents and photographs.
+`navigation_children` immediately after its landing page. The final page's Next
+link returns to Home, which has no Previous link. Next on the America story
+opens Family documents and photographs.
 Next on that gallery opens the family archive. Individual photo pages loop
 through their own gallery.
 
 | Content | Source |
 | --- | --- |
 | Homepage, family names, introductions | Markdown files selected in `documents` |
-| America history | `docs/sections/pyrce_history.md` |
+| America history | `docs/sections/america-timeline/` |
 | Stories index | `docs/sections/stories.md` |
 | Individual family stories | `docs/history/`, selected in `stories` |
-| Timeline | SVG selected in `timeline`; use the same filename in the history document |
 | Muszyna photos | Directory selected in `collections.muszyna.directory` |
 | Sophie and Joseph photos | Directory selected in `collections.america.directory` |
 | Trees, GEDCOM, analytics | Generated from the authoritative registries |
@@ -51,13 +51,9 @@ Keep the Stories entry page as a list of links. Add each finished story to
 are output paths relative to the generated website. Each story page includes
 a link back to the index. Planned stories can be listed without a link until ready.
 
-Edit `docs/sections/pyrce_events.csv` to update the Joseph and Sophie timeline.
-The full build, including `./preview_site.sh`, regenerates
-`docs/sections/joseph_sophie_timeline_vertical.svg` before building the website.
-
 ## Illustrated America timeline
 
-The America page links to a separate illustrated timeline at `/america/timeline/`.
+The America page is the illustrated timeline at `/america/timeline/`.
 The timeline keeps its own editable content under `docs/sections/america-timeline/`.
 
 - Edit `stories.md` in a text editor to revise the narrative, add events, or

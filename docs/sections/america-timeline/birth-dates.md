@@ -8,27 +8,34 @@ Census records give the age of a person at the time of the census.  For census e
 
 "-" indicates that the person was not living at that time.
 
-| Person | 1920 census | 1930 census | 1940 census | 1950 census | 1933 statement | Other | Gravestone |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Joseph | 1880 (40yo) | 1879 (51yo) | — | — | 8 Mar 1881 | | 1879 |
-| Sophie | 1890 (30) | 1890 (40) | 1890 (50) | 1892 (58) | 1883 | 1893 [¹](#note-1) | 1 May 1883 |
-| Stanley | 1912 (8) | 1913 (17) | 1914 (26) | — | 5 Nov 1911 | | 5 Nov 1911 |
-| Bernice | 1914 (6) | 1915 (15) | 1916 (24) | 1917 (33) | 1 Aug 1914 | 1913 [²](#note-2) | 7 Aug 1913 |
-| Charles | 1918 (1+) | 1918 (12) | 1918 (22) | 1920 (30) | 4 May 1919 | | 4 Nov 1917 |
-| Thaddeus | — | 1920 (10) | 1920 (20) | 1921 (29) | 19 Feb 1920 | 1920 [³](#note-3) | 17 Feb 1920 |
-| Roberta | — | 1924 (6) | 1924 (16) | 1925 (25) | 16 Jun 1923 | | 16 Jun 1923 |
+| Person | 1920 census | 1930 census | 1940 census | 1950 census | 1933 statement | 1936 Joseph declaration | Other | Gravestone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Joseph | 1880 (40yo) | 1879 (51yo) | — | — | 8 Mar 1881 | 18 Mar 1877 | 1878 [¹](#note-1) | 1879 |
+| Sophie | 1890 (30) | 1890 (40) | 1890 (50) | 1892 (58) | 1883 | Unknown | 1893 [²](#note-2) | 1 May 1883 |
+| Stanley | 1912 (8) | 1913 (17) | 1914 (26) | — | 5 Nov 1911 | 20 Nov 1911 | | 5 Nov 1911 |
+| Bernice | 1914 (6) | 1915 (15) | 1916 (24) | 1917 (33) | 1 Aug 1914 | 7 Aug 1913 | 1913 [³](#note-3) | 7 Aug 1913 |
+| Charles | 1918 (1+) | 1918 (12) | 1918 (22) | 1920 (30) | 4 May 1919 | 23 Nov 1917 | | 4 Nov 1917 |
+| Thaddeus | — | 1920 (10) | 1920 (20) | 1921 (29) | 19 Feb 1920 | 17 Feb 1920 | 1920 [⁴](#note-4) | 17 Feb 1920 |
+| Roberta | — | 1924 (6) | 1924 (16) | 1925 (25) | 16 Jun 1923 | 16 Jun 1923 | | 16 Jun 1923 |
+
+Joseph’s [1936 declaration](../../media/SophieJoseph/1936%20-%20Joseph%20Declaration%20of%20Intention.jpg) records his own date of birth and those of his five children. His 1911 passenger manifest suggests a birth year of about 1878.
+
 
 <a id="note-1"></a>
 
-**1.** Sophie's birth year is given as 1893 in her death certificate.  This can be seen in the family archive.
+**1.** Joseph's 1911 passenger manifest suggests this birth year.
 
 <a id="note-2"></a>
 
-**2.** Bernice's birth year is given as 1913 in a baptism certificate, available in the family archive.
+**2.** Sophie's birth year is given as 1893 in her death certificate.
 
 <a id="note-3"></a>
 
-**3.** Birth certificate date.
+**3.** Bernice's birth year is given as 1913 in a baptism certificate.
+
+<a id="note-4"></a>
+
+**4.** Birth certificate date.
 
 ### Sophie’s birth year
 

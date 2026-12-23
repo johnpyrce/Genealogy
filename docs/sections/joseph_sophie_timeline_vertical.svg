@@ -36,7 +36,8 @@
 <line x1="600" x2="600" y1="90" y2="1530" stroke="#246577" stroke-opacity=".55" stroke-width="7"/>
 <line x1="1200" x2="1200" y1="186" y2="2130" stroke="#9b574b" stroke-opacity=".55" stroke-width="7"/>
 <path d="M 600 90 L 582 90" fill="none" stroke="#246577" stroke-width="1.5"/>
-<text x="570" y="100" text-anchor="end" class="event"><tspan class="year" fill="#246577">1879</tspan> · Born Josef Pyrć
+<text x="570" y="82" text-anchor="end" class="event"><tspan class="year" fill="#246577">1879</tspan> · Born Josef Pyrć (birth year
+<tspan x="570" dy="36">disputed)</tspan>
 </text>
 <circle cx="600" cy="90" r="6" fill="#246577" stroke="#faf8f2" stroke-width="2"/>
 <path d="M 1200 186 L 1218 186" fill="none" stroke="#9b574b" stroke-width="1.5"/>
@@ -67,7 +68,7 @@
 <circle cx="600" cy="858" r="6" fill="#246577" stroke="#faf8f2" stroke-width="2"/>
 <circle cx="1200" cy="858" r="6" fill="#9b574b" stroke="#faf8f2" stroke-width="2"/>
 <path d="M 600 858 L 582 858" fill="none" stroke="#246577" stroke-width="1.5"/>
-<text x="570" y="868" text-anchor="end" class="event"><tspan class="year" fill="#246577">1911</tspan> · Emigrated
+<text x="570" y="868" text-anchor="end" class="event"><tspan class="year" fill="#246577">1911</tspan> · Arrived July 29 as Josef Perc
 </text>
 <path d="M 1200 882 L 1218 882" fill="none" stroke="#9b574b" stroke-width="1.5"/>
 <text x="1230" y="892" text-anchor="start" class="event"><tspan class="year" fill="#9b574b">1912</tspan> · Emigrated as Perc
@@ -78,6 +79,10 @@
 </text>
 <circle cx="600" cy="906" r="6" fill="#246577" stroke="#faf8f2" stroke-width="2"/>
 <circle cx="1200" cy="906" r="6" fill="#9b574b" stroke="#faf8f2" stroke-width="2"/>
+<path d="M 600 930 L 582 930" fill="none" stroke="#246577" stroke-width="1.5"/>
+<text x="570" y="940" text-anchor="end" class="event"><tspan class="year" fill="#246577">1914</tspan> · First declaration reported
+</text>
+<circle cx="600" cy="930" r="6" fill="#246577" stroke="#faf8f2" stroke-width="2"/>
 <path d="M 600 978 H 635 L 675 963.0 H 1125 L 1165 978 H 1200" fill="none" stroke="#756846" stroke-width="1.5"/>
 <text x="900" y="950.0" text-anchor="middle" class="event"><tspan class="year" fill="#756846">1916</tspan> · Emil born (unknown date)
 </text>
@@ -110,6 +115,10 @@
 <text x="1230" y="1396" text-anchor="start" class="event"><tspan class="year" fill="#9b574b">1933</tspan> · Citizenship app as Sophia Pyrch
 </text>
 <circle cx="1200" cy="1386" r="6" fill="#9b574b" stroke="#faf8f2" stroke-width="2"/>
+<path d="M 600 1458 L 582 1458" fill="none" stroke="#246577" stroke-width="1.5"/>
+<text x="570" y="1468" text-anchor="end" class="event"><tspan class="year" fill="#246577">1936</tspan> · Declaration of Intention
+</text>
+<circle cx="600" cy="1458" r="6" fill="#246577" stroke="#faf8f2" stroke-width="2"/>
 <path d="M 1200 1506 L 1218 1502.0" fill="none" stroke="#9b574b" stroke-width="1.5"/>
 <text x="1230" y="1512.0" text-anchor="start" class="event"><tspan class="year" fill="#9b574b">1938</tspan> · Naturalized as Sophie Pyrce
 </text>

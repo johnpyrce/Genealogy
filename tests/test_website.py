@@ -15,7 +15,7 @@ class WebsiteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             cases = [
-                ("index.html", "/america/photos/stanley/", "/sources/"),
+                ("index.html", "", "/sources/"),
                 ("names/index.html", "/sources/", "/names/goscinski/"),
                 ("names/pyrce/index.html", "/names/pyrc/", "/analytics/"),
                 ("tree/viewer/index.html", "/tree/overview/", "/tree/current-generations/"),
@@ -27,9 +27,10 @@ class WebsiteTests(unittest.TestCase):
                     with self.subTest(path=path):
                         build_website.write_page(path, "Example", "<p>Content</p>", "Example")
                         content = (output / path).read_text(encoding="utf-8")
+                        previous_link = f'<a href="{previous}" rel="prev">Previous</a>' if previous else ""
                         navigation = (
                             '<nav class="page-navigation" aria-label="Page sequence">'
-                            f'<a href="{previous}" rel="prev">Previous</a>'
+                            f'{previous_link}'
                             f'<a href="{following}" rel="next">Next</a></nav>'
                         )
                         self.assertIn(f"<p>Content</p>\n{navigation}</main>", content)
@@ -43,13 +44,10 @@ class WebsiteTests(unittest.TestCase):
             with patch.object(build_website, "DIST", output), \
                  patch.object(build_website, "CONFIG", config):
                 build_website.build_america()
-            content = (output / "america/index.html").read_text(encoding="utf-8")
+            self.assertFalse((output / "america/index.html").exists())
             gallery = (output / "america/photos/index.html").read_text(encoding="utf-8")
-            self.assertIn('<a href="/america/timeline/" rel="prev">Previous</a>', content)
-            self.assertIn('<a href="/america/photos/" rel="next">Next</a>', content)
-            self.assertIn('href="/america/photos/">Family documents and photographs</a>', content)
-            self.assertIn('href="/america/timeline/">Illustrated family timeline</a>', content)
-            self.assertIn('<a href="/america/" rel="prev">Previous</a>', gallery)
+            self.assertIn('<a href="/america/timeline/" rel="prev">Previous</a>', gallery)
+            self.assertNotIn('href="/america/"', gallery)
             self.assertIn('<a href="https://archive.pyrce.org" rel="next">Next</a>', gallery)
 
     def test_illustrated_america_timeline_copies_editable_story_and_renders_collection(self):
@@ -69,16 +67,19 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn('href="/america/photos/petition/" data-gallery-photo', page)
             self.assertEqual(page.count("/assets/photos/sophie-joseph/petition.jpg"), 1)
             self.assertTrue((route / "images/Be1.webp").is_file())
-            self.assertIn('<a href="/america/">Read the original story</a>', page)
+            self.assertNotIn('href="/america/"', page)
             navigation = (
                 '<nav class="page-navigation" aria-label="Page sequence">'
                 '<a href="/photos/" rel="prev">Previous</a>'
-                '<a href="https://archive.pyrce.org" rel="next">Next</a></nav>'
+                '<a href="/america/photos/" rel="next">Next</a></nav>'
             )
             self.assertIn(navigation, page)
             self.assertRegex(page, r'<script type="module" src="timeline\.js\?v=[a-f0-9]{12}"></script>')
             self.assertNotIn('aria-label="Follow a family member"', page)
             self.assertEqual(page.count('<template id="evidence-stanley-records">'), 1)
+            sophie_family = page.split('<template id="evidence-sophie-family">', 1)[1].split('</template>', 1)[0]
+            self.assertIn('href="/photos/1950s-jan-marianna-goscinski-family-wedding-17b3fda6d8e0/"', sophie_family)
+            self.assertIn('href="/photos/1950s-jan-marianna-goscinski-family-wedding-reimagined-f7af137cb984/"', sophie_family)
             self.assertIn('<h2>Birth dates by source</h2>', page)
             self.assertIn('<h2>How did &quot;Pyrć&quot; become &quot;Pyrce&quot;?</h2>', page)
             self.assertLess(page.index('id="chapters"'), page.index('id="birth-dates"'))
@@ -96,7 +97,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_naturalization_evidence_gives_name_column_more_width(self):
         stylesheet = (build_website.ROOT / "website/america-timeline/timeline.css").read_text(encoding="utf-8")
-        self.assertIn("#year-1935 .research th:first-child {width:28%}", stylesheet)
+        self.assertIn("#year-1936-joseph-naturalization .research th:first-child {width:28%}", stylesheet)
 
     def test_timeline_evidence_rejects_repeated_and_missing_references(self):
         evidence = "## arrival | Arrival in the US\n\nEditable evidence."
