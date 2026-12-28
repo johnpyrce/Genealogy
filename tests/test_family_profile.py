@@ -15,6 +15,7 @@ from scripts.build_family_profile import (
     render_html,
 )
 from scripts.build_generation_overview import generation_layout
+from scripts.family_profile_export import presumed_deaths
 from scripts.build_cytoscape_genealogy_graph import render_html as render_graph_html
 from scripts.lib.genealogy_data import load_people
 
@@ -40,6 +41,47 @@ GEDCOM = """0 HEAD
 def person(person_id, name="Test", group="Test", birth=None, death=None):
     return dict(id=person_id, first=name, surname=name, surname_group=group,
                 birth=birth, death=death, note="", source="test")
+
+
+class PresumedDeathTests(unittest.TestCase):
+    def test_date_rules_then_generation_bounds(self):
+        def member(pid, birth=None, generation=1, component=1, death=None):
+            return dict(id=pid, birth=birth, death=death, component=component,
+                        component_generation=generation)
+
+        people = [member(1, 1850), member(2, 1880), member(3), member(4, 1916),
+                  member(5, generation=2), member(6, 1900, generation=3),
+                  member(7, generation=3), member(8, component=2), member(9, death=2001),
+                  member(10, generation=4), member(11, generation=0), member(12, generation=5),
+                  member(13, generation=6), member(14, 1950, generation=6)]
+        facts = {4: [["BIRT", "", [["DATE", "1916", []]]]],
+                 8: [["BURI", "Y", []]],
+                 10: [["BIRT", "", [["DATE", "AFT 1890", []]]]],
+                 11: [["BIRT", "", [["DATE", "ABT 1880", []]]]]}
+        families = [dict(id=1, parents=[5], children=[6]),
+                    dict(id=2, parents=[12], children=[]),
+                    dict(id=3, parents=[13], children=[14])]
+        family_facts = {2: [["MARR", "", [["DATE", "BET 1910 AND 1920", []]]]]}
+        result = presumed_deaths(people, families, facts, family_facts, year=2026)
+        self.assertEqual(set(result), {1, 2, 5, 6, 8, 11, 12})
+        self.assertIn("child's birth", result[5])
+        self.assertIn("burial", result[8])
+        self.assertIn("1885", result[11])
+        self.assertIn("marriage", result[12])
+
+    def test_generation_uses_spread_and_same_component(self):
+        people = [dict(id=pid, birth=birth, death=None, component=component,
+                       component_generation=generation)
+                  for pid, birth, component, generation in [(1, 1830, 1, 2), (2, 1860, 1, 2),
+                      (3, None, 1, 2), (4, None, 2, 2), (5, None, 1, 0), (6, 1888, 1, 3),
+                      (7, None, 1, 2)]]
+        families = [dict(id=1, parents=[], children=[6, 7])]
+        result = presumed_deaths(people, families, {}, {}, year=2026)
+        self.assertIn("1830-1860", result[3])
+        self.assertIn("1875", result[3])
+        self.assertNotIn(4, result)
+        self.assertNotIn(5, result)
+        self.assertNotIn(7, result)
 
 
 class SegmentComputationTests(unittest.TestCase):

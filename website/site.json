@@ -129,9 +129,9 @@
       "1920": "1920s",
       "1930": "1930s",
       "1940": "1940s",
-      "1950": "1949–1950",
+      "1950": "1950s",
       "1960": "1960s",
-      "Andrew Goscinski, Sophie brother, also came to America.tif": "1949–1950"
+      "Andrew Goscinski, Sophie brother, also came to America.tif": "1950s"
     },
     "family_document_features": {
       "Origins": ["Early Muszyna Reimagined.png"],
@@ -157,8 +157,9 @@
       "1941": ["1941 - Stanley Pyrce Court Naturalization Card.jpg"],
       "1943": ["St27.webp"],
       "1944": ["St54.webp"],
-      "1949–1950": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted - colored.tif"],
+      "1950s": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted - colored.tif"],
       "1950": ["1950 - Census as Pyrce.jpg"],
+      "children-marry": ["1950s - Charlie & Leona Wedding.jpg"],
       "1960s": ["1960 - Charlie, Betty, Sophie at Betty Wedding.jpg"],
       "1964": ["1964 - Sophie Funeral Card.tif", "1964 - Death Certificate.tif"]
     },
@@ -172,7 +173,12 @@
       ],
       "1936-joseph-naturalization": ["1930s - Joseph-Josef Pyrc-Pyrce.tif"],
       "1938": ["1938 - Sophie Pyrce Court Naturalization Card.jpg"],
-      "1949–1950": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif", "1960s - Sophie.tif"]
+      "1950s": ["1940s - Pyrce Bobbie Charlie Sophie Betty Ted .tif", "1960s - Sophie.tif"],
+      "children-marry": [
+        "1950 - Ted & Estelle Wedding.tif",
+        "1950s - Wayne-Bobbie Wedding.tif",
+        "1960 - Cerny Wedding Party.jpeg"
+      ]
     },
     "family_document_omissions": [
       "1930s - Joseph Pyrce, Died 12-1939.tif",
@@ -230,6 +236,10 @@
         "1940s - Ted, Sophie, Andrew Gocinski, Unknown.tif": "1940s — Ted, Sophie, Andrew (surname captioned “Gocinski”), and an unidentified person",
         "1950 - Betty, Bobbie, Sophie @ Ted wedding.tif": "1950 - Betty, Bobbie, Sophie at Ted wedding",
         "1950 - Sophie @ Ted wedding.tif": "1950 - Sophie at Ted wedding",
+        "1950 - Ted & Estelle Wedding.tif": "Ted and Estelle on their wedding day, 1950",
+        "1950s - Charlie & Leona Wedding.jpg": "Charlie and Leona on their wedding day, 1950s",
+        "1950s - Wayne-Bobbie Wedding.tif": "Bobbie and Wayne’s wedding party, 1950s",
+        "1960 - Cerny Wedding Party.jpeg": "Betty and Bruce Cerny’s wedding party, 1960",
         "1960 - Wedding w Sophie.tif": "1960 - Wedding with Sophie",
         "Andrew Goscinski, Sophie brother, also came to America.tif": "Andrew Gościński, Sophie’s brother, also came to America",
         "Early Muszyna Reimagined.png": "Early Muszyna — reconstruction",

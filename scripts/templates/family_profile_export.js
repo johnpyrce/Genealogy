@@ -85,7 +85,12 @@ function profileGedcom(people, data) {
    const name = [person.first, person.surname && `/${person.surname}/`].filter(Boolean).join(' ');
    fact(1, ['NAME', name, []]);
   }
-  for (const entry of facts) fact(1, entry);
+  const presumedDeath = data.export_facts.presumed_deaths?.[person.id];
+  for (const entry of facts) {
+   if (presumedDeath && entry[0] === 'DEAT' && !entry[1] && !entry[2].length) continue;
+   fact(1, entry);
+  }
+  if (presumedDeath) fact(1, ['DEAT', 'Y', [['NOTE', presumedDeath, []]]]);
   for (const id of person.familysearch_ids) fact(1, ['_FSFTID', id, []]);
   output.push(...selected.get(person.id));
  }

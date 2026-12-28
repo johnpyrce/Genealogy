@@ -26,7 +26,7 @@ from scripts.build_generation_overview import generation_layout
 from scripts.family_profile_coverage import build_coverage, profile_source_records
 from scripts.family_profile_geography import build_geography
 from scripts.family_profile_research import gedcom_research, registry_research
-from scripts.family_profile_export import build_export_facts
+from scripts.family_profile_export import build_export_facts, presumed_deaths
 from scripts.import_gedcom import Node, incoming_person, parse_gedcom, parse_records
 from scripts.lib.genealogy_data import FAMILY_REGISTRY, ROOT, load_people, load_person_source_evidence, load_registry_csv
 
@@ -375,6 +375,7 @@ def profile_data(
         "export_facts": {
             "people": person_facts,
             "families": family_facts,
+            "presumed_deaths": presumed_deaths(out_people, out_families, person_facts, family_facts),
             "parent_slots": {i: [father, mother] for i, (father, mother, _, _) in enumerate(families, 1)},
         },
         "stats": {

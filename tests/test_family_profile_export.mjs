@@ -48,3 +48,14 @@ test('Chart text keeps alternative family records and omits people outside the e
  assert.match(text, /Family 2\n  Partner 1: Person 5 · Jan Żak\n  Child: Person 3[^\n]*\n  Note: Alternative account/);
  assert.doesNotMatch(text, /Person [14] ·|died/);
 });
+
+test('GEDCOM exports a presumed death with its reason and no invented date', () => {
+ const people = [{id:1, first:'Jan', surname:'Żak', familysearch_ids:[]}];
+ const output = profileGedcom(people, {
+  families:[], export_facts:{parent_slots:{}, people:{1:[['DEAT','',[]]]}, families:{},
+   presumed_deaths:{1:'Presumed deceased: generation estimate.'}},
+ });
+ assert.match(output, /1 DEAT Y\r\n2 NOTE Presumed deceased: generation estimate\./);
+ assert.equal((output.match(/1 DEAT/g) || []).length, 1);
+ assert.doesNotMatch(output, /2 DATE/);
+});

@@ -38,9 +38,12 @@ Joseph sailed from Hamburg, Germany, on July 19, 1911, aboard the SS Kaiserin Au
 
 The manifest records him as 33 years old (suggesting a birth year of about 1878), married, of Austrian nationality and Polish ethnicity, born in Muszyna and last resident there. It names his wife Zofia Perc in Muszyna as his nearest relative in Europe and his brother Frank Perc in Chicago as the relative he was joining. He was recorded as 5 feet 6 inches tall, with grey eyes.
 
+The Polish family charts name Franciszek as one of Joseph’s two siblings. On the 1911 manifest, Joseph gave his brother Frank Perc’s address at 1449 Augusta Street, Chicago as his destination. Records for Frank have not been identified.
+There is a [Cook County declaration index](https://services.cookcountyclerkofcourt.org/nr/) entry for a "Frank Pyrch". It lists a 1917 Declaration of Intention, a birth in 1884 in “Musina,” “Poland - Austria,” and arrival in 1897. A [World War I draft card](https://www.familysearch.org/ark:/61903/3:1:33S7-L14Z-9MHH?view=index) identifies a Frank Pyrch with a birth date of January 19, 1884, his address as 5059 30th Street, Cicero, Illinois, and his nearest relative a Lucy Pyrch.  None of these is clearly the correct Frank.  There is no other record of Frank.
+
 On page 2, Joseph answered yes to the question about previous residence in the United States. The handwritten dates appear to read 1907–1909, with Chicago, Illinois as the place. This indicates that Joseph had been in America before the 1911 voyage, although the exact dates and any earlier passenger record remain to be established. His [1936 Declaration of Intention](../../media/SophieJoseph/1936%20-%20Joseph%20Declaration%20of%20Intention.jpg) independently names the same ship, date, port and arrival name.
 
-The manifest annotation **11-146399 5/1/36** matches the Certificate of Arrival number cited in Joseph's declaration. This connects the manifest to his application for citizenship. A second annotation, **VL99153 Warsaw 8/16/32**, appears to record a verification of landing involving Warsaw. It could relate to a trip abroad or a visa inquiry, but the reason remains unestablished. See the [guide to manifest annotations](https://jewishgen.org/InfoFiles/Manifests/name/).
+The ship's manifest entry for Joseph has additional annotations. The manifest annotation **11-146399 5/1/36** matches the Certificate of Arrival number cited in Joseph's declaration. This connects the manifest to his application for citizenship. A second annotation, **VL99153 Warsaw 8/16/32**, appears to record a verification of landing involving Warsaw in 1932. It could relate to a trip abroad or a visa inquiry, but the reason is unknown. See the [guide to manifest annotations](https://jewishgen.org/InfoFiles/Manifests/name/).
 
 ## arrival | Arrival in the US
 
@@ -223,7 +226,7 @@ Stanley, the first child, was born in Poland.  His recorded names vary widely.
 ## joseph-death | Joseph's death
 
 In his death certificate, Joseph's birthplace is given as "Muchyna, Poland", his father is "John Pyrch", and his mother "Anna Skworczewcki" (the handwriting on this last name is difficult to read). Both parents are listed as being born in "Muchyna, Poland".  The Polish genealogies
-give the same first names (although his father has the Polish "Jan", equivalent to the English "John").  Sophie translated the last name of his father to the americanized "Pyrch".  Although his mother's first name is "Anna" in the genealogy and here, the last names differ.  Sophie signed the form "Sophie Pyrch", even though she had changed her last name to "Pyrce" when naturalized in 1938.  The certificate lists Joseph's residence as 1642 S. Fairfield in Chicago, but Sophie's as 4307 S. Sawyer, Chicago. 
+give the same first names (although his father has the Polish "Jan", equivalent to the English "John").  Sophie translated the last name of his father to the americanized "Pyrch".  Although his mother's first name is "Anna" in the genealogy and here, the last names differ.  This is unexplained.  Sophie signed the form "Sophie Pyrch", even though she had changed her last name to "Pyrce" when naturalized in 1938.  The certificate lists Joseph's residence as 1642 S. Fairfield in Chicago, but Sophie's as 4307 S. Sawyer, Chicago.
 
 Joseph's [tombstone](https://www.findagrave.com/memorial/270123521/joseph-pyrce) gives his name as "Joseph Pyrce".
 

@@ -302,10 +302,21 @@ selections filter the People roster. The other modes let you pick from the full
 roster. Clear the selection from any tab to restore all names. In **Generation
 layers**, use Shift-drag to select people while keeping ordinary drag for rotation.
 
-On the **People** tab, open **Export** to download the visible rows in table order
-the full selection across tabs, or all people in the current tree. CSV uses the People table columns. GEDCOM
-includes the exported people, their recorded facts and source references, and
-family links between exported people.
+On the **People** tab, open **Export** to download the visible rows in table order,
+the full selection across tabs, or all people in the current tree. CSV uses the
+People table columns. GEDCOM includes the exported people, their recorded facts
+and source references, and family links between exported people.
+
+GEDCOM exports automatically mark presumed deceased individuals with `DEAT Y`
+and a note describing the basis. The date rules use birth more than 110 years
+ago or marriage or a child's birth more than 95 years ago. For undated people,
+the estimate uses the latest recorded birth year in their generation and
+connected family, with a margin of at least 15 years or half the observed
+spread, whichever is greater. At least two dated members are required. Dated
+siblings may extend the upper bound. The estimate is used only if that bound
+is more than 110 years ago. Approximate event years use an additional five-year
+margin. The export does not record an estimated death or birth date or change
+the registries.
 
 The top of Family Profile shows people, families, and the range of recorded years. In the **Data Coverage** tab,
 select a row to select the people represented by its recorded values. GEDCOM profiles count
