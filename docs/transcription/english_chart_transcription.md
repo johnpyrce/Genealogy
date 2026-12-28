@@ -5,12 +5,9 @@ Polish personal and
 place names are retained. 
 Dates are normalized to years.
 In the printed charts, `+` before a date
-means “died”; `zd.` (*z domu*) means “née.” Inferred surnames and uncertain
-connections are explicitly identified instead of being presented as source text.
+means “died”; `zd.` (*z domu*) means “née.” 
 
 ## How to read the evidence
-
-**Confirmed means clearly shown on a chart, not independently verified in civil or parish records.** Probable relationships rely on a partial connector or an interpretation; uncertain entries remain unresolved. The original notes and conflicting accounts are preserved.
 
 “Spouse ancestry” means a spouse’s ancestors. “Collateral” means siblings and other side branches.
 
@@ -35,9 +32,9 @@ not otherwise identified.
 | S2 | [Gościńscy z Wapiennego](/assets/charts/Goscinscy%20z%20Wapiennego%20Genealogy.png) | Dense printed Gościński chart with several spouse pedigrees | Good, but structurally dense | Clear solid and dotted connectors are recorded; ambiguous annotations remain in notes. |
 | S3 | [Gościński z Pyrc](/assets/charts/Goscinski%20z%20Pyrc%20Genealogy.png) | Handwritten Gościński–Pyrc chart with later descendants | Fair; lower portion is overwritten | Clear upper relationships and readable additions are recorded. Unresolvable lower entries are not forced into families. |
 | S4 | [Stanisław and Władysława Miczulska](/assets/charts/Wladusklana%20Mickulska%20Genealogy.png) | Handwritten Antonina and Jerzy Guzyk descendant chart | Fair to good | Family groups are recorded; inferred child surnames and one provisional surname are noted. |
-| S5 | [Rodzina Ramsów](/assets/charts/Rodzina%20Ramsow%20Geneoaogy.png) | Printed Rams chart with Gościński and Miczulski bridges | Good; right and lower edges are cropped | Clear relationships are confirmed; cropped descendant details and isolated labels are marked probable or uncertain. |
+| S5 | [Rodzina Ramsów](/assets/charts/Rodzina%20Ramsow%20Geneoaogy.png) | Printed Rams chart with Gościński and Miczulski bridges | Good; right and lower edges are cropped | Clear relationships are confirmed; cropped descendant details and isolated labels are probable or uncertain. |
 | S6 | [Later Stanisław and Władysława chart](/assets/charts/Mickulska%20Genealogy.png) | Sparse handwritten Stanisław and Władysława descendant chart | Fair | Used to resolve the Małgorzata–Bogdan Pluta branch and to corroborate four children of the head couple. |
-| S7 | PyrceFamily.ged | GEDCOM-formatted export from a manually created family tree in FamilySearch.org | Family-created tree; imported assertions are probable | Adds Pyrce family members and relationships; original GEDCOM records and conflicting accounts are preserved in the evidence registries. |
+| S7 | PyrceFamily.ged | GEDCOM-formatted export from a manually created family tree in FamilySearch.org | Family-created tree | Adds Pyrce family members and relationships; some surnames and dates are missing. |
 
 ## Original chart images
 
@@ -51,7 +48,7 @@ Gościński. It gives four children of Wanda and Bogumił—Magdalena, Rafał,
 Paulina, and Renata—and the children of the first three couples.
 
 The scan is clean, the names are typeset, and all connectors are unambiguous.
-Its relationships are therefore recorded as confirmed. The chart is limited in
+The chart is limited in
 scope: it documents Wanda's branch and does not imply that Wanda was the head
 couple's only child.
 
@@ -65,9 +62,7 @@ Miczulski, Łyga, Moszczak, Śliwa, Homa, Szost, Rams, Gruczelak, Jacenik, and
 Pyrc families.
 
 The central family line and most printed dates are highly legible, but the page
-is dense and some dotted connectors cross other branches. The registry therefore
-distinguishes confirmed links from probable links instead of treating every
-nearby box as a relationship.
+is dense and some dotted connectors cross other branches. 
 
 The title means "Goscinscy from Wapienne." Wapienne is a small Polish spa town
 northeast of Muszyna. The town’s significance in relation to Muszyna is unclear.
@@ -87,8 +82,7 @@ Important handling decisions:
   given name, Józef, and adds Emil and Stanisław. S2 also states that Zofia
   emigrated to Chicago and married there.
 - The dotted spouse pedigrees have been retained as separate `spouse_ancestry`
-  families. A dotted line is not downgraded merely because it is dotted; its
-  confidence depends on whether its endpoints are visually clear.
+  families. 
 - The parentage of Maria/Marianna née Miczulska is cross-checked against S5.
   S5 identifies her father more precisely as Jan Miczulski, born 2 February
   1868, while leaving her mother unclear between his two recorded wives.
@@ -116,9 +110,7 @@ Elżbieta, Wanda, and Małgorzata under Stanisław Gościński and Władysława
 Miczulska.
 
 The lower portion contains additional names, but repeated overwriting makes
-several partner and parent-child lines impossible to distinguish. Legible names
-are not automatically treated as people in the normalized tree when their
-identity or family placement cannot be separated from overwritten alternatives.
+several partner and parent-child lines impossible to distinguish. 
 
 <a id="s4"></a>
 
@@ -136,10 +128,9 @@ branches:
 
 The scan and connectors are clear enough to confirm the family groupings.
 `Magarzewych` remains the best provisional reading of Marcin's surname. The
-chart often supplies only a child's first name; the registry's Guzyk,
-Berduchowski, and Magarzewych surnames for those children are documented
-inheritance inferences, not literal transcriptions. Antonina's Gościńska surname
-is likewise inferred from her father and corroborating charts.
+chart often supplies only a child's first name
+Antonina's Gościńska surname
+is inferred from her father and corroborating charts.
 
 <a id="s5"></a>
 
@@ -190,9 +181,7 @@ clarification is the right-hand branch:
   spelling `Wiklowscy`, normalized in the registry to Wiklowski/Wiklowska. Their
   daughter is Łucja.
 
-The chart is sparse but its branch lines are visible. These relationships are
-recorded as confirmed except for the Wiklowski surname normalization, which is
-kept probable pending family confirmation.
+The chart is sparse but its branch lines are visible. 
 
 <a id="s7"></a>
 
@@ -200,23 +189,10 @@ kept probable pending family confirmation.
 
 PyrceFamily.ged is a **GEDCOM-formatted export from a manually created family tree in FamilySearch.org**, exported through RootsMagic on 9 November 2026. It records 74 people and 26 families, including the American Pyrce descendants.
 
-The import matches nine people to existing registry entries and adds 65 people and 24 family groups. Full GEDCOM individual and family records, including dates, places, notes, and FamilySearch identifiers, are retained in the evidence registries. Existing Polish names and conflicting dates remain alongside the incoming account. Missing names and dates remain unknown; imported assertions are recorded as probable rather than independently verified civil or parish facts.
+The import matches nine people to existing registry entries and adds 65 people and 24 family groups. Full GEDCOM individual and family records, including dates, places, notes, and FamilySearch identifiers, are retained. 
 
 ## Reconciliation and quality policy
 
 The six charts overlap but are not treated as equally complete versions of one
 tree. A person absent from one chart is not presumed absent from the family.
-When two sources show different child lists, the union is retained and each
-source's contribution is described.
-
-Confidence labels mean:
-
-- `confirmed`: the names and relevant connector are clear in the cited chart;
-- `probable`: the relationship is visually supported but relies on a cropped
-  connector, cross-source identity match, or normalized handwritten surname;
-- `uncertain`: the name is readable but its family role or connector cannot be
-  assigned safely.
-
-The charts are family-created secondary sources, not civil or parish records.
-Even a `confirmed` chart reading means “confirmed as shown on the chart,” not
-independently proven historical fact. 
+When two sources show different child lists, the union is retained.
