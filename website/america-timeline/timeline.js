@@ -4,28 +4,41 @@ const file = name => new URL(name, import.meta.url);
 history.scrollRestoration = 'manual';
 
 const panels = () => [...document.querySelectorAll('main details')];
+const photos = () => [...document.querySelectorAll('a[data-gallery-photo]')];
 let timelineReady = false;
 
-function saveView() {
+function saveView(push = false) {
   if (!timelineReady) return;
-  history.replaceState({
+  const state = {
     ...history.state,
     timelineView: {
       scrollY: window.scrollY,
       openPanels: panels().map(panel => panel.open),
+      photo: dialog.open ? photos().indexOf(gallery[index]) : -1,
     },
-  }, '');
+  };
+  if (push === true) history.pushState(state, '');
+  else history.replaceState(state, '');
 }
 
 function restoreView() {
   const view = history.state?.timelineView;
   if (!view) return false;
   panels().forEach((panel, index) => { panel.open = !!view.openPanels[index]; });
+  const selected = photos()[view.photo];
+  if (selected) openGallery(selected);
+  else if (dialog.open) dialog.close();
   window.scrollTo({top: view.scrollY, behavior: 'instant'});
   return true;
 }
 
-window.addEventListener('pagehide', saveView);
+document.addEventListener('click', event => {
+  if (event.target.closest('a[href]')) saveView();
+});
+window.addEventListener('pagehide', () => saveView());
+window.addEventListener('popstate', () => {
+  if (timelineReady) restoreView();
+});
 window.addEventListener('pageshow', event => {
   if (event.persisted && timelineReady) restoreView();
 });
@@ -95,28 +108,42 @@ function show(items, i) {
   $('caption').textContent = caption;
   $('position').textContent = (index+1)+' of '+items.length;
   $('original').href = link.href;
+  $('original').target = link.origin === location.origin ? '_self' : '_blank';
   $('original').textContent = link.origin === location.origin ? 'Open document page' : 'Open in family archive';
   $('next').disabled = $('prev').disabled = items.length===1;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
+function openGallery(link) {
+  const items = [...link.closest('.timeline-media').querySelectorAll('a[data-gallery-photo]')];
+  show(items, items.indexOf(link));
+}
 $('chapters').addEventListener('click', event => {
   const link = event.target.closest('a[data-gallery-photo]');
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  const items = [...link.closest('.timeline-media').querySelectorAll('a[data-gallery-photo]')];
-  show(items, items.indexOf(link));
+  saveView();
+  openGallery(link);
+  saveView(true);
 });
-$('prev').onclick = () => show(gallery,index-1);
-$('next').onclick = () => show(gallery,index+1);
-$('close').onclick = () => dialog.close();
+function stepPhoto(offset) {
+  show(gallery,index+offset);
+  saveView();
+}
+$('prev').onclick = () => stepPhoto(-1);
+$('next').onclick = () => stepPhoto(1);
+$('close').onclick = () => history.back();
+dialog.oncancel = event => {
+  event.preventDefault();
+  history.back();
+};
 dialog.onkeydown = e => {
   if (e.key==='ArrowRight') $('next').click();
   if (e.key==='ArrowLeft') $('prev').click();
 };
 dialog.onclick = e => {
   const r = dialog.getBoundingClientRect();
-  if (e.target===dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dialog.close();
+  if (e.target===dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) history.back();
 };
 function entry(data,chapter=false) {
   const row = dom(chapter?'header':'article','',chapter?'opener':'event');

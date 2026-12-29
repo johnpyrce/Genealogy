@@ -13,11 +13,11 @@ Sophie was born to Franciszek Gościński and Józefa Szost, who were approximat
 Joseph went ahead. Sophie followed with their infant son, carrying a family name that American clerks would spell many different ways. 
 
 ## 1910 | A wedding in Muszyna | Sophie Joseph | November 12 · Muszyna
-In 1933 Sophie recalled marrying Joseph in Muszyna on November 12, 1910 (although the handwritten month name is uncertain). The family chart S2, [Gościńscy z Wapiennego](/assets/charts/Goscinscy%20z%20Wapiennego%20Genealogy.png) says "Zofia née Gościńska emigrated to Chicago and married there", but this seems incorrect. 
+In 1933 Sophie recalled marrying Joseph in Muszyna on November 12, 1910 (although the handwritten month name is uncertain). The family chart S2, [Gościńscy z Wapiennego](/assets/charts/Goscinscy%20z%20Wapiennego%20Genealogy.png) says "Zofia née Gościńska emigrated to Chicago and married there".  This is unexplained.
 
 ## 1911 | Joseph arrives | Joseph | July 29 · New York to Chicago | 1911-joseph-arrival
 > joseph-arrival
-Joseph arrived at Ellis Island on the Kaiserin Auguste Victoria from Hamburg on July 29, 1911, under the name Josef Perc. He was joining his brother Frank (originally "Franciszek") who was already living in Chicago, leaving his wife Zofia in Muszyna. The manifest also records an earlier stay in Chicago, apparently from 1907 to 1909. His 1936 declaration confirms the 1911 arrival.
+Joseph arrived at Ellis Island on the SS Kaiserin Auguste Victoria from Hamburg on July 29, 1911, under the name Josef Perc. He was joining his brother Frank (originally "Franciszek") who was already living in Chicago, leaving his wife Zofia in Muszyna. The manifest also records an earlier stay in Chicago, apparently from 1907 to 1909. His 1936 declaration confirms this 1911 arrival.
 
 ## 1911 | Their first child | Stanley Sophie Joseph | November 5 · Muszyna
 Stanisław, Stanley in America, was born on November 5 in Muszyna, according to his later declaration. Joseph reported November 20, 1911, on his own declaration in 1936.
@@ -108,10 +108,10 @@ Stanley was killed while serving in the US Army in Italy.  His body was returned
 > census-1950
 The 1950 census lists Sophie with four children at 4309 South Sawyer Avenue. The 1940 census gave 4307.
 
-## 1950–1960 | The children marry | Sophie Betty Charlie Ted Bobbie | | children-marry
+## Late 1940s - 1960 | The children marry | Sophie Betty Charlie Ted Bobbie | | children-marry
 Betty, Charlie, Ted and Bobbie each lived at home with Sophie until they married. One by one, the children moved out, and Sophie stayed on Sawyer Avenue.
 
-Ted married Estelle in 1950. During the 1950s, Charlie married Leona and Bobbie married Wayne. Betty married Bruce Cerny in 1960.
+Charles married Leona in the late 1940s. Ted married Estelle in 1950. Bobbie married Wayne in the 1950s. Betty married Bruce Cerny in 1960.
 
 # 1960s | Chicago | Sophie’s final years
 

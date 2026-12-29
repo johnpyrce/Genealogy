@@ -25,6 +25,18 @@ if(relationshipGraph){
   },{capture:true,passive:false});
 }
 
+const timelineReturn = document.querySelector('.photo-detail a[href="/america/timeline/"]');
+if (timelineReturn && document.referrer && history.length > 1) {
+  const source = new URL(document.referrer);
+  if (source.origin === location.origin && source.pathname === timelineReturn.pathname) {
+    timelineReturn.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
+}
+
 const reunion = document.querySelector('.reunion');
 if (reunion) {
   const filters = reunion.querySelector('.reunion-filters');
