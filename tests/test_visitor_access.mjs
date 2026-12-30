@@ -37,12 +37,26 @@ function fixture() {
   objects.set('assets/sources', new TextEncoder().encode('<html><body><main>Sources</main></body></html>'));
   objects.set('assets/photo', new Uint8Array([1,2,3])); objects.set('assets/ged',new TextEncoder().encode('FAMILY DATA'));
   sqlite.prepare('INSERT INTO approved_visitors VALUES (?,?,1)').run('relative@example.test', 'Józef <Family>');
-  const gateway = createGateway(assets, '/* no visitor data */');
-  const env = {DB, BUCKET, VISITOR_ADMIN_TOKEN:'owner-secret'};
+  const mail = [];
+  const gateway = createGateway(assets, '/* no visitor data */', async (url,options) => {
+    mail.push({url, ...JSON.parse(options.body)});
+    return Response.json({id:crypto.randomUUID()});
+  });
+  const env = {DB, BUCKET, VISITOR_ADMIN_TOKEN:'owner-secret', VISITOR_CODE_SECRET:'x'.repeat(64), RESEND_API_KEY:'test'};
   const request = (path, opts={}) => gateway.fetch(new Request(origin+path, {...opts,headers:{'CF-Connecting-IP':'203.0.113.10','Accept-Language':'pl-PL,pl;q=0.9',...opts.headers}}),env);
-  const enter = async(email='relative@example.test', path='/') => request('/__access/enter', {method:'POST',headers:{Origin:origin},
-    body:new URLSearchParams({email,return_to:path,timezone:'Europe/Warsaw',utc_offset_minutes:'120',language:'pl-PL'})});
-  return {sqlite, request, enter, objects, env, gateway};
+  const post = (route,fields) => request('/__access/'+route, {method:'POST',headers:{Origin:origin},
+    body:new URLSearchParams({timezone:'Europe/Warsaw',utc_offset_minutes:'120',language:'pl-PL',...fields})});
+  const start = async(email='relative@example.test',path='/') => {
+    const page=await post('enter',{email,return_to:path});
+    const challenge=(await page.clone().text()).match(/name="challenge" value="([^"]+)"/)?.[1];
+    const code=mail.at(-1)?.text.match(/\b[0-9]{6}\b/)?.[0];
+    return {page,fields:{email,challenge,code,return_to:path,remember:'yes'}};
+  };
+  const enter = async(email,path) => {
+    const {page,fields}=await start(email,path);
+    return fields.code && page.ok ? post('verify',fields) : page;
+  };
+  return {sqlite, request, enter, start, post, mail, objects, env, gateway};
 }
 
 test('every static route and spoofed local bypass is protected',async()=>{
@@ -104,9 +118,10 @@ test('recognized visitors get an opaque secure cookie, greeting and logged retur
 });
 test('unknown emails are rejected and recorded; repeated attempts are limited',async()=>{
   const f=fixture(); const rejection=await f.enter('unknown@example.test');
-  assert.equal(rejection.status,403);
+  assert.equal(rejection.status,200);
   const page = await rejection.text();
-  assert.match(page,/couldn’t grant access/);
+  assert.match(page,/Check your email/);
+  assert.equal(f.mail.length,0);
   assert.match(page,/<a href="mailto:rekarpyrce@gmail\.com">email the archive owner<\/a>/);
   assert.equal(rejection.headers.get('Set-Cookie'),null);
   for(let i=0;i<9;i++) await f.enter('unknown@example.test');
@@ -118,6 +133,7 @@ test('revocation, expiry and forgetting invalidate remembered access',async()=>{
   f.sqlite.exec('UPDATE approved_visitors SET enabled=0');assert.equal((await f.request('/',{headers})).status,303);
   f.sqlite.exec('UPDATE approved_visitors SET enabled=1; UPDATE visitor_sessions SET expires_at=0');
   assert.equal((await f.request('/',{headers})).status,303);
+  f.sqlite.exec('UPDATE visitor_codes SET created_at=created_at-61');
   const fresh=(await f.enter()).headers.get('Set-Cookie').split(';')[0];
   assert.equal((await f.request('/__access/forget',{method:'POST',headers:{Origin:origin,Cookie:fresh}})).status,303);
   assert.equal((await f.request('/',{headers:{Cookie:fresh}})).status,303);
@@ -182,7 +198,7 @@ test('export filters icons and dates before pagination and preserves database re
 
 test('archive includes icons, raw values and a stable high-water cursor',async()=>{
   const f=fixture(), owner={Authorization:'Bearer owner-secret'};
-  await f.enter();
+  await f.start("unknown@example.test");
   const record=f.sqlite.prepare('SELECT * FROM visit_events').get();
   f.sqlite.prepare('UPDATE visit_events SET email=?,path=? WHERE id=?').run('=raw@example.test','/favicon.ico',record.id);
   const first=await(await f.request('/__access/admin/events/archive',{headers:owner})).json();
@@ -222,7 +238,9 @@ test('archive acknowledgements delete only unchanged exact IDs and are idempoten
   const f=fixture(),owner={Authorization:'Bearer owner-secret'};
   const batch=f.env.DB.batch;
   f.env.DB.batch=async operations=>(await batch(operations)).map(result=>({meta:{changes:Number(result.changes)}}));
-  await f.enter();await f.request('/__access/entry');
+  await f.request('/__access/entry');
+  f.sqlite.exec('UPDATE visit_events SET context_hash=NULL');
+  await f.request('/__access/entry');
   const snapshot=await(await f.request('/__access/admin/events/archive',{headers:owner})).json();
   const [unchanged,changed]=snapshot.events;
   f.sqlite.prepare('UPDATE visit_events SET timezone=? WHERE id=?').run('America/Chicago',changed.id);
@@ -276,4 +294,62 @@ test('archive keeps recent context targets until enrichment completes or expires
   assert.deepEqual(await(await ack()).json(),{deleted:0,missing:0,retained:1});
   f.sqlite.exec('UPDATE visit_events SET context_hash=NULL');
   assert.deepEqual(await(await ack()).json(),{deleted:1,missing:0,retained:0});
+});
+
+test('only a current, browser-bound code grants one session and legacy cookies are refused', async()=>{
+  const f=fixture();
+  const old='a'.repeat(64);
+  f.sqlite.prepare('INSERT INTO visitor_sessions(token_hash,email,created_at,expires_at) VALUES (?,?,1,?)')
+    .run(await hash(old),'relative@example.test',Math.floor(Date.now()/1000)+3600);
+  assert.equal((await f.request('/',{headers:{Cookie:'__Host-genealogy_visitor='+old}})).status,303);
+  const {page,fields}=await f.start();
+  assert.equal(page.headers.get('Set-Cookie'),null);
+  assert.match(fields.code,/^[0-9]{6}$/);
+  assert.deepEqual(f.mail[0].to,[fields.email]);
+  assert.equal(f.mail[0].url,'https://api.resend.com/emails');
+  assert.equal((await f.post('verify',{...fields,challenge:'wrong'})).status,403);
+  const login=await f.post('verify',{...fields,remember:''});
+  assert.equal(login.status,303);
+  assert.doesNotMatch(login.headers.get('Set-Cookie'),/Max-Age/);
+  assert.equal((await f.post('verify',fields)).status,403);
+  assert.equal(f.sqlite.prepare('SELECT digest FROM visitor_codes').get().digest,null);
+});
+
+test('five mistakes, expiration, replacement and removal each invalidate codes', async()=>{
+  const f=fixture();
+  const {fields}=await f.start();
+  for(let n=0;n<5;n++) assert.equal((await f.post('verify',{...fields,code:'bad'})).status,403);
+  assert.equal((await f.post('verify',fields)).status,403);
+  for(const reason of ['expired','replaced','revoked']){
+    const g=fixture();
+    const a=await g.start();
+    if(reason==='expired') g.sqlite.exec('UPDATE visitor_codes SET created_at=created_at-601');
+    if(reason==='revoked') g.sqlite.exec('UPDATE approved_visitors SET enabled=0');
+    if(reason==='replaced'){
+      g.sqlite.exec('UPDATE visitor_codes SET created_at=created_at-61');
+      await g.start();
+    }
+    assert.equal((await g.post('verify',a.fields)).status,403,reason);
+  }
+});
+
+test('delivery quotas survive export and the gateway fails closed on delivery errors', async()=>{
+  const f=fixture();
+  await f.start();
+  await f.start();
+  assert.equal(f.mail.length,1);
+  for(let i=0;i<5;i++){
+    f.sqlite.exec('DELETE FROM visit_events; UPDATE visitor_codes SET created_at=created_at-61');
+    await f.start();
+  }
+  assert.equal(f.mail.length,5);
+  delete f.env.RESEND_API_KEY;
+  assert.equal((await f.start()).page.status,503);
+  const g=fixture();
+  const failed=createGateway({},'',async()=>Response.json({error:'unavailable'},{status:503}));
+  const page=await failed.fetch(new Request(origin+'/__access/enter',{method:'POST',headers:{Origin:origin},
+    body:'email=relative@example.test'}),g.env);
+  assert.equal(page.status,200);
+  assert.equal(g.sqlite.prepare('SELECT digest FROM visitor_codes').get().digest,null);
+  assert.equal(g.sqlite.prepare("SELECT outcome FROM visit_events WHERE kind='delivery'").get().outcome,'failed');
 });

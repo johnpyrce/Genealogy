@@ -20,3 +20,15 @@
     }).catch(() => {});
   }
 })();
+
+const resend = document.getElementById('resend');
+if (resend) {
+  const readyAt = Date.now() + 60000;
+  const update = () => {
+    const remaining = Math.ceil((readyAt - Date.now()) / 1000);
+    resend.disabled = remaining > 0;
+    resend.textContent = resend.disabled ? `Resend code in ${remaining}s` : 'Resend code';
+    if (resend.disabled) setTimeout(update, 1000);
+  };
+  update();
+}

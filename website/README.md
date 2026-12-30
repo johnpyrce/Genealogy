@@ -254,7 +254,7 @@ Approved visitors and remembered sessions are not part of visit exports.
 Independent, short-lived rate-limit records preserve the login throttle even
 when recent visit events have been removed.
 
-Visitor sessions last 180 days. Cookies are host-only, Secure, HttpOnly and
+Verified sessions last 180 days when remembered. Otherwise the browser receives a session cookie with a server-side limit of 12 hours. Cookies are host-only, Secure, HttpOnly and
 SameSite=Lax, and contain random tokens rather than emails. Every protected
 request rechecks that the email remains enabled. “Forget this browser” deletes
 the server session and cookie. There is no production preview-header, hostname,
@@ -289,6 +289,41 @@ Page and entry-screen icon links carry an artwork version, and icon responses
 support ETags and one-day public caching. Family photographs and other archive
 assets remain protected.
 
-Email-only entry identifies a claimed address; it does not verify ownership.
-Someone who knows an approved address can use it. An emailed verification link
-would be a separate enhancement.
+### Email verification and first deployment
+
+Before publishing the code-verification gateway, configure both secrets below.
+The existing open local preview does not send email. A deployment without the
+secrets blocks sign-in. Deploying the migration and new Worker requires every
+visitor with an older session to verify again.
+
+1. In [Resend Domains](https://resend.com/domains), add `notify.pyrce.org` for
+   sending. Use **Sign in to Cloudflare** to add the records automatically or
+   follow [Resend's Cloudflare instructions](https://resend.com/docs/guides/dns/cloudflare).
+   In the `pyrce.org` DNS zone the usual names are `send.notify` (MX and SPF TXT)
+   and `resend._domainkey.notify` (DKIM TXT). Copy the exact hostnames, priority
+   and values Resend shows for this domain and region. Keep existing root mail
+   records. Leave inbound mail and tracking off. Wait for **Verified**.
+2. Create a **Sending access** [API key](https://resend.com/api-keys) scoped to
+   `notify.pyrce.org`. The sender is `Our Polish Family History <login@notify.pyrce.org>`.
+   Store the key as the Sites secret `RESEND_API_KEY`. For local handoff, append
+   `RESEND_API_KEY=...` to the ignored, mode-0600 `.env.visitor-access` file.
+   The local file alone does not configure Sites.
+3. Set a separate Sites secret `VISITOR_CODE_SECRET` generated from 32 random
+   bytes encoded as hex. Keep the existing `VISITOR_ADMIN_TOKEN`. Use the Sites
+   secret settings for the existing project. Never commit these values.
+4. Run `node --test tests/test_visitor_access.mjs` (in-memory SQLite and mock mail).
+   Confirm real delivery to an approved test recipient before publishing.
+   Follow the normal build, stage, upload and Sites deployment workflow. Sites
+   applies the Drizzle migration. Verify a protected deep link in a fresh browser,
+   remembered access, and **Forget this browser**. If email fails, repair delivery
+   and redeploy with working secrets. Keep the verification requirement in place.
+
+The gateway sends a six-digit code to an enabled address. It accepts the latest
+code in the requesting form for ten minutes, once, with at most five attempts.
+A resend replaces the previous code. Limits are one send per minute and five per
+hour per address, plus ten submissions per ten minutes per IP. Failed delivery
+also uses a send slot. The visitor gets the same request page for unknown and
+approved addresses. Only the keyed digest is stored in the gateway database.
+Delivery events record Resend acceptance or failure. Acceptance does not confirm
+inbox delivery. The report distinguishes verified sign-ins from historical logins.
+The owner import revokes pending codes and sessions for removed addresses.

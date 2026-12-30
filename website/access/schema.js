@@ -4,6 +4,7 @@ export const visitors = sqliteTable("approved_visitors", {
   email: text().primaryKey(), name: text().notNull(), enabled: integer().notNull().default(1),
 });
 export const sessions = sqliteTable("visitor_sessions", {
+  verified_at: integer(),
   token_hash: text().primaryKey(), email: text().notNull().references(() => visitors.email),
   created_at: integer().notNull(), expires_at: integer().notNull(),
   timezone: text(), utc_offset_minutes: integer(), language: text(),
@@ -20,3 +21,12 @@ export const settings = sqliteTable("access_settings", {
 export const rateEvents = sqliteTable("visitor_rate_events", {
   id: text().primaryKey(), occurred_at: integer().notNull(), ip_address: text(),
 }, (t) => [index("visitor_rate_time").on(t.occurred_at), index("visitor_rate_ip_time").on(t.ip_address, t.occurred_at)]);
+
+// Keep spent challenges for an hour so resends and log exports cannot reset the quota.
+export const codes = sqliteTable("visitor_codes", {
+  id: text().primaryKey(),
+  email: text().notNull().references(() => visitors.email),
+  digest: text(),
+  created_at: integer().notNull(),
+  attempts: integer().notNull().default(0),
+}, (t) => [index("visitor_code_time").on(t.email, t.created_at)]);

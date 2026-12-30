@@ -78,7 +78,8 @@ async function bodyJson(request, limit = 65536) {
 async function cleanup(db) {
   await db.batch([
     statement(db, 'DELETE FROM visit_events WHERE occurred_at<?', seconds() - RETENTION_SECONDS),
-    statement(db, 'DELETE FROM visitor_sessions WHERE expires_at<=?', seconds()),
+    statement(db, 'DELETE FROM visitor_sessions WHERE verified_at IS NULL OR expires_at<=?', seconds()),
+    statement(db, 'DELETE FROM visitor_codes WHERE created_at<=?', seconds()-3600),
     statement(db, 'DELETE FROM visitor_rate_events WHERE occurred_at<=?', seconds() - 600),
   ]);
 }
@@ -107,7 +108,7 @@ async function event(db, request, kind, outcome, email = null, context = {}) {
 function trackingScript(record) {
   return `<script src="${PREFIX}/client.js" data-event="${record.id}" data-token="${record.nonce}" defer></script>`;
 }
-function entry(returnTo, record, rejected = false, iconVersion = '') {
+function entry(returnTo, record, challenge = null, iconVersion = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Welcome · Our Polish Family History</title>
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=${iconVersion}">
@@ -119,20 +120,122 @@ function entry(returnTo, record, rejected = false, iconVersion = '') {
     input,button{font:inherit;box-sizing:border-box;border-radius:6px;padding:12px;width:100%;margin-top:8px}input{border:1px solid #758575}
     button{background:#284e3a;color:white;border:0;cursor:pointer;margin-top:16px}button:hover{background:#1a3627}input:focus-visible,button:focus-visible{outline:3px solid #bd8b32;outline-offset:3px}
     .notice{color:#8b3026}small{display:block;margin-top:24px;line-height:1.5;color:#526254}</style></head><body><main>
-    <p>Our Polish Family History</p><h1>Welcome to the archive</h1><p>Please enter your email address to continue.</p>
-    ${rejected ? '<p class="notice" role="alert">Sorry, we couldn’t grant access with that email address. Please check the address you entered or <a href="mailto:rekarpyrce@gmail.com">email the archive owner</a>.</p>' : ''}
-    <form method="post" action="${PREFIX}/enter"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+    <p>Our Polish Family History</p>
+    ${challenge ? `<h1>Check your email</h1>
+    <p>If ${escapeHtml(challenge.email)} is registered, we’ll send a six-digit code. Use the newest code within 10 minutes in this window.</p>
+    ${challenge.error ? '<p class="notice" role="alert">That code didn’t work. Check the digits or request a new code.</p>' : ''}
+    <form method="post" action="${PREFIX}/verify">
+    <input type="hidden" name="challenge" value="${escapeHtml(challenge.id)}">
+    <input type="hidden" name="email" value="${escapeHtml(challenge.email)}">
+    <label for="code">Verification code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+    <label><input type="checkbox" style="width:auto" name="remember" value="yes" ${challenge.remember === false ? '' : 'checked'}> Remember this browser for 180 days</label>
+    <small>Uncheck this on a shared device.</small>` :
+    `<h1>Welcome to the archive</h1><p>Enter your email address to receive a verification code.</p>
+    <form method="post" action="${PREFIX}/enter"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254">`}
     <input type="hidden" name="return_to" value="${escapeHtml(safeReturn(returnTo))}"><input type="hidden" name="timezone"><input type="hidden" name="utc_offset_minutes"><input type="hidden" name="language">
-    <button type="submit">Enter the archive</button></form>
-    <small>Recognized visitors are remembered on this browser for 180 days.</small>
+    <button type="submit">${challenge ? 'Continue to the archive' : 'Send verification code'}</button></form>
+    ${challenge ? `<form method="post" action="${PREFIX}/enter">
+    <input type="hidden" name="email" value="${escapeHtml(challenge.email)}">
+    <input type="hidden" name="return_to" value="${escapeHtml(safeReturn(returnTo))}">
+    <button id="resend" type="submit">Resend code</button></form>
+    <p><a href="${PREFIX}/entry?return_to=${encodeURIComponent(safeReturn(returnTo))}">Use a different email address</a></p>
+    <small>Check your spam folder. You can request one code per minute and up to five per hour. If you need help, <a href="mailto:rekarpyrce@gmail.com">email the archive owner</a>.</small>` : ''}
     </main>${trackingScript(record)}</body></html>`;
 }
+function randomCode() {
+  const sample = new Uint32Array(1);
+  // Discard the incomplete final range so all six-digit codes are equally likely.
+  do { crypto.getRandomValues(sample); } while (sample[0] >= 4294000000);
+  return String(sample[0] % 1000000).padStart(6, '0');
+}
+
+async function codeDigest(secret, id, email, code) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret),
+    {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(JSON.stringify([id,email,code])));
+  return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function deliverCode(env, request, email, code, id, send) {
+  let accepted = false;
+  try {
+    const result = await send('https://api.resend.com/emails', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+      headers: {Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json',
+        'Idempotency-Key': id},
+      body: JSON.stringify({
+        from: 'Our Polish Family History <login@notify.pyrce.org>', to: [email],
+        subject: 'Your family history verification code',
+        text: 'Your verification code is ' + code + '.\n\nEnter it on the family archive page within 10 minutes. Never share this code. If you did not request it, ignore this email.',
+      }),
+    });
+    accepted = result.ok && !!(await result.json()).id;
+  } catch {
+    // Provider errors may contain message content. Record only the outcome.
+  }
+  if (!accepted) await statement(env.DB, 'UPDATE visitor_codes SET digest=NULL WHERE id=?', id).run();
+  await event(env.DB, request, 'delivery', accepted ? 'accepted' : 'failed', email);
+}
+
+async function requestCode(env, request, execution, form, email, values, iconVersion, send) {
+  const id = token(), code = randomCode(), now = seconds();
+  const digest = await codeDigest(env.VISITOR_CODE_SECRET, id, email, code);
+  // Reserve the send in one write, including concurrent requests from other IPs.
+  const reserved = await statement(env.DB, `INSERT INTO visitor_codes (id,email,digest,created_at)
+    SELECT ?,email,?,? FROM approved_visitors WHERE email=? AND enabled=1
+    AND NOT EXISTS (SELECT 1 FROM visitor_codes WHERE email=? AND created_at>?)
+    AND (SELECT COUNT(*) FROM visitor_codes WHERE email=? AND created_at>?)<5 RETURNING id`,
+    id, digest, now, email, email, now-60, email, now-3600).first();
+  const approved = reserved || await statement(env.DB,
+    'SELECT email FROM approved_visitors WHERE email=? AND enabled=1', email).first();
+  const outcome = reserved ? 'requested' : approved ? 'send_limited' : 'rejected';
+  const record = await event(env.DB, request, 'access_attempt', outcome, email, values);
+  if (reserved) {
+    const delivery = deliverCode(env, request, email, code, id, send);
+    if (execution) execution.waitUntil(delivery);
+    else await delivery;
+  }
+  return response(entry(form.return_to, record, {email, id}, iconVersion));
+}
+
+async function verifyCode(env, request, form, email, values, iconVersion) {
+  const id = form.challenge || '';
+  const code = form.code?.trim() || '';
+  const now = seconds();
+  const digest = await codeDigest(env.VISITOR_CODE_SECRET, id, email, code);
+  // One write both checks and consumes the latest code. A concurrent replay sees NULL.
+  const result = await statement(env.DB, `UPDATE visitor_codes SET attempts=attempts+1,
+    digest=CASE WHEN digest=? THEN NULL ELSE digest END
+    WHERE id=? AND email=? AND digest IS NOT NULL AND attempts<5 AND created_at>?
+    AND created_at=(SELECT MAX(created_at) FROM visitor_codes WHERE email=?)
+    AND EXISTS (SELECT 1 FROM approved_visitors WHERE email=? AND enabled=1)
+    RETURNING digest IS NULL AS matched`, digest,id,email,now-600,email,email).first();
+  if (!result?.matched) {
+    const row = await statement(env.DB, 'SELECT created_at FROM visitor_codes WHERE id=? AND email=?',id,email).first();
+    const outcome = row && row.created_at<=now-600 ? 'expired' : 'invalid_code';
+    const record = await event(env.DB, request, 'access_attempt', outcome, email, values);
+    return response(entry(form.return_to, record, {email,id,error:true,remember:form.remember==='yes'}, iconVersion), 403);
+  }
+  const value = token();
+  const remember = form.remember === 'yes';
+  const expires = now + (remember ? SESSION_SECONDS : 12*3600);
+  const session = await statement(env.DB, `INSERT INTO visitor_sessions
+    (token_hash,email,created_at,verified_at,expires_at,timezone,utc_offset_minutes,language)
+    SELECT ?,email,?,?,?,?,?,? FROM approved_visitors WHERE email=? AND enabled=1 RETURNING email`,
+    await hash(value), now, now, expires, values.timezone, values.utc_offset_minutes, values.language, email).first();
+  if (!session) return response('Please return to the archive entry page.',403);
+  await event(env.DB, request, 'access_attempt', 'allowed', email, values);
+  const age = remember ? '; Max-Age=' + SESSION_SECONDS : '';
+  return redirect(safeReturn(form.return_to), COOKIE+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax'+age);
+}
+
 async function session(db, request) {
   const cookies = (request.headers.get('Cookie') || '').split(';').map(s => s.trim());
   const value = cookies.find(s => s.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1);
   if (!/^[a-f0-9]{64}$/.test(value || '')) return null;
   return statement(db, `SELECT s.*, v.name FROM visitor_sessions s JOIN approved_visitors v ON v.email=s.email
-    WHERE s.token_hash=? AND s.expires_at>? AND v.enabled=1`, await hash(value), seconds()).first();
+    WHERE s.verified_at IS NOT NULL AND s.token_hash=? AND s.expires_at>? AND v.enabled=1`, await hash(value), seconds()).first();
 }
 function csvCell(value) {
   let text = value == null ? '' : String(value);
@@ -157,6 +260,7 @@ async function admin(request, env, url) {
       statement(env.DB, 'UPDATE approved_visitors SET enabled=0'),
       ...visitors.map(v => statement(env.DB, `INSERT INTO approved_visitors (email,name,enabled) VALUES (?,?,1)
         ON CONFLICT(email) DO UPDATE SET name=excluded.name,enabled=1`, v.email, v.name)),
+      statement(env.DB, 'DELETE FROM visitor_codes WHERE email IN (SELECT email FROM approved_visitors WHERE enabled=0)'),
       statement(env.DB, 'DELETE FROM visitor_sessions WHERE email IN (SELECT email FROM approved_visitors WHERE enabled=0)'),
     ]);
     return response(JSON.stringify({imported: visitors.length}), 200, 'application/json');
@@ -212,7 +316,7 @@ async function admin(request, env, url) {
       const row = await statement(env.DB, `SELECT ${ARCHIVE_FIELDS.join(',')},context_hash FROM visit_events WHERE id=?`, item.id).first();
       if (!row) { missing++; continue; }
       if (await archiveReceipt(row) !== item.receipt) continue;
-      const canEnrich = ['page','entry'].includes(row.kind) || (row.kind === 'access_attempt' && row.outcome === 'rejected');
+      const canEnrich = ['page','entry'].includes(row.kind) || (row.kind === 'access_attempt' && ['requested','rejected','send_limited','expired','invalid_code'].includes(row.outcome));
       // Keep the short browser-enrichment window open before removing its target row.
       if (canEnrich && row.context_hash && row.occurred_at > seconds() - 300) continue;
       const operations = [];
@@ -235,7 +339,7 @@ async function admin(request, env, url) {
   return response('Not found', 404, 'text/plain');
 }
 
-export function createGateway(assets, clientScript) {
+export function createGateway(assets, clientScript, send = fetch) {
   const iconVersion = assets['/assets/favicon.svg']?.hash.slice(0, 12) || '';
   return {async fetch(request, env, execution) {
     try {
@@ -271,7 +375,7 @@ export function createGateway(assets, clientScript) {
           values.timezone, values.utc_offset_minutes, values.language, visitor.token_hash).run();
         return response(null, 204);
       }
-      if (url.pathname === PREFIX + '/enter' && request.method === 'POST') {
+      if ([PREFIX + '/enter', PREFIX + '/verify'].includes(url.pathname) && request.method === 'POST') {
         if (!sameOrigin(request)) {
           await event(env.DB, request, 'access_attempt', 'forbidden');
           return response('Please return to the archive entry page.', 403);
@@ -293,17 +397,13 @@ export function createGateway(assets, clientScript) {
           await event(env.DB, request, 'access_attempt', 'rate_limited', email || null, values);
           return response('Too many attempts. Please try again in ten minutes.', 429, 'text/plain', {'Retry-After':'600'});
         }
-        const visitor = await statement(env.DB, 'SELECT * FROM approved_visitors WHERE email=? AND enabled=1', email).first();
-        if (!visitor) {
-          const record = await event(env.DB, request, 'access_attempt', 'rejected', email || null, values);
-          return response(entry(form.return_to, record, true, iconVersion), 403);
+        if (!env.RESEND_API_KEY || !env.VISITOR_CODE_SECRET || env.VISITOR_CODE_SECRET.length < 32) {
+          return response('Sign-in is temporarily unavailable. Please try again later.', 503);
         }
-        const value = token();
-        await statement(env.DB, `INSERT INTO visitor_sessions (token_hash,email,created_at,expires_at,timezone,utc_offset_minutes,language)
-          VALUES (?,?,?,?,?,?,?)`, await hash(value), visitor.email, seconds(), seconds()+SESSION_SECONDS,
-          values.timezone, values.utc_offset_minutes, values.language).run();
-        await event(env.DB, request, 'access_attempt', 'allowed', visitor.email, values);
-        return redirect(safeReturn(form.return_to), `${COOKIE}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${SESSION_SECONDS}`);
+        if (url.pathname === PREFIX + '/verify') {
+          return await verifyCode(env, request, form, email, values, iconVersion);
+        }
+        return await requestCode(env, request, execution, form, email, values, iconVersion, send);
       }
       const visitor = await session(env.DB, request);
       if (url.pathname === PREFIX + '/forget' && request.method === 'POST') {
