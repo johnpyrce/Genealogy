@@ -200,8 +200,14 @@ uv run python -m scripts.visitor_access validate data/email.csv
 uv run python -m scripts.visitor_access --env-file .env.visitor-access import data/email.csv
 ```
 
+To include the import in a build, run `./build.sh --publish-visitors`. This validates
+the CSV before building and imports it only after the build and link checks pass.
+It requires `.env.visitor-access` and updates production access immediately.
+If the import fails, the completed local build remains available and the command
+exits with an error. A plain build or preview leaves the visitor list alone.
+
 Imports replace the active list. Removed addresses are disabled and their sessions
-deleted. Emails are trimmed and compared without case; provider-specific aliases
+and pending codes are deleted. Emails are trimmed and compared without case; provider-specific aliases
 are not guessed. Names preserve their spelling and diacritics.
 
 Production requires the Sites secret `VISITOR_ADMIN_TOKEN`. The corresponding

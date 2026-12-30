@@ -27,8 +27,9 @@ dependencies are managed with `uv` using `pyproject.toml` and `uv.lock`.
 | --- | --- |
 | `./build.sh` | Validates the registries, regenerates the tree, analytics dashboard, GEDCOM, and interactive outputs, then builds the website and checks its internal links. |
 | `./build.sh --serve` | Runs the same build, then opens the local website at `http://127.0.0.1:4176/` in your default browser. |
+| `./build.sh --publish-visitors` | Validates `data/email.csv`, builds and checks the website, then replaces the production visitor list. Removed visitors lose access immediately. |
 
-`--serve` is the only option. Starting a preview replaces any preview from
+Use one option at a time. Starting a preview replaces any preview from
 this checkout on the same port. Press Ctrl-C to stop it. The analytics dashboard
 is available under **Analytics** in the website preview.
 
