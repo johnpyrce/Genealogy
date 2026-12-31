@@ -821,7 +821,7 @@ def build_america_timeline(family_documents: Collection[dict[str, str]] = ()) ->
     template = ROOT / "website/america-timeline"
     content = ROOT / config["content"]
     copy_file(content / "stories.md", destination / "stories.md")
-    for name in ("timeline.css", "timeline.js"):
+    for name in ("timeline.css", "timeline.js", "journey-map.svg"):
         copy_file(template / name, destination / name)
     title = "Sophie & Joseph in America"
     digest = hashlib.sha256()

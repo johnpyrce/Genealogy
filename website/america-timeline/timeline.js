@@ -14,7 +14,8 @@ function saveView(push = false) {
     timelineView: {
       scrollY: window.scrollY,
       openPanels: panels().map(panel => panel.open),
-      photo: dialog.open ? photos().indexOf(gallery[index]) : -1,
+      mapOpen: dialog.open && dialog.classList.contains('map-view'),
+      photo: dialog.open && gallery ? photos().indexOf(gallery[index]) : -1,
     },
   };
   if (push === true) history.pushState(state, '');
@@ -26,7 +27,8 @@ function restoreView() {
   if (!view) return false;
   panels().forEach((panel, index) => { panel.open = !!view.openPanels[index]; });
   const selected = photos()[view.photo];
-  if (selected) openGallery(selected);
+  if (view.mapOpen) openMap(document.querySelector('.map-link'));
+  else if (selected) openGallery(selected);
   else if (dialog.open) dialog.close();
   window.scrollTo({top: view.scrollY, behavior: 'instant'});
   return true;
@@ -100,17 +102,26 @@ function show(items, i) {
   gallery = items;
   index = (i+items.length)%items.length;
   const link = items[index];
+  $('position').textContent = (index+1)+' of '+items.length;
+  $('next').disabled = $('prev').disabled = items.length===1;
+  $('original').textContent = link.origin === location.origin ? 'Open document page' : 'Open in family archive';
+  displayImage(link);
+}
+function openMap(link) {
+  gallery = null;
+  $('original').textContent = 'Open full-size map';
+  displayImage(link);
+}
+function displayImage(link) {
+  dialog.classList.toggle('map-view', link.matches('.map-link'));
   const caption = link.querySelector('span').textContent;
   const img = new Image();
   img.src = link.querySelector('img').src;
   img.alt = caption;
   $('image').replaceChildren(img);
   $('caption').textContent = caption;
-  $('position').textContent = (index+1)+' of '+items.length;
   $('original').href = link.href;
   $('original').target = link.origin === location.origin ? '_self' : '_blank';
-  $('original').textContent = link.origin === location.origin ? 'Open document page' : 'Open in family archive';
-  $('next').disabled = $('prev').disabled = items.length===1;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -119,11 +130,12 @@ function openGallery(link) {
   show(items, items.indexOf(link));
 }
 $('chapters').addEventListener('click', event => {
-  const link = event.target.closest('a[data-gallery-photo]');
+  const link = event.target.closest('a[data-gallery-photo], .map-link');
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   saveView();
-  openGallery(link);
+  if (link.matches('.map-link')) openMap(link);
+  else openGallery(link);
   saveView(true);
 });
 function stepPhoto(offset) {
@@ -138,6 +150,7 @@ dialog.oncancel = event => {
   history.back();
 };
 dialog.onkeydown = e => {
+  if (!gallery) return;
   if (e.key==='ArrowRight') $('next').click();
   if (e.key==='ArrowLeft') $('prev').click();
 };
@@ -158,7 +171,25 @@ function entry(data,chapter=false) {
   if (data.notes.length) copy.append(research(data.notes));
   row.append(copy);
   const featured = $('featured-documents-'+data.key);
-  if (featured) row.append(featured.content.cloneNode(true));
+  if (data.notes.includes('arrival')) {
+    const map = dom('img');
+    map.className = 'journey-map';
+    map.alt = 'Sophie and Stanley’s journey from Muszyna to Chicago, 1912, via Bremen, the English Channel and New York.';
+    map.width = 1500;
+    map.height = 790;
+    map.src = file('journey-map.svg');
+    const media = dom('div', '', 'timeline-media');
+    const link = dom('a', '', 'map-link');
+    link.href = map.src;
+    link.append(map, dom('span', 'Sophie and Stanley’s journey from Muszyna to Chicago, 1912'));
+    media.append(link);
+    if (featured) {
+      const tray = featured.content.querySelector('details').cloneNode(true);
+      media.append(tray);
+    }
+    row.append(media);
+  }
+  else if (featured) row.append(featured.content.cloneNode(true));
   else row.classList.add('text-only');
   return row;
 }
