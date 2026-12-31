@@ -328,8 +328,9 @@ The gateway sends a six-digit code to an enabled address. It accepts the latest
 code in the requesting form for ten minutes, once, with at most five attempts.
 A resend replaces the previous code. Limits are one send per minute and five per
 hour per address, plus ten submissions per ten minutes per IP. Failed delivery
-also uses a send slot. The visitor gets the same request page for unknown and
-approved addresses. Only the keyed digest is stored in the gateway database.
+also uses a send slot. Unrecognized addresses receive a message explaining
+that they are absent from the approved visitor list. This reveals whether an
+address is approved. Only the keyed digest is stored in the gateway database.
 Delivery events record Resend acceptance or failure. Acceptance does not confirm
 inbox delivery. The report distinguishes verified sign-ins from historical logins.
 The owner import revokes pending codes and sessions for removed addresses.

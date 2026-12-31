@@ -118,9 +118,10 @@ test('recognized visitors get an opaque secure cookie, greeting and logged retur
 });
 test('unknown emails are rejected and recorded; repeated attempts are limited',async()=>{
   const f=fixture(); const rejection=await f.enter('unknown@example.test');
-  assert.equal(rejection.status,200);
+  assert.equal(rejection.status,403);
   const page = await rejection.text();
-  assert.match(page,/Check your email/);
+  assert.match(page,/not on the approved visitor list/);
+  assert.match(page,/value="unknown@example.test"/);
   assert.equal(f.mail.length,0);
   assert.match(page,/<a href="mailto:rekarpyrce@gmail\.com">email the archive owner<\/a>/);
   assert.equal(rejection.headers.get('Set-Cookie'),null);

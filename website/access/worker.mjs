@@ -108,7 +108,7 @@ async function event(db, request, kind, outcome, email = null, context = {}) {
 function trackingScript(record) {
   return `<script src="${PREFIX}/client.js" data-event="${record.id}" data-token="${record.nonce}" defer></script>`;
 }
-function entry(returnTo, record, challenge = null, iconVersion = '') {
+function entry(returnTo, record, challenge = null, iconVersion = '', unrecognizedEmail = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Welcome · Our Polish Family History</title>
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=${iconVersion}">
@@ -132,7 +132,8 @@ function entry(returnTo, record, challenge = null, iconVersion = '') {
     <label><input type="checkbox" style="width:auto" name="remember" value="yes" ${challenge.remember === false ? '' : 'checked'}> Remember this browser for 180 days</label>
     <small>Uncheck this on a shared device.</small>` :
     `<h1>Welcome to the archive</h1><p>Enter your email address to receive a verification code.</p>
-    <form method="post" action="${PREFIX}/enter"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254">`}
+    ${unrecognizedEmail ? '<p class="notice" role="alert">This email address is not on the approved visitor list. Check the address or contact <a href="mailto:rekarpyrce@gmail.com">email the archive owner</a> for access.</p>' : ''}
+    <form method="post" action="${PREFIX}/enter"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" value="${escapeHtml(unrecognizedEmail)}" required maxlength="254">`}
     <input type="hidden" name="return_to" value="${escapeHtml(safeReturn(returnTo))}"><input type="hidden" name="timezone"><input type="hidden" name="utc_offset_minutes"><input type="hidden" name="language">
     <button type="submit">${challenge ? 'Continue to the archive' : 'Send verification code'}</button></form>
     ${challenge ? `<form method="post" action="${PREFIX}/enter">
@@ -191,6 +192,7 @@ async function requestCode(env, request, execution, form, email, values, iconVer
     'SELECT email FROM approved_visitors WHERE email=? AND enabled=1', email).first();
   const outcome = reserved ? 'requested' : approved ? 'send_limited' : 'rejected';
   const record = await event(env.DB, request, 'access_attempt', outcome, email, values);
+  if (!approved) return response(entry(form.return_to, record, null, iconVersion, email || ' '), 403);
   if (reserved) {
     const delivery = deliverCode(env, request, email, code, id, send);
     if (execution) execution.waitUntil(delivery);
